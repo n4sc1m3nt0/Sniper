@@ -33,7 +33,7 @@ for (const [n, cenas] of [[3, CENAS.slice(1, 5)] /* R592: no arranque o gráfico
 
 test('581: sem brilhos: cada painel usa só as cores do aspeto, e os mesmos dados dão sempre a mesma imagem', () => {
     const cores = q => new Set([...q.matchAll(/\u001B\[[34]8;2;(\d+);(\d+);(\d+)m/g)].map(m => `#${m.slice(1).map(x => Number(x).toString(16).padStart(2, '0')).join('')}`));
-    const conhecidas = new Set([...Object.values(aspeto.ASPETO), ...aspeto.CORES_DAS_UCS, ...aspeto.FUNDOS_DAS_UCS, ...aspeto.FUNDOS_EM_CURSO, ...aspeto.FUNDOS_DA_PREVISAO, aspeto.FUNDO_DA_CHAVE, aspeto.FUNDO_DA_CHAVE_DO_IA].map(c => String(c).toLowerCase()));
+    const conhecidas = new Set([...Object.values(aspeto.ASPETO), ...aspeto.CORES_DAS_UCS, ...aspeto.FUNDOS_DAS_UCS, ...aspeto.FUNDOS_EM_CURSO, ...aspeto.FUNDOS_DA_PREVISAO, aspeto.FUNDO_DA_EXPLICACAO].map(c => String(c).toLowerCase()));
     for (const n of [1, 2, 4, 5, 6, 7, 8, 9]) for (const [cena, ms] of CENAS) for (const k of [0, 170, 390]) for (const cor of cores(painel(n, ms + k))) assert.ok(conhecidas.has(cor), `${NOMES_DOS_PAINEIS[n]}, ${cena}: ${cor}`);
     for (const n of [4, 9]) for (const [cena, ms] of CENAS) assert.equal(painel(n, ms), painel(n, ms + 5), `${NOMES_DOS_PAINEIS[n]}, ${cena}`);
     // R583 (D518): só as animações do sniper, as mesmas chaves que o uso real desenha; nenhum reflexo

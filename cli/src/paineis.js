@@ -10,7 +10,6 @@ import { POUCAS_VAGAS, SINAL_PARADO, contagemDaHoraH, passoFeito, semanaDoEstado
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
 import { RESPOSTA_BOA_MS, RESPOSTA_MA_MS, corDaResposta, curva, escalaDoGrafico, useChegada } from './curva.js';
 import { corDaContagem } from './animacoes.js';
-import { LetraDaTecla } from './tecla-acesa.js';
 import { Vagas, alturaDasVagas, coresDasCadeiras, maiorDe, temposDaCorrida } from './paineis-de-voo.js';
 import { Sequencia, alturaDaPrevisao } from './painel-previsao.js';
 import { Ampliado } from './paineis-ampliados.js';
@@ -360,11 +359,13 @@ export function corDaFrase(texto) {
     return /confirmad|tudo certo|concluíd|renovad|sessão válida/i.test(texto) ? T.sucesso : T.texto;
 }
 
+/** R597 (D543): com mais linhas do que estas, o registo da demonstração mostra também a espera, como o do sniper. */
+const LINHAS_DO_REGISTO_CURTO = 10;
 function Registo({ estado, largura, altura, ...moldura }) {
     const i = largura - 4, n = altura - 2;
     // Num painel estreito a frase parte-se em vez de se cortar; as mais recentes ficam sempre à vista.
-    const linhas = [];
-    for (const [k, r] of [...estado.registo.slice(-n).entries()].reverse()) {
+    const linhas = [], todas = n > LINHAS_DO_REGISTO_CURTO && estado.registoInteiro ? estado.registoInteiro : estado.registo;
+    for (const [k, r] of [...todas.slice(-n).entries()].reverse()) {
         const partes = quebrarEmLinhas(r.texto, i - 10);
         const cabem = n - linhas.length; // uma frase nunca aparece sem o princípio; a mais antiga à vista pode acabar em «…» (R573)
         if (cabem <= 0) break;
@@ -395,9 +396,9 @@ const comASala = ({ horario, sala }, largura) => { // R575 (D509): sem lugar par
 
 /** Um controlo numa linha: a tecla, o nome e o que se sabe dele. */
 export function linhaDoControlo(c, i) {
-    const valor = c.ligado === undefined ? c.valor || '›' : c.ligado ? '━● ligado' : '●━ desligado', lugar = Math.max(0, i - comprimento(c.nome) - 6); // sem lugar para a palavra, fica só o interruptor
+    const valor = c.ligado === undefined ? c.valor || '›' : c.ligado ? '━● ligado' : '●━ desligado', lugar = Math.max(0, i - comprimento(c.nome) - 4); // sem lugar para a palavra, fica só o interruptor
     const cabe = comprimento(valor) <= lugar ? valor : c.ligado === undefined ? caber(valor, lugar) : valor.slice(0, 2);
-    return linha(c.nome, h(Chave, { tecla: c.tecla }), '  ', c.tecla === 'i' ? h(TextoIA, null, c.nome) : t(c.nome), ' '.repeat(Math.max(1, i - 5 - comprimento(c.nome) - comprimento(cabe))),
+    return linha(c.nome, h(Chave, { tecla: c.tecla }), '  ', c.tecla === 'i' ? h(TextoIA, null, c.nome) : t(c.nome), ' '.repeat(Math.max(1, i - 3 - comprimento(c.nome) - comprimento(cabe))),
         c.ligado !== undefined && cabe === valor ? h(Interruptor, { ligado: c.ligado }) : t(cabe, c.ligado ? T.sucesso : T[c.tom] ?? T.secundario));
 }
 
@@ -411,7 +412,6 @@ const PAINEIS = { 1: HoraH, 2: Prontidao, 3: Ligacao, 4: Semana, 5: Alvos, 6: Re
 
 /** R571 (D505): num ecrã de telemóvel (só na demonstração do site) os mesmos painéis, uns por baixo dos outros. */
 const ALTURAS_ESTREITAS = ({ alvos, horas }) => [[1, 9], [2, 8], [4, horas ? horas + 4 : 3], [5, alvos + 9], [3, 9], [7, 9]];
-export const alturaEstreita = pedido => ALTURAS_ESTREITAS(pedido).reduce((n, [, a]) => n + a, 0) + 12;
 /**
  * R575 (D509): numa janela estreita, um painel por fila, e só os que cabem inteiros, pela ordem do que mais importa: a contagem, os alvos, o horário, a prontidão, o registo, a
  * ligação e os controlos. O que sobra dá-se primeiro à grelha do horário, se lhe chegar, depois ao pormenor dos alvos, e o resto ao registo. Os outros painéis abrem-se pela tecla deles.

@@ -5,10 +5,6 @@ import { UCS, UTILIZADOR, cenariosDa, estadoDaCli, guiao, propor } from '../../.
 export * from '../../../cli/src/demonstracao.js';
 
 // ── O estado e as teclas ────────────────────────────────────────────────────────────────────────────────────────────────────────────
-export const ETAPAS = [
-    { id: 'boas-vindas', nome: 'Boas-vindas' }, { id: 'conta', nome: 'A conta' }, { id: 'ia', nome: 'O horário' },
-    { id: 'ativar', nome: 'Ativar' }, { id: 'hora', nome: 'A hora H' }, { id: 'resultado', nome: 'O resultado' }
-];
 const MAXIMO_DO_CAMPO = 20;
 /** O que o iA escreve no registo enquanto trabalha (`src/autopiloto-cli.js`), e a fase que se segue. */
 export const LEITURAS = {
@@ -19,9 +15,9 @@ export const LEITURAS = {
 };
 const COM_CAMPO = new Set(['aviso', 'proposta', 'automacao', 'armar']);
 
-const NOVO = { fase: 'boas-vindas', pagina: 0, texto: '', passo: 0, marcadas: UCS.map(u => u.codigo), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, proposta: null, real: null, instante: 0, corre: false, linha: 0, foco: 0, zoom: false, cenario: null, cenarios: [], turmaVista: 0, tecla: null };
+const NOVO = { fase: 'boas-vindas', pagina: 0, texto: '', passo: 0, marcadas: UCS.map(u => u.codigo), posicao: 0, nota: null, preferencias: PREFERENCIAS_INICIAIS, proposta: null, real: null, instante: 0, corre: false, linha: 0, foco: 0, zoom: false, cenario: null, cenarios: [], turmaVista: 0 };
 export const inicio = () => ({ ...NOVO });
-const em = (e, fase, mais = {}) => ({ ...e, fase, texto: '', passo: 0, nota: null, linha: 0, foco: 0, zoom: false, tecla: null, ...mais });
+const em = (e, fase, mais = {}) => ({ ...e, fase, texto: '', passo: 0, nota: null, linha: 0, foco: 0, zoom: false, ...mais });
 const comProposta = e => ({ ...e, proposta: propor(e.marcadas, e.preferencias, e.cenario), cenarios: e.cenario ? e.cenarios : cenariosDa(e.marcadas, e.preferencias) });
 
 /** Começa numa etapa, com as respostas por omissão no que ficou para trás. */
@@ -74,8 +70,7 @@ const alternar = (lista, codigo) => UCS.map(u => u.codigo).filter(c => (c === co
  * @param {ReturnType<typeof inicio>} e
  * @param {string} t 'Enter', 'Esc', 'cima', 'baixo', 'esquerda', 'direita', 'espaco', 'apagar', uma letra, 'sim' (escreve-o de uma vez), 'uc:N' ou 'pref:N' ou 'dia:N' (um toque na linha), 'de-novo'
  */
-export function tecla(antes, t) {
-    const e = antes.tecla ? { ...antes, tecla: null } : antes;
+export function tecla(e, t) {
     if (t === 'de-novo') return inicio();
     if (t === 'Enter') return enter(e);
     if (t === 'Esc') { const [fase, mais] = VOLTA[e.fase] ?? []; return fase ? em(e, fase, mais ?? aVoltar(e)) : e; }
@@ -90,7 +85,7 @@ export function tecla(antes, t) {
     const passo = t === 'baixo' ? 1 : t === 'cima' ? -1 : 0, ultima = { proposta: e.proposta?.escolhas.length - 1, estado: e.proposta?.escolhas.length - 1, cenarios: e.cenarios.length, detalhes: Infinity }[e.fase];
     if (passo && ultima !== undefined) return { ...e, linha: Math.min(ultima, Math.max(0, e.linha + passo)) };
     if (e.fase === 'cenarios') { const toque = /^cen:([0-3])$/.exec(t); return toque && Number(toque[1]) <= ultima ? { ...e, linha: Number(toque[1]) } : e; }
-    if (e.fase === 'estado') { const toque = /^alvo:(\d)$/.exec(t); return toque ? { ...e, linha: Math.min(ultima, Number(toque[1])) } : /^[eircd/?]$/.test(t) ? { ...e, tecla: t } : e; }
+    if (e.fase === 'estado') { const toque = /^alvo:(\d)$/.exec(t); return toque ? { ...e, linha: Math.min(ultima, Number(toque[1])) } : e; }
     if (COM_CAMPO.has(e.fase)) {
         if (t === 'sim') return { ...e, texto: 'sim' };
         if (t === 'nao') return { ...e, texto: 'não' };
@@ -136,50 +131,4 @@ export function passar(e) {
     if (e.fase === 'estado') return { ...e, instante: e.instante + 1 };
     const { registo, depois } = LEITURAS[e.fase];
     return e.passo < registo.length ? { ...e, passo: e.passo + 1 } : em(e, depois);
-}
-// O guia, por baixo do terminal: o que se está a ver, em palavras do site, e o que carregar a seguir. Aqui não fala a CLI.
-const B = (nome, t) => ({ nome, tecla: t });
-const pedirSim = (e, porque) => (comSim(e) ? { ...porque, outros: [], botoes: [B('Confirmar', 'Enter')] } : { ...porque, botoes: [B('Escrever «sim»', 'sim')] });
-const NO_SNIPER = 'Esta tecla abre um ecrã do sniper instalado. Na demonstração, o que se vê é a hora H.';
-const GUIA = {
-    'boas-vindas': e => ({ texto: ['É isto que aparece na primeira vez que abres o sniper: um assistente que te leva do zero ao horário pronto.', 'Três passos: tu escolhes, o sniper espera, e à hora certa inscreve-te.', 'Só precisas da conta que já usas no InforEstudante.', 'A conta primeiro, o iA depois. E está pronto.'][e.pagina], botoes: [B(e.pagina === 3 ? 'Começar' : 'Seguinte', 'Enter')] }),
-    arranque: () => ({ texto: 'O sniper vê o que falta e pede-to. Ainda não sabe quem és.', botoes: [B('Continuar', 'Enter')] }),
-    utilizador: () => ({ texto: 'Na demonstração o utilizador é inventado e escreve-se sozinho. Não escrevas aqui o teu.', botoes: [B('Confirmar', 'Enter')] }),
-    palavra: () => ({ texto: 'No sniper a sério, a palavra-passe fica só no teu computador e no ecrã veem-se apenas asteriscos. Aqui não se escreve nenhuma.', botoes: [B('Continuar', 'Enter')] }),
-    guardadas: () => ({ texto: 'A conta está ligada. A partir daqui, o iA trata do resto.', botoes: [B('Chamar o iA', 'Enter')] }),
-    aviso: e => pedirSim(e, { texto: 'O sniper nunca avança sem ti: cada passo que conta pede um «sim» escrito.' }),
-    'a-ler': () => ({ texto: 'O iA entra na conta e lê as tuas UCs. Na demonstração, as cinco são inventadas.', botoes: [] }),
-    escolher: () => ({ texto: 'As tuas UCs, já marcadas. Tira as que não queres: toca numa linha ou usa as setas e o espaço.', botoes: [B('Seguir com estas', 'Enter')] }),
-    preferencias: e => ({ texto: e.preferencias.livres.length || e.preferencias.periodo !== 'qualquer' ? 'Muda o que quiseres: a proposta segue mesmo as tuas respostas.' : 'Experimenta: marca a sexta como dia sem aulas, ou pede aulas só de manhã. A proposta muda contigo.', botoes: [B('Pedir a proposta', 'Enter')] }),
-    'a-propor': () => ({ texto: 'O iA lê as turmas e os horários e procura a combinação que melhor te serve.', botoes: [] }),
-    proposta: e => pedirSim(e, { texto: 'A tua semana, com uma cor por UC. Por baixo, as vagas e os planos B de cada turma. Só fica guardada com o teu «sim».', outros: [B('Ver os detalhes', 'd'), ...(e.cenarios.length ? [B('Outros cenários', 'c')] : []), B('Mudar respostas', 'Esc')] }),
-    detalhes: () => ({ texto: 'O porquê de cada turma e o que muda na configuração.', botoes: [B('Voltar à proposta', 'Enter')] }),
-    cenarios: () => ({ texto: 'O mesmo horário com outro compromisso. Escolhe com as setas ou toca numa linha: a proposta volta a fazer-se com ele.', botoes: [B('Propor com este', 'Enter')], outros: [B('Voltar à proposta', 'Esc')] }),
-    'a-aplicar': () => ({ texto: 'A guardar a configuração.', botoes: [] }),
-    automacao: e => pedirSim(e, { texto: 'Com isto, o Mac acorda sozinho antes da hora H e o sniper arranca sem ti.' }),
-    'a-instalar': () => ({ texto: 'A preparar o Mac para o dia.', botoes: [] }),
-    armar: e => ({ ...pedirSim(e, { texto: 'O último «sim» é o que conta: sem ele, o sniper só simula e não grava nada.' }), ...(e.texto ? {} : { outros: [B('Ficar em simulação', 'nao')] }), ...(e.texto ? { botoes: [B('Confirmar', 'Enter')] } : {}) }),
-    armado: e => ({ texto: e.real ? 'Está armado. Agora é só esperar pelo dia.' : 'Fica em simulação: no dia faz tudo, menos gravar.', botoes: [B('Ver o ecrã do dia', 'Enter')] }),
-    estado: e => {
-        const g = guiao(e), s = g[e.instante], ultimo = s.registo.at(-1).texto;
-        if (e.instante === g.length - 1) return { texto: e.real === false ? 'Um ensaio do princípio ao fim, sem tocar nas tuas inscrições.' : 'Estás inscrito, e a notificação já está no telemóvel. Tu não carregaste em nada.', botoes: [], fim: true };
-        if (!e.corre) return { texto: 'Faltam duas horas. O sniper está à espera; na demonstração, o tempo passa depressa.', botoes: [B('Avançar até à hora H', 'Enter')] };
-        if (/não disponível/.test(ultimo)) return { texto: 'A turma favorita esgotou. O sniper passa logo ao plano B.', botoes: [] };
-        if (/^16:46/.test(s.agora)) return { texto: 'As inscrições abriram: uma UC a seguir à outra, cada uma confirmada na lista.', botoes: [] };
-        return { texto: 'A 60 e a 10 minutos confere a sessão, os horários e a página; a 2 minutos, o computador, a rede e o relógio.', botoes: [] };
-    }
-};
-
-/** O que a página mostra à volta do terminal: o modo, a hora, o guia, os botões e a notificação. O ecrã é de `ecras.mjs`. */
-export function desenhar(e) {
-    const s = e.fase === 'estado' ? estadoDaCli(e) : null;
-    const guia = e.tecla ? { ...GUIA[e.fase](e), texto: NO_SNIPER } : GUIA[e.fase](e);
-    const acabou = etapaDe(e) === 'resultado';
-    const n = e.proposta?.escolhas.length;
-    return {
-        modo: s ? (e.real === false ? 'SIMULAÇÃO' : 'GRAVAÇÃO REAL') : e.fase === 'armado' && e.real ? 'GRAVAÇÃO REAL' : 'SIMULAÇÃO',
-        hora: s ? s.agora : '09:41',
-        guia: guia.texto, botoes: guia.botoes, outros: guia.outros ?? [], fim: Boolean(guia.fim),
-        notificacao: acabou ? (e.real === false ? `${n} de ${n} turmas simuladas, nada gravado` : `${n} de ${n} turmas inscritas e confirmadas`) : null
-    };
 }

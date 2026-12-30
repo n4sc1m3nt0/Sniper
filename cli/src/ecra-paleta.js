@@ -3,11 +3,10 @@
 // com cuidado pedem um segundo Enter, com o aviso à vista. O que se escreve a seguir ao nome de um comando são os argumentos dele.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
-import { LetraDaTecla } from './tecla-acesa.js';
 import { ASPETO as T } from './aspeto.js';
 import { COMANDOS, filtrarComandos, indiceValido, lerPesquisa, GRUPOS } from './paleta.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, quebrarEmLinhas } from './pecas.js';
+import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, quebrarEmLinhas, LetraDaTecla } from './pecas.js';
 
 export const PALETA_VAZIA = Object.freeze({ texto: '', cursor: 0, indice: 0, confirmar: null, correr: null, nota: null });
 const LINHAS_FIXAS = 8; // cabeçalho (2), linha em branco, COMANDOS, a pesquisa, a dica e o rodapé

@@ -17,7 +17,6 @@ const { juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-pa
 
 const { algarismos } = await import('../src/paineis.js');
 const { curva } = await import('../src/curva.js');
-const { estaAcesa } = await import('../src/tecla-acesa.js');
 
 const ESPERA = ESTADOS_DEMO.find(e => e.id === 'espera');
 const semCor = q => (q ?? '').replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''), esperar = ms => new Promise(r => setTimeout(r, ms));
@@ -58,17 +57,15 @@ test('592: a corrente chega a um painel de cada vez, pela ordem do ecrã, primei
         for (const n of ordem) assert.deepEqual([...new Set(visto.map(v => v.get(n)))], ['apagado', 'titulo', undefined], 'e nenhum volta a apagar-se');
         assert.ok(chega[0] <= 200);
     }
-    const teclas = INSTANTES.filter(ms => ms < SOBE_MS).map(ms => em(ms).animacao.tecla.size); assert.ok(sobe(teclas) && teclas[0] === 0 && new Set(teclas).size > 8, 'as teclas também se acendem à vez');
     assert.ok(ACENDE_MS < SOBE_MS && SOBE_MS < CHEGA_MS && CHEGA_MS < VOLTA_MS && ARRANQUE_MS <= 3200);
 });
 
-test('592: com todos os painéis ligados, tudo está aceso: os algarismos a 8, as luzes de aviso, os blocos, as etapas, os interruptores e as teclas', () => {
+test('592: com todos os painéis ligados, tudo está aceso: os algarismos a 8, as luzes de aviso, os blocos, as etapas e os interruptores', () => {
     for (const ms of [SOBE_MS - 40, SOBE_MS, CHEGA_MS]) {
         const e = em(ms);
         assert.deepEqual(e.animacao.algarismos('2:14:07', [2, 1]), algarismos('8:88:88', [2, 1])); assert.deepEqual(e.animacao.algarismos('2/5', [2, 1]), algarismos('8/8', [2, 1]));
         assert.ok(e.prontidao.every(p => p.luz)); assert.ok(e.alvos.every(a => a.passo === 4)); assert.equal(e.cheias.size, e.alvos.length);
         assert.ok(e.painel.semana.aulas.filter(a => !a.fixa).every(a => e.cheias.has(a.rotulo.split(' ')[0]))); if (ms === CHEGA_MS) assert.ok(e.animacao.previsao.size && [...e.animacao.previsao.values()].every(v => v === 1), 'as barras da previsão');
-        for (const t of ['e', 'i', 'c', '/', '?', 'Ctrl+C', '1-9']) assert.ok(estaAcesa(t, e.animacao.tecla), t);
         assert.deepEqual(controlosNoArranque([{ ligado: false }, { ligado: true }, {}], ms).map(c => c.ligado), [true, true, undefined]);
     }
     assert.deepEqual([...new Set(ESTADOS.flatMap(e => e.prontidao.map(p => p.luz)))], ['aviso', 'vermelho', undefined], 'as luzes de aviso passam pelo amarelo e pelo vermelho');
@@ -100,7 +97,7 @@ test('592: sem ligação em curso, o gráfico faz a escala e o painel volta a di
 });
 
 test('592: as luzes apagam-se uma a uma, e no fim da sequência já só estão acesas as verdadeiras', () => {
-    const luzes = [e => e.prontidao.filter(p => p.luz).length, e => e.alvos.filter(a => a.simbolo === '●').length, e => e.cheias?.size ?? 0, e => e.animacao.tecla?.size ?? 0];
+    const luzes = [e => e.prontidao.filter(p => p.luz).length, e => e.alvos.filter(a => a.simbolo === '●').length, e => e.cheias?.size ?? 0];
     for (const conta of luzes) { const v = entre(VOLTA_MS, ARRANQUE_MS).map(conta); assert.ok(desce(v) && v.at(-1) === 0 && v[0] > 3, `${v}`); assert.ok(v.every((x, i) => !i || v[i - 1] - x <= 1), `uma de cada vez: ${v}`); }
     const semTitulo = q => semCor(q).split('\n').slice(1).join('\n').replace(/[◌⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏]/g, '');
     for (const [c, l] of [[216, 62], [120, 36], [80, 24]]) assert.equal(semTitulo(desenhar(ARRANQUE_MS - 60, c, l, COM_PAINEL)), semTitulo(desenhar(undefined, c, l, COM_PAINEL)), 'o último instante já é o ecrã verdadeiro');
@@ -208,25 +205,6 @@ test('586: a demonstração começa pela mesma sequência', () => {
     assert.ok(CICLO.filter(q => q.cena !== 'arranque').every(q => q.arranque === undefined));
     const cheio = estados[0].e.painel.aoVivo.ligacao.amostras.length;
     assert.ok(cheio >= 100, `o gráfico da ligação já tem história: ${cheio}`);
-});
-
-test('586: no site, ao chegar ao ecrã principal os painéis ligam-se, e uma tecla acaba a sequência', async () => {
-    const ecras = await import('../../site/src/demonstracao/ecras.mjs'), motor = await import('../../site/src/demonstracao/motor.mjs');
-    const t = { colunas: 120, linhas: 36 }, e = motor.irPara('hora'), antes = motor.inicio(), ver = a => semCor(ecras.quadroDe(e, t, undefined, a));
-    const a = ecras.criarAnimacao();
-    a.em(antes, 0, t);
-    const zero = a.em(e, 1000, t);
-    assert.deepEqual([zero.arranque, zero.espera], [0, 0]);
-    assert.ok(!comDados.test(ver(zero)));
-    assert.equal(a.em(e, 1500, t).arranque, 500);
-    const fim = a.em(e, 1000 + ARRANQUE_MS, t);
-    assert.equal(fim.arranque, undefined);
-    assert.ok(comDados.test(ver(fim)));
-    assert.equal(ecras.criarAnimacao().em(e, 0, t).arranque, undefined, 'só quando se chega de outro ecrã');
-    const b = ecras.criarAnimacao();
-    b.em(antes, 0, t); b.em(e, 1000, t); b.premir('5', 1100);
-    assert.equal(b.em(e, 1100, t).arranque, undefined);
-    assert.equal(b.em(e, 1200, t).arranque, undefined);
 });
 
 test('586: depois da sequência o relógio dela pára, e fechar o screensaver não a começa', async () => {

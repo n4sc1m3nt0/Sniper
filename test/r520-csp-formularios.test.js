@@ -28,11 +28,8 @@ test('520: a CSP deixa enviar os formulários do site para a própria origem, e 
     assert.equal(formAction, "'self'", 'com formulários, o form-action é só a própria origem');
 });
 
-test('571: a página da demonstração tem a mesma CSP das outras, só com o WebAssembly a mais', () => {
-    // o Ink mede o ecrã com o Yoga, que é WebAssembly; `unsafe-eval` e código de fora continuam proibidos em todo o site
+test('597: os ficheiros do site têm uma só CSP, sem WebAssembly; só o Início o permite, e é o Worker que o diz', () => {
     const csps = [...fs.readFileSync(path.join(SITE, 'public', '_headers'), 'utf8').matchAll(/^ *Content-Security-Policy: (.+)$/gm)].map(m => m[1]);
-    assert.equal(csps.length, 2);
+    assert.equal(csps.length, 1);
     assert.match(csps[0], /script-src 'self';/);
-    assert.equal(csps[1], csps[0].replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
-    assert.match(fs.readFileSync(path.join(SITE, 'public', '_headers'), 'utf8'), /^\/demonstracao\n +! Content-Security-Policy$/m);
 });

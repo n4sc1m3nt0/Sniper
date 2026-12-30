@@ -3,9 +3,8 @@
 // Só recebem «sim ou não» sobre as credenciais, nunca valores do `.env` (D106). Os passos e a regra de quando aparecem são os de `onboarding.js`.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
-import { LetraDaTecla } from './tecla-acesa.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, quebrarEmLinhas, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
+import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, quebrarEmLinhas, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA, LetraDaTecla } from './pecas.js';
 import { passosDoOnboarding, tituloDosPassos } from './onboarding.js';
 
 // D138: o ensaio entra no site real com a conta do dono (D116); «contra o mock» era falso.

@@ -6,7 +6,6 @@ const { titulo, descricao, pagina = '' } = Astro.props;
 // R531: com sessão, as duas dão lugar a «A minha conta» (scripts/topo-conta.ts).
 const ligacoes = [
     { href: '/#funcionalidades', nome: 'Funcionalidades', id: '' },
-    { href: '/demonstracao', nome: 'Demonstração', id: 'demonstracao' },
     { href: '/instalar', nome: 'Instalar', id: 'instalar' },
     { href: '/seguranca', nome: 'Segurança', id: 'seguranca' },
     { href: '/releases', nome: 'Releases', id: 'releases' },
@@ -71,7 +70,6 @@ const oficial = new URL(Astro.url.pathname.replace(/(?:index)?\.html$/, ''), Ast
       <h2>Produto</h2>
       <ul>
         <li><a href="/#funcionalidades">Funcionalidades</a></li>
-        <li><a href="/demonstracao">Demonstração</a></li>
         <li><a href="/instalar">Instalar</a></li>
         <li><a href="/seguranca">Segurança</a></li>
         <li><a href="/releases">Releases</a></li>

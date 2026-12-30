@@ -197,8 +197,10 @@ function daCorridaEmCurso(linhas, pid) {
     return inicio >= 0 ? linhas.slice(inicio) : linhas;
 }
 
+/** Quantas linhas do registo se guardam: mais do que as de qualquer janela (R597, D543). */
+const LINHAS_DO_REGISTO = 200;
 /** R594 (D532): o registo da corrida em curso a partir das linhas que o leitor do `agendador.log` já trouxe, quatro vezes por segundo. @param {string[]} linhas @param {string} [fuso] */
-export const registoAoVivo = (linhas, fuso) => daCorridaEmCurso(linhas, null).slice(-40).map(l => linhaDoRegisto(l.slice(0, 400), fuso));
+export const registoAoVivo = (linhas, fuso) => daCorridaEmCurso(linhas, null).slice(-LINHAS_DO_REGISTO).map(l => linhaDoRegisto(l.slice(0, 400), fuso));
 
 /**
  * O estado do ecrã a partir do que o núcleo escreveu (o `agendador` é o JSON lido, ainda por validar). Função pura: o relógio, o fuso e o teste do PID entram por parâmetro.
@@ -307,7 +309,7 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
 export function lerDadosReais({ caminhoAgendador, caminhoEstado, caminhoRegisto = 'agendador.log', caminhoLock, agora = new Date(), fuso, pidVivo, env = process.env, versaoInstalada = lerVersaoNoDisco(), caminhoConfig = 'config.json' } = {}) {
     try {
         const lido = lerAgendador(caminhoAgendador ?? caminhoEstadoAgendador(env));
-        const registo = ultimasLinhas(lerFim(caminhoRegisto), 40, 400);
+        const registo = ultimasLinhas(lerFim(caminhoRegisto), LINHAS_DO_REGISTO, 400);
         if (!lido.bruto) {
             let agendadorVivo = null;
             try { agendadorVivo = agendadorAtivo(caminhoLock); } catch { /* um lock que não se lê não diz nada */ }

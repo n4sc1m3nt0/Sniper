@@ -8,7 +8,6 @@ import { ComSaida, useTeclas } from './saida.js';
 import { motivoParaNaoAbrir, semArranque } from './screensaver.js';
 import { EcraScreensaver } from './ecra-screensaver.js';
 import { ARRANQUE_MS } from './arranque-dos-paineis.js';
-import { ComTeclas } from './tecla-acesa.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { horasDoRelogio, registoAoVivo } from './dados-reais.js';
 import { useDadosAoVivo } from './ao-vivo.js';
@@ -327,7 +326,6 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         }
         rodaDoEcra.current?.(passo);
     };
-    const acender = useRef(/** @type {any} */ (null)); // R583 (D518): um clique numa tecla também a acende
     const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
         if (comOScreensaver) { if (evento?.tipo === 'carrega' || evento?.tipo === 'roda') definirScreensaver(false); return; }
         tocar();
@@ -336,9 +334,8 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         if (!pedido) return;
         if (pedido.tipo === 'turma') { cliqueDoEcra.current?.(pedido.indice); return; } // R322 (U12d-4): a turma do grupo aberto; o ecrã é que sabe mover o cursor
         if (pedido.tipo === 'linha') { cliqueDoEcra.current?.(pedido.indice); return; } // R320 (U12d-2): a linha das Configurações; o ecrã é que sabe mover o cursor
-        if (pedido.tipo === 'painel') { acender.current?.(String(pedido.indice)); aplicar(`painel-${pedido.indice}`, '', {}); return; } // R568: um clique escolhe, o segundo amplia
+        if (pedido.tipo === 'painel') { aplicar(`painel-${pedido.indice}`, '', {}); return; } // R568: um clique escolhe, o segundo amplia
         if (pedido.tipo === 'alvo') { const alvo = estadoVisto.alvos[pedido.indice]; if (alvo) definirAlvoNome(alvo.nome); return; } // a lista pode ter mudado desde a medida: fora dela, nada
-        acender.current?.(pedido.tecla);
         const acao = acaoDeTecla(pedido.tecla, {});
         if (ACOES_DO_CLIQUE.has(acao)) aplicar(acao, pedido.tecla, {});
     };
@@ -413,5 +410,5 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
     if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao, ...(semMovimento ? {} : { ms: msDoCiclo }) }), foco: quadro.foco, zoom: quadro.zoom, arranque: quadro.arranque, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, desloca, aoRolar: (porVer, doFim) => { rolo.current = { porVer, doFim }; }, arranque: aLigar ? msDoArranque : undefined, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
-    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '', fecharPausa: comOScreensaver ? () => definirScreensaver(false) : null }, h(ComTeclas, { ativo: !semMovimento && !comOScreensaver, acender }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra: comOScreensaver ? null : ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista })))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
+    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '', fecharPausa: comOScreensaver ? () => definirScreensaver(false) : null }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra: comOScreensaver ? null : ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista }))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

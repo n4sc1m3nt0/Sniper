@@ -20,7 +20,7 @@ const NO_BROWSER = ['Sessão', 'Horários', 'Página'];
  */
 const IMAGEM_MS = 34;
 
-/** O que se lê por baixo de cada painel ampliado, pela ordem do filme: o painel, o título e a explicação. */
+/** O que se lê por cima de cada painel ampliado, pela ordem do filme: o painel, o título e a explicação. */
 const CLOSEUPS = Object.freeze({
     alvos: [5, 'As cadeiras a inscrever', 'Cada cadeira tem uma turma escolhida e, por ordem, as turmas do plano B. A corrida está armada: à hora H, as inscrições começam sozinhas.'],
     semana: [4, 'O horário previsto', 'As turmas escolhidas, sem sobreposições. O bloco de uma cadeira acende quando a inscrição dela fica confirmada.'],
@@ -152,9 +152,18 @@ function ligacaoCom(ligacao, ms, resposta) {
 }
 
 /** O espaço entre as linhas que chegam juntas ao registo, e entre duas linhas da espera quando o relógio corre depressa. */
-const SEGUIDAS_MS = 120, ESPERA_A_CADA_MS = 280, LINHAS_NO_REGISTO = 40;
+const SEGUIDAS_MS = 120, ESPERA_A_CADA_MS = 280, LINHAS_NO_REGISTO = 200;
 /** De quanto em quanto tempo o agendador escreve que está à espera, e até quando: depois disso abre o browser. */
 const ESPERA_S = 30, AQUECIMENTO = '16:41:00';
+/** O que o agendador escreve enquanto espera. @param {string} hora */
+const aEspera = hora => ({ hora, texto: `Faltam ${((segundos(`${HORA_H}:00`) - segundos(hora)) / 60).toFixed(1)} minutos. A verificar de novo em 30s...` });
+/** R597 (D543): a espera entre o arranque do agendador e o princípio do filme, uma linha a cada 30 segundos. Só se vê onde o registo tem lugar para ela. */
+const ANTES_DA_ESPERA = GUIAO[0].registo.findIndex(l => l.texto.startsWith('Faltam ')) + 1, ESPERAS = (() => {
+    const l = [], ate = GUIAO[0].registo[ANTES_DA_ESPERA].hora;
+    for (let hora = depois(GUIAO[0].registo[ANTES_DA_ESPERA - 1].hora, ESPERA_S); hora < ate; hora = depois(hora, ESPERA_S)) l.push({ ...aEspera(hora), daEspera: true });
+    return l;
+})();
+const comAEspera = registo => [...registo.slice(0, ANTES_DA_ESPERA), ...ESPERAS, ...registo.slice(ANTES_DA_ESPERA)];
 /** @type {any[] | null} */
 let linhas = null;
 /** As linhas do registo do ciclo inteiro, com o instante a que cada uma chega (R585): à hora a que o núcleo a escreve; à abertura, com a etapa dela. A hora nunca anda para trás. */
@@ -163,11 +172,11 @@ function linhasDoCiclo() {
     const chegam = [], antes = GUIAO[0].registo.length, daEspera = GUIAO[3].registo.length, todas = GUIAO.at(-1).registo;
     let t = 0, vistas = antes, livre = 0, avisada = GUIAO[0].agora, ultimoAviso = 0;
     const juntar = l => { const ms = Math.max(t, livre); chegam.push({ ...l, ms }); livre = ms + SEGUIDAS_MS; };
-    todas.slice(0, antes).forEach(l => chegam.push({ ...l, ms: -1 }));
+    comAEspera(todas.slice(0, antes)).forEach(l => chegam.push({ ...l, ms: -1 }));
     for (const q of cicloDaDemonstracao()) {
         while (vistas < todas.length && (vistas < daEspera ? todas[vistas].hora <= q.foto.agora : vistas < q.foto.registo.length)) juntar(todas[vistas++]);
         const { agora } = q.foto;
-        if (!q.aVerificar && agora < AQUECIMENTO && segundos(agora) - segundos(avisada) >= ESPERA_S && t - ultimoAviso >= ESPERA_A_CADA_MS) { juntar({ hora: agora, texto: `Faltam ${((segundos(`${HORA_H}:00`) - segundos(agora)) / 60).toFixed(1)} minutos. A verificar de novo em 30s...` }); avisada = agora; ultimoAviso = t; }
+        if (!q.aVerificar && agora < AQUECIMENTO && segundos(agora) - segundos(avisada) >= ESPERA_S && t - ultimoAviso >= ESPERA_A_CADA_MS) { juntar(aEspera(agora)); avisada = agora; ultimoAviso = t; }
         t += q.dura;
     }
     let anterior = '', noSegundo = 0;
@@ -178,14 +187,13 @@ function linhasDoCiclo() {
     });
     return linhas;
 }
-/** O registo no instante `ms`: as últimas linhas que já chegaram. */
+/** O registo no instante `ms`: as últimas linhas que já chegaram, todas. */
 function registoEm(ms) {
     const noCiclo = ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), ate = linhasDoCiclo().findLastIndex(l => l.ms <= noCiclo) + 1;
     return linhasDoCiclo().slice(Math.max(0, ate - LINHAS_NO_REGISTO), ate);
 }
 /** A consola: as mesmas linhas como ficam no `agendador.log`. */
 const consolaDe = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
-const LINHAS_PARADAS = consolaDe(GUIAO[0].registo);
 
 /** À abertura as vagas leem-se com esta frequência; antes dela, só no ponto T-10, quando os horários ficam lidos (R585). */
 const LEITURA_MS = 900, LEITURA_DO_T10 = GUIAO[2].registo.findLast(l => l.texto === 'OK: verificar horários').hora;
@@ -211,7 +219,7 @@ function animar(estado, quadro, msDaApp) {
     const cadeiras = estado.painel.cadeiras.map(comVagas), registo = registoEm(ms);
     // o instante de agora na corrida, entre este quadro e o seguinte, para as barras da previsão crescerem sem saltos (R594)
     const { indice } = momentoDoCiclo(ms), depois = cicloDaDemonstracao()[indice + 1]?.foto.ms, seu = quadro.foto.ms ?? 0, ate = INICIOS.get(cicloDaDemonstracao())[indice], corrida = depois > seu ? seu + (depois - seu) * (1 - (ate - ms) / quadro.dura) : seu;
-    return { ...estado, instante: Date.parse(estado.painel.agendador.horaH) + corrida, registo: noFim ? estado.registo : registo, consola: consolaDe(registo), selecionado: Math.max(0, estado.alvos.findIndex(a => a.etapa)),
+    return { ...estado, instante: Date.parse(estado.painel.agendador.horaH) + corrida, registo: noFim ? estado.registo : registo.filter(l => !l.daEspera), registoInteiro: noFim ? undefined : registo, consola: consolaDe(registo), selecionado: Math.max(0, estado.alvos.findIndex(a => a.etapa)),
         alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), painel: { ...estado.painel, cadeiras, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao: { ...ligacao, amostras: comHoras(ligacao.amostras, estado.painel.em) } } } };
 }
 
@@ -227,8 +235,7 @@ export function estadoDoQuadro(quadro, opcoes = {}) {
 /** @type {(import('./animacoes.js').Vivo)[] | null} */
 let doCiclo = null;
 /**
- * R583 (D518): o que acontece no ciclo, com o instante a que acontece. Descobre-se como no uso real, a comparar cada imagem com a anterior: nenhuma animação é da demonstração. As únicas
- * teclas que acendem são as que abrem um painel: uma vez para o escolher, outra para o ampliar (R585, D520).
+ * R583 (D518): o que acontece no ciclo, com o instante a que acontece. Descobre-se como no uso real, a comparar cada imagem com a anterior: nenhuma animação é da demonstração.
  */
 function acontecimentosDoCiclo() {
     if (doCiclo) return doCiclo;
@@ -236,12 +243,11 @@ function acontecimentosDoCiclo() {
     ciclo.reduce((n, q) => (instantes.add(n), n + q.dura), 0);
     for (let ms = duraAte('inscricoes'); ms < duraAte('resultado'); ms += LEITURA_MS) instantes.add(ms);
     const achados = /** @type {(import('./animacoes.js').Vivo)[]} */ ([]);
-    let antes = null, deAntes = /** @type {Quadro | null} */ (null);
+    let antes = null;
     for (const inicio of [...instantes].sort((a, b) => a - b)) {
         const { quadro } = momentoDoCiclo(inicio), agora = retratoDe(semAnimacao(quadro, { ms: inicio }));
-        const tecla = deAntes && quadro.foco && (quadro.foco !== deAntes.foco || quadro.zoom !== deAntes.zoom) ? String(quadro.foco) : null;
-        achados.push(...[...acontecimentos(antes, agora), ...(tecla ? [{ tipo: 'tecla', chave: tecla }] : [])].map(a => ({ ...a, inicio })));
-        antes = agora; deAntes = quadro;
+        achados.push(...acontecimentos(antes, agora).map(a => ({ ...a, inicio })));
+        antes = agora;
     }
     return (doCiclo = achados);
 }
@@ -253,8 +259,10 @@ function vivosEm(ms) {
 
 function semAnimacao(quadro, { ms, aPedido = false, noSite = false }) {
     const base = { ...estadoDaCli(DIA, quadro.foto), demonstracao: true, emCiclo: true, janela: false, arranqueDeExemplo: true, explicacao: quadro.explicacao, subtitulo: noSite ? NO_SITE : aPedido ? PARA_VOLTAR : PARA_CONFIGURAR }; // sem `janela`: as teclas respondem todas, porque a hora H é inventada
-    const estado = { ...(quadro.aVerificar ? aVerificar(base, quadro.aVerificar) : base), consola: LINHAS_PARADAS };
-    return ms === undefined ? estado : animar(estado, quadro, ms);
+    const estado = { ...(quadro.aVerificar ? aVerificar(base, quadro.aVerificar) : base) };
+    if (ms !== undefined) return animar(estado, quadro, ms);
+    const inteiro = comAEspera(quadro.foto.registo);
+    return { ...estado, consola: consolaDe(inteiro), ...(quadro.cena === 'resultado' ? {} : { registoInteiro: inteiro }) };
 }
 
 /** O ecrã principal de quem ainda não configurou a conta, com o ciclo parado: a espera, em simulação. */

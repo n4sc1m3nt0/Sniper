@@ -47,19 +47,6 @@ test('583: em repouso não se escreve nada; uma cadeira a gravar põe o spinner 
     } finally { a.fechar(); }
 });
 
-test('583: uma tecla acende ao carregar e apaga-se sozinha', { timeout: 30_000 }, async () => {
-    const { render: abrirNoTeste } = await import('ink-testing-library'), a = abrirNoTeste(h(App, {})), ultima = () => a.lastFrame()?.split('\n').at(-1) ?? '';
-    try {
-        await ate(() => ultima().includes('↑↓'), 'o ecrã não abriu');
-        await espera(100);
-        const desde = a.frames.length;
-        a.stdin.write('\u001B[B');
-        await ate(() => a.frames.slice(desde).some(q => q.includes(MARCA_DE_FUNDO)), 'a tecla não acendeu');
-        await ate(() => !a.lastFrame()?.includes(MARCA_DE_FUNDO), 'a tecla não se apagou');
-        assert.ok(ultima().includes('↑↓'));
-    } finally { a.unmount(); }
-});
-
 test('583: com --no-motion nada se mexe: nem o spinner nem as teclas', { timeout: 30_000 }, async () => {
     const a = abrir({ semMovimento: true });
     try {

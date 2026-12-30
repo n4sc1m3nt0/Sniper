@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-// R577 (D511): o Início mostra o ciclo da demonstração, desenhado pelo Ink no browser, que mede com WebAssembly. Só o Início e a página da demonstração o permitem.
+// R577 (D511): o Início mostra o ciclo da demonstração, desenhado pelo Ink no browser, que mede com WebAssembly. Só o Início o permite.
 const SITE = path.join(__dirname, '..', 'site');
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'";
 const pedir = async (/** @type {string} */ caminho, metodo = 'GET') => {

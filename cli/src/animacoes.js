@@ -7,7 +7,7 @@ import { PONTOS, useTempo } from './movimento.js';
 import { SINAL_PARADO, chaveDasVagas } from './dados-dos-paineis.js';
 
 /** Quanto dura cada animação. */
-export const DURACAO_MS = Object.freeze({ contagem: 900, vagas: 600, tecla: 220 });
+export const DURACAO_MS = Object.freeze({ contagem: 900, vagas: 600 });
 const RODA_MS = 100, PISCA_MS = 500;
 /** Os pontos de controlo que mudam a cor da contagem, em segundos até à hora H. Um salto maior do que este (o computador que acordou) não os assinala. */
 const PONTOS_DA_CONTAGEM = [3600, 600, 120], SALTO_S = 300;
@@ -58,7 +58,7 @@ export function animacaoEm(vivos, estado, ms) {
     const a = vivos.filter(v => ms >= v.inicio && parteDe(v, ms) < 1), de = tipo => a.filter(v => v.tipo === tipo).map(v => /** @type {[any, any]} */ ([v.chave, { de: v.de, parte: parteDe(v, ms) }]));
     const contagem = de('contagem').at(-1)?.[1].parte, aLigar = Boolean(estado.painel?.aoVivo?.ativo && estado.painel.aoVivo.ligacao);
     return {
-        roda: PONTOS[Math.floor(ms / RODA_MS) % PONTOS.length], contagem, tecla: de('tecla').at(-1)?.[0] ?? null, vagas: new Map(de('vagas')),
+        roda: PONTOS[Math.floor(ms / RODA_MS) % PONTOS.length], contagem, vagas: new Map(de('vagas')),
         ponto: Math.floor(ms / PISCA_MS) % 2 === 0, espera: a.length ? 0 : emCurso(estado) ? RODA_MS : aLigar ? PISCA_MS : null
     };
 }
@@ -80,8 +80,6 @@ export function criarAnimador() {
             vivos = [...vivos.filter(v => parteDe(v, ms) < 1 && !novos.some(n => n.tipo === v.tipo && n.chave === v.chave)), ...novos];
             return animacaoEm(vivos, estado, ms);
         },
-        /** Uma tecla que se carregou, ou em que se clicou. @param {string} tecla @param {number} ms */
-        premir(tecla, ms) { vivos = [...vivos.filter(v => v.tipo !== 'tecla'), { tipo: 'tecla', chave: tecla, inicio: ms }]; },
         esquecer() { antes = null; vivos = []; }
     };
 }

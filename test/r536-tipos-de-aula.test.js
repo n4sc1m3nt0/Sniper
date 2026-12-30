@@ -66,7 +66,7 @@ test('536: o ensaio ensaia a 1.ª turma de cada tipo', () => {
 test('536: o otimizar e o ensaio correm contra o mock com o config do iA, sem tocar no site verdadeiro', { skip: chromiumInstalado() ? false : 'sem o Chromium do Playwright', timeout: 90_000 }, async t => {
     const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'sniper-r536-'));
     fs.writeFileSync(path.join(pasta, 'config.json'), JSON.stringify({ diaExecucao: '2027-02-15', horaExecucao: '11:00', unidadesCurriculares: [{ nome: TIC, perfis: { TP: ['TP1'], PL: ['PL1', 'PL9'] } }] }));
-    const mock = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0' } });
+    const mock = await arrancarMock({ env: { ...process.env, MOCK_DELAY_MS: '0', MOCK_LENTO_MS: '5' } }); // 5 ms por resposta: abaixo de meio, o tempo medido arredonda para 0 (R597)
     t.after(() => { mock.mock.kill(); fs.rmSync(pasta, { recursive: true, force: true }); });
     const correr = (/** @type {string} */ f) => new Promise(resolve => {
         const p = spawn(process.execPath, [path.join(RAIZ, 'src', f)], { cwd: pasta, env: { ...process.env, DRY_RUN: 'true', HEADLESS: 'true', MOCK_BASE_URL: mock.base, INFORESTUDANTE_USER: 'teste', INFORESTUDANTE_PASS: 'teste', SESSAO_LOCK_PATH: path.join(pasta, `${f}.sessao`), AGENDADOR_LOCK_PATH: path.join(pasta, 'a.lock') } });

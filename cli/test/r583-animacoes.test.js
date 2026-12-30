@@ -131,18 +131,6 @@ test('593: as barras das vagas têm uma escala fixa: a turma com mais vagas tamb
     assert.ok(antes.mais <= antes.escala); assert.equal(fim.escala, antes.escala); assert.ok(fim.mais < antes.mais && fim.mais < 0.7 * fim.escala, `${fim.mais} de ${fim.escala}`);
 });
 
-test('583: teclas: a que se carregou acende, só ela, sem nada mudar de lugar', () => {
-    const e = aGravar(), vivas = new Set(['?', 'd', '/', 'c', 'e', 'i', 'r', '↑↓', 'Ctrl+C']), ver = vivos => desenhar(com(e, vivos, 50), { vivas });
-    const acesas = q => [...q.matchAll(new RegExp(`\\u001B\\[48;2;${rgb(T.marca)}m(?:\\u001B\\[[\\d;]*m)*([^\\u001B]*)`, 'g'))].map(m => m[1].trim()).filter(Boolean);
-    const parado = ver([]);
-    for (const [tecla, esperada] of [['d', 'd'], ['↑', '↑↓'], ['/', '/']]) {
-        const q = ver([{ tipo: 'tecla', chave: tecla, inicio: 0 }]);
-        assert.ok(acesas(q).length && acesas(q).every(x => x === esperada), `${tecla}: ${acesas(q)}`);
-        assert.equal(semCor(q), semCor(parado));
-    }
-    assert.deepEqual(acesas(parado), []);
-});
-
 test('583: ligação: o ponto pisca enquanto há uma ligação em curso, e só então', () => {
     const e = aGravar(), titulo = (x, ms) => desenhar(com(x, [], ms)).split('\n').find(l => semCor(l).includes('Ligação')), cor = l => new RegExp(`38;2;([\\d;]+)m(?:\\u001B\\[[\\d;]*m)*[^\\u001B]*●`).exec(l.slice(l.indexOf('Ligação')))?.[1];
     assert.equal(cor(titulo(e, 0)), rgb(T.sucesso));
@@ -155,10 +143,6 @@ test('583: ligação: o ponto pisca enquanto há uma ligação em curso, e só e
 test('583: o animador só pede imagens enquanto há o que mexer', () => {
     const a = criarAnimador(), e = aGravar(), parado = { ...e, alvos: e.alvos.map(x => ({ ...x, etapa: null, passo: 0 })), painel: { ...e.painel, aoVivo: { ...e.painel.aoVivo, ativo: false } } };
     assert.equal(a.em(parado, 0).espera, null);
-    a.premir('d', 10);
-    assert.equal(a.em(parado, 10).espera, 0);
-    assert.equal(a.em(parado, 10).tecla, 'd');
-    assert.equal(a.em(parado, 10 + DURACAO_MS.tecla).espera, null);
     assert.equal(a.em(e, 1000).espera, 100); // o spinner, dez vezes por segundo
     assert.equal(a.em({ ...parado, painel: e.painel }, 2000).espera, 500); // só o ponto da ligação
     const maisUma = comMaisVagas(parado);
@@ -212,31 +196,17 @@ test('583: o reflexo do texto «a trabalhar» é de um azul mais claro que o do 
     }
 });
 
-test('583: a demonstração mostra as cinco animações, com os acontecimentos dela, e o ciclo fecha sem saltos', async () => {
+test('583: a demonstração mostra as animações, com os acontecimentos dela, e o ciclo fecha sem saltos', async () => {
     const { cicloDaDemonstracao, momentoDoCiclo, estadoDoQuadro } = await import('../src/ciclo-da-demonstracao.js');
-    const total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), vistas = new Set(), teclas = new Set(), verificadas = new Set();
+    const total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), vistas = new Set(), verificadas = new Set();
     for (let ms = 0; ms < total; ms += 50) {
         const { quadro } = momentoDoCiclo(ms), e = estadoDoQuadro(quadro, { ms }), a = e.animacao;
-        for (const [nome, ha] of Object.entries({ contagem: a.contagem !== undefined, vagas: a.vagas.size, tecla: a.tecla, ligacao: e.painel.aoVivo.ativo && !a.ponto })) if (ha) vistas.add(nome);
-        if (a.tecla) teclas.add(a.tecla);
+        for (const [nome, ha] of Object.entries({ contagem: a.contagem !== undefined, vagas: a.vagas.size, ligacao: e.painel.aoVivo.ativo && !a.ponto })) if (ha) vistas.add(nome);
         for (const p of e.prontidao) if (p.aVerificar) { verificadas.add(p.nome); assert.match(e.situacao[0], /^A verificar o ponto T-(?:60|10)$/); }
     }
-    assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'tecla', 'vagas']);
+    assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'vagas']);
     assert.deepEqual([...verificadas], ['Sessão', 'Horários', 'Página']);
-    assert.deepEqual([...teclas].sort(), ['1', '2', '3', '4', '5', '6', '8', '9']); // R585: só as que abrem um painel
-    const em = ms => { const { animacao } = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }); return [animacao.tecla, animacao.vagas, animacao.contagem]; };
+    const em = ms => { const { animacao } = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }); return [animacao.vagas, animacao.contagem]; };
     assert.deepEqual(em(120), em(120 + total)); // a segunda volta é igual à primeira
     assert.equal(estadoDoQuadro(momentoDoCiclo(0).quadro).animacao, undefined); // sem relógio, nada se mexe
-});
-
-test('583: na demonstração que se experimenta no site, o ecrã usa o mesmo motor', async () => {
-    const ecras = await import('../../site/src/demonstracao/ecras.mjs'), motor = await import('../../site/src/demonstracao/motor.mjs');
-    const t = { colunas: 120, linhas: 36 }, a = ecras.criarAnimacao(), e = motor.irPara('hora'), g = motor.guiao(e), no = i => ({ ...e, instante: i }), gravar = g.findIndex(f => f.emCurso?.etapa === 'gravar');
-    assert.equal(a.em(no(0), 0).espera, null);
-    a.premir('baixo', 5000);
-    assert.match(ecras.quadroDe(no(0), t, undefined, a.em(no(0), 5000)), new RegExp(`48;2;${rgb(T.marca)}m[^m]*m?↑↓`));
-    assert.match(semCor(ecras.quadroDe(no(gravar), t, undefined, a.em(no(gravar), 6000))), new RegExp(`[${PONTOS.join('')}] \\w+ .*a gravar`));
-    assert.match(semCor(ecras.quadroDe(no(gravar), t)), /◌ \w+ .*a gravar/); // sem movimento
-    const aLer = { ...motor.irPara('ia'), fase: 'a-ler' }, x = a.em(aLer, 7050);
-    assert.deepEqual([x.fotograma, x.espera], [70, 100]);
 });

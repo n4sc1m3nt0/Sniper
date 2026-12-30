@@ -18,19 +18,17 @@ const proposta = (m, preferencias) => m.propor(m.UCS.map((/** @type {any} */ u) 
 const aulasDas = (/** @type {any} */ p) => p.escolhas.flatMap((/** @type {any} */ x) => x.turma.aulas);
 const minutos = (/** @type {string} */ hm) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3));
 
-test('559: percorre-se tudo só com o botão principal, das boas-vindas ao resultado', async () => {
+test('559: percorre-se tudo só com o Enter e o «sim», das boas-vindas ao resultado', async () => {
     const m = await carregar();
     let e = m.inicio();
     const vistas = new Set();
     for (let i = 0; i < 80 && m.etapaDe(e) !== 'resultado'; i++) {
         e = passarTudo(m, e);
         vistas.add(m.etapaDe(e));
-        const { botoes } = m.desenhar(e);
         if (m.etapaDe(e) === 'resultado') break;
-        assert.ok(botoes.length, `sem botão em ${e.fase}`);
-        e = m.tecla(e, botoes[0].tecla);
+        e = m.tecla(['aviso', 'proposta', 'automacao', 'armar'].includes(e.fase) && !e.texto ? m.tecla(e, 'sim') : e, 'Enter');
     }
-    assert.deepEqual([...vistas], m.ETAPAS.map((/** @type {any} */ x) => x.id));
+    assert.deepEqual([...vistas], ['boas-vindas', 'conta', 'ia', 'ativar', 'hora', 'resultado']);
     assert.equal(e.real, true);
 });
 
@@ -50,7 +48,7 @@ test('559: nada do que se escreve entra nas credenciais', async () => {
     assert.equal(e.texto, m.UTILIZADOR);
     assert.match(m.UTILIZADOR, /exemplo/);
     e = passarTudo(m, teclar(m, e, 'Enter', 'q', 'w'));
-    assert.ok(!JSON.stringify([m.desenhar(e), e]).includes('qw'));
+    assert.ok(!JSON.stringify(e).includes('qw'));
 });
 
 test('559: sem UCs marcadas não segue; as que se desmarcam ficam fora da proposta', async () => {
@@ -63,13 +61,11 @@ test('559: sem UCs marcadas não segue; as que se desmarcam ficam fora da propos
     assert.ok(!e.proposta.escolhas.some((/** @type {any} */ x) => x.uc === m.UCS[0].nome));
 });
 
-test('559: com o «sim» já escrito só fica o botão de confirmar, e um botão nunca escreve no campo', async () => {
+test('559: da proposta abrem-se os detalhes, os cenários e as preferências, e nenhuma dessas teclas escreve no campo', async () => {
     const m = await carregar();
     let e = passarTudo(m, teclar(m, m.irPara('ia'), 'sim', 'Enter'));
     e = passarTudo(m, teclar(m, e, 'Enter', 'Enter'));
-    assert.deepEqual(m.desenhar(e).outros.map((/** @type {any} */ b) => m.tecla(e, b.tecla).fase), ['detalhes', 'cenarios', 'preferencias']);
-    const escrito = m.desenhar(m.tecla(e, 'sim'));
-    assert.deepEqual([escrito.botoes.map((/** @type {any} */ b) => b.tecla), escrito.outros], [['Enter'], []]);
+    assert.deepEqual(['d', 'c', 'Esc'].map(t => m.tecla(e, t).fase), ['detalhes', 'cenarios', 'preferencias']);
 });
 
 test('559: a proposta respeita as preferências e nunca sobrepõe aulas', async () => {
@@ -134,12 +130,10 @@ test('559: à hora H uma turma esgota e o plano B entra; em simulação nada se 
     assert.equal(escolha.turma.codigo, esgotada);
     assert.match(registo, new RegExp(`Confirmado na lista de inscrições: ${uc} aparece com a turma ${escolha.alternativas[0].codigo} `));
     assert.equal(estado.contagem, '5/5');
-    assert.ok(m.desenhar(real).notificacao);
 
     const simulado = passarTudo(m, m.tecla(m.irPara('hora', { real: false }), 'Enter'));
     const doSimulado = m.estadoDaCli(simulado);
     assert.ok(doSimulado.alvos.every((/** @type {any} */ a) => a.estado === 'simulado'));
-    assert.match(m.desenhar(simulado).notificacao, /nada gravado/);
     assert.doesNotMatch(registoDe(simulado), /Confirmado|sem vagas/);
 });
 
@@ -148,17 +142,9 @@ test('559: nas credenciais as teclas não escrevem nada: o exemplo preenche-se s
     for (const fase of ['utilizador', 'palavra']) assert.equal(m.tecla({ ...m.irPara('conta'), fase }, 'x').texto, '', fase);
 });
 
-test('559: a página diz que é uma demonstração, não pede dados e não envia nada', () => {
-    const pagina = ler('src/pages/demonstracao.astro'), script = ler('src/scripts/demonstracao.ts');
-    assert.match(pagina, /dados (?:são )?inventados/);
-    assert.match(pagina, /Não escrevas aqui/);
-    assert.doesNotMatch(pagina, /<input|<form|<textarea/);
-    assert.doesNotMatch(script + ler('src/demonstracao/motor.mjs'), /fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|innerHTML/);
-    assert.match(pagina, /<noscript>/);
-});
-
-test('559: chega-se lá do topo, do Início e do sitemap', () => {
-    assert.match(ler('src/layouts/Base.astro'), /href: '\/demonstracao'/);
-    for (const f of ['src/pages/index.astro', 'src/components/Instalacao.astro']) assert.equal((ler(f).match(/href="\/demonstracao"/g) ?? []).length, 1, f); // uma na secção «No terminal», outra na abertura
-    assert.ok(ler('public/sitemap.txt').split('\n').includes('https://rodrigonascimento.dev/demonstracao'));
+test('597: a página da demonstração saiu do site: ninguém aponta para ela e o endereço antigo leva ao Início', () => {
+    const todos = (/** @type {string} */ pasta) => fs.readdirSync(path.join(SITE, pasta), { recursive: true }).map(String).filter(f => /\.(?:astro|ts|mjs|css|txt|md)$/.test(f)).map(f => path.join(pasta, f));
+    for (const f of [...todos('src'), ...todos('public'), 'public/_headers', 'worker.mjs']) assert.doesNotMatch(ler(f), /\/demonstracao(?=["'\s?#]|$)/m, f);
+    for (const f of ['src/pages/demonstracao.astro', 'src/scripts/demonstracao.ts']) assert.ok(!fs.existsSync(path.join(SITE, f)), f);
+    for (const regra of ['/demonstracao / 301', '/versoes /releases 301', '/versoes.html /releases 301']) assert.ok(ler('public/_redirects').split('\n').includes(regra), regra);
 });

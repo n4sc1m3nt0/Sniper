@@ -78,13 +78,9 @@ test('571: a legenda da semana começa por baixo do nome do primeiro dia', () =>
 });
 
 test('571: num ecrã de telemóvel são os mesmos painéis, uns por baixo dos outros, sem nada fora da largura', async () => {
-    const { definirMinimo } = await import('../src/pecas.js'), { alturaEstreita } = await import('../src/paineis.js');
     assert.match(semCor(cru(estado('espera'), 44, 80)), /1 Hora H[^]*4 Semana[^]*7 Controlos/, 'no terminal também (R575)');
-    definirMinimo({ colunas: 40, linhas: 20 });
-    try {
-        const linhas = alturaEstreita({ alvos: 5, horas: 9 }) + 5, q = semCor(cru(estado('espera'), 44, linhas));
-        assert.ok(q.split('\n').every(l => l.length <= 44));
-        for (const nome of ['Hora H', 'Prontidão', 'Ligação', 'Semana', 'Alvos', 'Registo', 'Controlos']) assert.ok(painelDe(q, nome), nome);
-        assert.ok(algarismos('2:14:00')); assert.doesNotMatch(painelDe(q, 'Hora H').texto, /T-2:14:00/);
-    } finally { definirMinimo({ colunas: 80, linhas: 24 }); }
+    const q = semCor(cru(estado('espera'), 44, 79));
+    assert.ok(q.split('\n').every(l => l.length <= 44));
+    for (const nome of ['Hora H', 'Prontidão', 'Ligação', 'Semana', 'Alvos', 'Registo', 'Controlos']) assert.ok(painelDe(q, nome), nome);
+    assert.ok(algarismos('2:14:00')); assert.doesNotMatch(painelDe(q, 'Hora H').texto, /T-2:14:00/);
 });

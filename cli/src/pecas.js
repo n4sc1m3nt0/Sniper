@@ -2,9 +2,8 @@
 // Saíram do `app.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
 import { createElement as h, cloneElement, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
-import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS, FUNDOS_EM_CURSO, FUNDO_DA_CHAVE, FUNDO_DA_CHAVE_DO_IA } from './aspeto.js';
+import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS, FUNDOS_EM_CURSO } from './aspeto.js';
 import { NOMES_DO_IA } from './trilho.js';
-import { LetraDaTecla, TeclaAcesaContext, estaAcesa } from './tecla-acesa.js';
 
 /** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
 export const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
@@ -29,6 +28,8 @@ export function Titulo({ nome, contagem, largura, ia = false }) {
 export const realce = (selecionada, naColuna = false) => ({ ...(naColuna ? {} : { flexGrow: 1 }), ...(selecionada ? { backgroundColor: T.selecao } : {}) });
 
 /** Tudo o que refere o iA escreve-se com esta peça, na cor do iA (R266, U13a, D265): é a única que usa `T.ia` fora do tema, e um teste vigia-o. */
+/** Uma tecla escrita num ecrã: só a cor da letra. Nunca tem fundo nem acende (R597, D540). */
+export const LetraDaTecla = ({ tecla, ...props }) => h(Text, { color: T.marca, ...props }, tecla);
 export function TextoIA({ children, negrito = false, ...resto }) {
     return h(Text, { color: T.ia, bold: negrito, ...resto }, children);
 }
@@ -218,10 +219,8 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'Ctrl+C']), ja
     return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(LetraDaTecla, { tecla: t }), ' ', nomeDaTecla(t, nome))));
 }
 
-/** R571 (D505): o tamanho a partir do qual um ecrã se desenha. No terminal são 80×24; a demonstração do site, num telemóvel, desenha os mesmos ecrãs mais estreitos. */
-let minimo = { colunas: COMPACTO_COLUNAS, linhas: COMPACTO_LINHAS };
-export const definirMinimo = novo => { minimo = novo; };
-export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= minimo.colunas && linhas >= minimo.linhas;
+/** O tamanho a partir do qual um ecrã se desenha. */
+export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= COMPACTO_COLUNAS && linhas >= COMPACTO_LINHAS;
 
 /**
  * R570 (D504): `n` células cheias de cor. São espaços com fundo, que o terminal enche até às margens da célula; um `█` tem o tamanho que a letra lhe der e, por cima
@@ -238,11 +237,8 @@ export function Medidor({ valor, maximo, largura, cor }) {
 /** R570 (D504): ligado ou desligado, em texto e em cor. */
 export const Interruptor = ({ ligado }) => h(Text, { color: ligado ? T.sucesso : T.secundario }, ligado ? '━● ligado' : '●━ desligado');
 
-/** R570 (D504): uma tecla em destaque, com o fundo da marca esbatido. */
-export function Chave({ tecla }) {
-    const acesa = estaAcesa(tecla, useContext(TeclaAcesaContext));
-    return tecla === 'i' && !acesa ? h(TextoIA, { negrito: true, backgroundColor: FUNDO_DA_CHAVE_DO_IA }, ' i ') : h(LetraDaTecla, { tecla, backgroundColor: FUNDO_DA_CHAVE, bold: true }, ` ${tecla} `);
-}
+/** A tecla de um controlo; a do iA tem a cor dele. */
+export const Chave = ({ tecla }) => (tecla === 'i' ? h(TextoIA, { negrito: true }, tecla) : h(LetraDaTecla, { tecla, bold: true }));
 
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
 /** Um pedaço de uma linha do `grelha.js`: os blocos cheios escrevem-se a escuro, os que estão em curso a claro. */

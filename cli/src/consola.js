@@ -6,6 +6,8 @@ import { lerFim, ultimasLinhas } from './dados-estado.js';
 import { limparLinha } from './ensaio.js';
 
 export const LINHAS_DA_CONSOLA = 200;
+/** R597 (D543): chega para as 200 linhas, mesmo compridas; com os 16 KB das outras leituras uma janela alta ficava por encher. */
+const BYTES_DA_CONSOLA = 65_536;
 export const INTERVALO_DA_CONSOLA_MS = 250;
 
 /**
@@ -14,7 +16,7 @@ export const INTERVALO_DA_CONSOLA_MS = 250;
  * @returns {string[]} as últimas `n` linhas não vazias, limpas; sem ficheiro, vazio
  */
 export function lerConsola(caminho, n = LINHAS_DA_CONSOLA) {
-    return ultimasLinhas(lerFim(caminho), n, Number.MAX_SAFE_INTEGER).map(limparLinha).filter(l => l.trim() !== '');
+    return ultimasLinhas(lerFim(caminho, BYTES_DA_CONSOLA), n, Number.MAX_SAFE_INTEGER).map(limparLinha).filter(l => l.trim() !== '');
 }
 
 /**

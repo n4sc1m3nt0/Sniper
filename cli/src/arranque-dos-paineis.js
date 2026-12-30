@@ -1,5 +1,5 @@
-// R586 (D521), R592 (D528): a sequência de arranque, como a de um carro antigo. Dá-se à chave e a corrente chega a um painel de cada vez, pela ordem do ecrã, e às teclas; cada um acende logo tudo o que tem: os algarismos em 88:88:88, as luzes de aviso, os blocos, as etapas,
-// os interruptores e as teclas. Depois os ponteiros (o gráfico, as barras das vagas, a linha dos pontos de controlo) vão ao fim da escala e descem para o valor verdadeiro, enquanto as luzes se
+// R586 (D521), R592 (D528): a sequência de arranque, como a de um carro antigo. Dá-se à chave e a corrente chega a um painel de cada vez, pela ordem do ecrã; cada um acende logo tudo o que tem: os algarismos em 88:88:88, as luzes de aviso, os blocos, as etapas
+// e os interruptores. Depois os ponteiros (o gráfico, as barras das vagas, a linha dos pontos de controlo) vão ao fim da escala e descem para o valor verdadeiro, enquanto as luzes se
 // apagam uma a uma, até só ficarem as que devem estar acesas. Enquanto dura, o cabeçalho diz «AQUECIMENTO»: o que se vê não é o estado da conta. Não atrasa nada: o sniper já está a ler por
 // baixo, e qualquer tecla acaba a sequência. A demonstração e o site começam da mesma maneira. Puro.
 import { animacaoEm } from './animacoes.js';
@@ -37,9 +37,6 @@ export function luzesEm(ms, ordem) {
     return luzes;
 }
 
-/** As teclas dos rodapés e dos controlos, pela ordem em que se acendem e se apagam. */
-const TECLAS = ['1-9', '1-7', '↑↓', 'e', 'i', '/', 'c', 'r', 'd', '?', 'Ctrl+C'];
-
 /** O que os ponteiros das vagas marcam: cada barra vai ao fim da escala e assenta na sua vez. O número ao lado é sempre o verdadeiro. */
 function ponteirosDasVagas(estado, ms) {
     const barras = estado.alvos.filter(a => a.cadeira).flatMap(a => (a.cadeira.escolhas ?? []).flatMap(e => [[e.turma, e.vagas], ...(e.alternativas ?? []).map(t => [t, e.alternativasVagas?.[t]])].map(([turma, v]) => ({ chave: chaveDasVagas(a.nome, turma), vagas: Number.isFinite(v) ? v : 0 }))));
@@ -75,7 +72,7 @@ export function estadoNoArranque(estado, ms) {
         ...estado, selo: { tom: 'dados', texto: 'AQUECIMENTO' }, titulo: 'A ligar os painéis', ...(/\d/.test(valor) || ms >= NO_LUGAR_MS ? {} : { contador: 'T-88:88:88' }),
         alvos: estado.alvos.map((a, i) => (acesa(i) ? { ...a, simbolo: '●', passo: 4 } : a)), prontidao: estado.prontidao.map((p, i, l) => (ms < apagaEm(i, l.length) ? { ...p, luz: ms < VERMELHO_MS ? 'aviso' : 'vermelho' } : p)),
         ...(cheias.size ? { cheias } : {}), painel: { ...estado.painel, aoVivo: ligacaoNoArranque(estado.painel?.aoVivo, ms) },
-        animacao: { ...animacao, algarismos, vagas: ponteirosDasVagas(estado, ms), previsao: ponteirosDaPrevisao(estado, ms), tecla: ms < NO_LUGAR_MS ? new Set(TECLAS.filter((_, i) => ms >= ACENDE_MS + i / TECLAS.length * CORRENTE_MS && ms < apagaEm(i, TECLAS.length))) : null,
+        animacao: { ...animacao, algarismos, vagas: ponteirosDasVagas(estado, ms), previsao: ponteirosDaPrevisao(estado, ms),
             ...(assentaEm(ms) < 1 ? { ponteiro: { cheio: comToque(ms), assenta: mola(assentaEm(ms)) } } : {}) }
     };
 }

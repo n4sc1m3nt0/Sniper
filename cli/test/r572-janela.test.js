@@ -140,11 +140,6 @@ test('572: a proposta em ecrã inteiro: a semana cresce, as turmas ao lado umas 
     assert.equal(painelDe(menor, 'Detalhes'), null); assert.ok(painelDe(menor, 'Horas por dia').linhas.length >= 5);
 });
 
-test('572: no site, 9 e 8 escolhem os mesmos painéis que na CLI', async () => {
-    const ecras = await import('../../site/src/demonstracao/ecras.mjs'), e = motor.irPara('hora'), t = { colunas: 120, linhas: 36 };
-    for (const [tecla, nome] of [['9', 'Vagas'], ['8', 'Sequência']]) assert.ok(painelDe(semCor(ecras.quadroDe(ecras.premir(e, tecla, t), t)), nome), nome);
-});
-
 test('572: numa janela alta, o painel das vagas tem as linhas de que precisa: todas as turmas, ou só as escolhidas, sem ficar meio vazio', () => {
     const doNove = vagas => disporPaineis({ colunas: 140, altura: 60, compacto: false, alvos: 5, horas: 9, vagas, foco: 0 }).flat().find(p => p.n === 9)?.altura;
     assert.deepEqual([10, 11, 24].map(doNove), [10, 11, 8]);

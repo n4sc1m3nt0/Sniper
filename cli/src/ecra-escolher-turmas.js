@@ -4,9 +4,8 @@
 import { createElement as h, useReducer, useRef, useEffect } from 'react';
 import { Box, Text } from 'ink';
 import { useAvisoDeSaida, useTeclas } from './saida.js';
-import { LetraDaTecla } from './tecla-acesa.js';
 import { ASPETO as T } from './aspeto.js';
-import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
+import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA, LetraDaTecla } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
 
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, nome do grupo (ou aviso) e o rodapé

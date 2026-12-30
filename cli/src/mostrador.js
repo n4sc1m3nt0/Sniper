@@ -102,7 +102,7 @@ export const FORMAS_DOS_BLOCOS = {
     doMeio: (d, h, s) => onda(s / 2.4 - Math.hypot(d - 2, (h - 1.5) * 1.2) / 4),
     linhas: (d, h, s) => pelaOrdem((h * 5 + (h % 2 ? 4 - d : d)) / 20, s, 3.6)
 };
-// ───── as luzes em fila: as verificações, as cadeiras e as teclas ─────
+// ───── as luzes em fila: as verificações e as cadeiras ─────
 /** Se a luz `i` de `n` está acesa. */
 export const FORMAS_DAS_LUZES = {
     descer: (i, n, s) => pelaOrdem(i / n, s, 2.8) > 0.5,
@@ -114,10 +114,10 @@ export const FORMAS_DAS_LUZES = {
 /** Quantas etapas (0 a 4) já deu a cadeira `i` de `n`. */
 const etapasEm = (i, n, s, k) => Math.round(4 * [onda(s / 2.6 - i / n), pelaOrdem(i / n, s, 3.4), i % 2 ? 1 - vaivem(s / 2.4) : vaivem(s / 2.4), onda(s / 2.2 - Math.abs(i - (n - 1) / 2) / n)][k % 4]);
 
-const TECLAS = ['e', 'i', 'c', 'r', 'd', '/', '?', 'd', 'r', 'c', 'i'], NOME_DAS_ETAPAS = ['a abrir', 'a marcar', 'a gravar', 'a confirmar'];
+const NOME_DAS_ETAPAS = ['a abrir', 'a marcar', 'a gravar', 'a confirmar'];
 /** A volta da luz pelas molduras dos painéis, no sentido dos ponteiros do relógio. */
 const MOLDURAS = [1, 2, 3, 5, 7, 8, 6, 4, 9], MOLDURA_MS = 420;
-const TECLA_MS = 170, LINHA_MS = 380, ESCOLHA_MS = 1300, VAGAS_DE = 10, VAGAS_ATE = 99;
+const LINHA_MS = 380, ESCOLHA_MS = 1300, VAGAS_DE = 10, VAGAS_ATE = 99;
 
 // ───── o dia de exemplo ─────
 const BASE = estadoDaCli(DIA, GUIAO[0]), CHEIO = estadoDaCli(DIA, /** @type {any} */ (GUIAO.at(-1))), SIGLAS = BASE.alvos.map(a => a.cadeira.sigla), HORA_H_MS = Date.parse(BASE.painel.agendador.horaH);
@@ -145,7 +145,7 @@ export function estadoDoMostrador(ms) {
         prontidao: BASE.prontidao.map((p, i, l) => { const acesa = prontas.forca > 0.05 && daLuz(i, l.length, prontas.s); return { ...p, nome: p.nome.replace('Monitor e avisos', 'Avisos') /* o nome curto, que é o do painel com tudo certo */, ok: acesa ? true : null, aVerificar: false }; }), registo, consola: registo.map(r => `${r.hora}  ${r.texto}`), arranqueDeExemplo: resto(ms, 2600) < 1300,
         painel: { ...BASE.painel, agendador: CHEIO.painel.agendador, cadeiras: alvos.map(a => a.cadeira), semana: { ...BASE.painel.semana, aulas: AULAS }, aoVivo: { ...BASE.painel.aoVivo, ativo: true, ensaio: false, ligacao: ligacaoEm(ms, CHEIO.painel.aoVivo.ligacao) } },
         animacao: {
-            ...PARADA, previsao, roda, vagas, ponto: resto(ms, 700) < 350, algarismos: algarismosEm(ms), percurso: vaivem(ms / 5200), moldura: MOLDURAS[Math.floor(ms / MOLDURA_MS) % MOLDURAS.length], tecla: TECLAS[Math.floor(ms / TECLA_MS) % TECLAS.length],
+            ...PARADA, previsao, roda, vagas, ponto: resto(ms, 700) < 350, algarismos: algarismosEm(ms), percurso: vaivem(ms / 5200), moldura: MOLDURAS[Math.floor(ms / MOLDURA_MS) % MOLDURAS.length],
             acesa: aula => doBloco(DIAS.indexOf(aula.dia), HORAS.findIndex(([de]) => de === aula.inicio), semana.s) * semana.forca > 0.5 // R593: um bloco acende ou apaga inteiro
         }
     };

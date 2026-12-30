@@ -38,23 +38,15 @@ test('585: dez closeups contam a corrida por ordem, cada um com uma explicação
     assert.ok(CICLO.filter(q => q.cena === 'arranque').reduce((n, q) => n + q.dura, 0) <= 3200);
 });
 
-test('585: a explicação aparece inteira, por baixo do painel ampliado, em todas as janelas', () => {
+test('585: a explicação aparece inteira, por cima do painel ampliado, em todas as janelas', () => {
     for (const [c, l] of [[216, 62], [120, 36], [100, 30], [80, 24]]) for (const x of CLOSEUPS) {
         const linhas = desenhar(x.inicio + x.dura - 60, c, l).split('\n'), { titulo, texto } = [...x.explicacoes][0];
-        const fim = linhas.findLastIndex(y => y.includes('╯')), y = linhas.findIndex((z, i) => i > fim && z.includes(titulo));
-        assert.ok(y > fim && fim > 0, `${c}×${l} ${titulo}`);
-        assert.ok(linhas.slice(y + 1).map(z => z.trim()).join(' ').includes(texto), `${c}×${l} ${texto}`);
+        const topo = linhas.findIndex(y => y.includes('╭')), y = linhas.findIndex(z => z.includes(titulo));
+        assert.ok(y > 0 && y < topo, `${c}×${l} ${titulo}`);
+        assert.ok(linhas.slice(y + 1, topo).map(z => z.trim()).filter(Boolean).join(' ').includes(texto), `${c}×${l} ${texto}`);
         assert.ok(linhas.length <= l && linhas.every(z => [...z].length <= c));
         assert.equal(linhas.filter(z => z.includes('╭')).length, 1, 'só o painel ampliado');
     }
-});
-
-test('585: as únicas teclas que acendem são as do painel que se vai ampliar', () => {
-    const premidas = [];
-    for (let ms = 0; ms < TOTAL; ms += 40) { const { tecla } = em(ms).estado.animacao; if (tecla && tecla !== premidas.at(-1)?.tecla) premidas.push({ tecla, ms }); else if (tecla) premidas.at(-1).ate = ms; }
-    assert.deepEqual(premidas.map(p => p.tecla), CLOSEUPS.map(c => String(c.n % 10)));
-    premidas.forEach((p, i) => assert.ok(p.ms < CLOSEUPS[i].inicio && CLOSEUPS[i].inicio - p.ms <= 700 && p.ate >= CLOSEUPS[i].inicio, 'uma vez escolhe, a segunda amplia'));
-    for (const c of CLOSEUPS) assert.ok(!c.antes.zoom && c.antes.foco === c.n);
 });
 
 test('585: nada muda sem causa: a cadeira escolhida, os interruptores, o relógio e as vagas', () => {
@@ -145,17 +137,12 @@ test('595: no uso real, o Enter amplia de uma vez, o Esc reduz, e no fim o ecrã
 });
 const ENTER_ = '\r';
 
-test('595: na demonstração e no site, cada painel ampliado aparece logo inteiro, com a explicação', async () => {
+test('595: na demonstração, cada painel ampliado aparece logo inteiro, com a explicação', async () => {
     for (const c of CLOSEUPS) {
         const logo = desenhar(c.inicio + 20);
         assert.ok(!vazia(semCor(logo)) && cantos(semCor(logo)) === 1, c.n);
         assert.ok(semCor(logo).includes([...c.explicacoes][0].titulo));
     }
-    const ecras = await import('../../site/src/demonstracao/ecras.mjs'), motor = await import('../../site/src/demonstracao/motor.mjs');
-    const t = { colunas: 120, linhas: 36 }, a = ecras.criarAnimacao(), e = { ...motor.irPara('hora'), foco: 5, zoom: false };
-    a.em(e, 0, t);
-    const q = semCor(ecras.quadroDe({ ...e, zoom: true }, t, undefined, a.em({ ...e, zoom: true }, 20, t)));
-    assert.ok(cantos(q) === 1 && !vazia(q));
 });
 
 test('585: um painel que não cabe na disposição só aparece quando se amplia', () => {
@@ -169,11 +156,11 @@ test('585: da leitura do T-10 à abertura, as vagas dizem a hora dessa leitura',
     for (let ms = de; ms < ate; ms += 500) assert.match(em(ms).estado.painel.cadeiras[0].escolhas[0].vagasEm, /T16:36:/, `${ms}`);
 });
 
-test('585: a explicação encolhe o painel e deixa o rodapé; numa janela baixa não se escreve', () => {
+test('585: a explicação encolhe o painel e deixa o rodapé no lugar; numa janela baixa não se escreve', () => {
     const c = CLOSEUPS[0], { estado } = em(c.inicio + 1000), ver = (colunas, linhas, e = estado) => semCor(renderToString(h(EcraEstado, { estado: e, colunas, linhas, vivas: VIVAS, foco: 5, zoom: true }), { columns: colunas })).split('\n');
     for (const [colunas, linhas] of [[216, 62], [120, 36], [80, 24]]) {
-        const com = ver(colunas, linhas), sem = ver(colunas, linhas, { ...estado, explicacao: undefined }), fim = q => q.findLastIndex(l => l.includes('╰'));
-        assert.ok(fim(com) > 0 && fim(com) < fim(sem), `${colunas}×${linhas}`);
+        const com = ver(colunas, linhas), sem = ver(colunas, linhas, { ...estado, explicacao: undefined }), topo = q => q.findIndex(l => l.includes('╭')), fim = q => q.findLastIndex(l => l.includes('╰'));
+        assert.ok(topo(com) > topo(sem) && fim(com) === fim(sem), `${colunas}×${linhas}`);
         assert.equal(com.length, sem.length);
         assert.equal(com.findLast(l => l.trim()), sem.findLast(l => l.trim()), 'o mesmo rodapé, na mesma linha');
     }

@@ -21,8 +21,24 @@ const { resumoSlots } = requerer('../../../src/horarios.js');
 export const TAMANHOS = [{ colunas: 120, linhas: 36 }, { colunas: 100, linhas: 34 }, { colunas: 80, linhas: 30 }];
 const DIAS = { seg: '08', ter: '09', qua: '10', qui: '11', sex: '12' };
 const em = hms => `${motor.DIA_H}T${hms}${hms.includes('.') ? '' : '.000'}Z`;
+const HEX = (r, g, b) => `#${[r, g, b].map(n => Number(n).toString(16).padStart(2, '0')).join('')}`;
+/** As linhas do ecrã em pedaços da mesma cor: `[texto, frente, fundo, negrito]`. O Ink só escreve cores de 24 bits, negrito e os seus fins. */
+function linhasDoQuadro(quadro) {
+    let frente = null, fundo = null, forte = false;
+    return quadro.split('\n').map(l => {
+        const pedacos = [];
+        for (const p of l.split(/(\u001B\[[0-9;]*m)/u)) {
+            const m = /^\u001B\[([0-9;]*)m$/u.exec(p);
+            if (!m) { if (p) pedacos.push([p, frente, fundo, forte]); continue; }
+            const n = m[1].split(';').map(Number);
+            if (n[0] === 38) frente = HEX(...n.slice(2)); else if (n[0] === 48) fundo = HEX(...n.slice(2));
+            else if (n[0] === 39) frente = null; else if (n[0] === 49) fundo = null; else if (n[0] === 1) forte = true; else if (n[0] === 22) forte = false; else if (n[0] === 0) { frente = fundo = null; forte = false; }
+        }
+        return pedacos;
+    });
+}
 /** As linhas pintadas, sem depender da ordem dos códigos de cor. */
-const celulas = quadro => ecras.linhasDoQuadro(quadro).map(l => { const juntas = []; for (const [t, ...cor] of l) { const antes = juntas.at(-1); if (antes && JSON.stringify(antes[1]) === JSON.stringify(cor)) antes[0] += t; else juntas.push([t, cor]); } return juntas; });
+const celulas = quadro => linhasDoQuadro(quadro).map(l => { const juntas = []; for (const [t, ...cor] of l) { const antes = juntas.at(-1); if (antes && JSON.stringify(antes[1]) === JSON.stringify(cor)) antes[0] += t; else juntas.push([t, cor]); } return juntas; });
 export const texto = quadro => celulas(quadro).map(l => l.map(p => p[0]).join('').trimEnd()).join('\n').trimEnd();
 export function iguais(doSite, daCli, nome) {
     assert.equal(texto(doSite), texto(daCli), nome);

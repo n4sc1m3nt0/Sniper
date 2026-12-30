@@ -56,7 +56,7 @@ async function percorrerOIA(tamanho, { preferencias = [], cenario = false, armar
         for (let i = 0; i < 25; i++) { if (texto(a.lastFrame()) === texto(ecras.quadroDe(e, tamanho))) break; await esperar(20); }
         iguais(ecras.quadroDe(e, tamanho), a.lastFrame(), `${nome} (${e.fase}) a ${tamanho.colunas}×${tamanho.linhas}`); ecrasVistos++;
     };
-    const os2 = async (...teclas) => { for (const t of teclas) { a.stdin.write(TECLAS[t] ?? t); await esperar(); e = ecras.premir(e, t, tamanho); await conferir(`depois de «${t}»`); } };
+    const os2 = async (...teclas) => { for (const t of teclas) { a.stdin.write(TECLAS[t] ?? t); await esperar(); e = motor.tecla(e, t); await conferir(`depois de «${t}»`); } };
     const acabar = async linhas => {
         const { fase } = e;
         for (const l of motor.LEITURAS[fase].registo) { f.pedido.aoLinha(l); e = motor.passar(e); await conferir('a trabalhar'); }
@@ -107,19 +107,6 @@ test('571: cada frase do registo da demonstração e dos estados de exemplo é u
     }
 });
 
-test('571: num telemóvel nada se corta na semana, e nenhuma linha passa da largura', () => {
-    const e = { ...motor.irPara('ativar'), fase: 'proposta' }, hora = motor.irPara('resultado');
-    for (const [estado, nome] of [[e, 'proposta'], [hora, 'hora H']]) for (const colunas of [40, 42, 44, 50, 60, 79]) {
-        assert.ok(!texto(ecras.quadroDe(estado, ecras.tamanhoPara(estado, colunas))).split('\n').slice(0, 3).join('').includes('…'), `${nome} a ${colunas}: a situação no topo escreve-se inteira ou não se escreve`);
-        const tamanho = ecras.tamanhoPara(estado, colunas), linhas = texto(ecras.quadroDe(estado, tamanho)).split('\n');
-        assert.ok(linhas.length <= tamanho.linhas, `${nome} a ${colunas}: ${linhas.length} linhas em ${tamanho.linhas}`);
-        assert.ok(linhas.every(l => [...l].length <= tamanho.colunas), `${nome} a ${colunas}`);
-        const i = linhas.findIndex(l => /seg\S* +ter\S* +qua\S* +qui\S* +sex/u.test(l));
-        assert.ok(i > 0, `${nome} a ${colunas}: sem semana`);
-        assert.ok(!linhas.slice(i, i + 10).some(l => /[A-Z]\S*…/u.test(l)), `${nome} a ${colunas}: ${linhas.slice(i, i + 10).join('\n')}`);
-    }
-});
-
 test('571: as imagens do Início são os ecrãs de agora', async () => {
     const { ecrasDoInicio } = await import('../../site/scripts/ecras-do-inicio.mjs');
     const ecrasDoSite = ecrasDoInicio();
@@ -127,27 +114,4 @@ test('571: as imagens do Início são os ecrãs de agora', async () => {
     const inicioDoSite = fs.readFileSync(path.join(import.meta.dirname, '../../site/src/pages/index.astro'), 'utf8');
     for (const { nome } of ecrasDoSite) assert.ok(inicioDoSite.includes(`'${nome}'`), `${nome} não se mostra`);
     for (const { nome, svg } of ecrasDoSite) assert.ok(fs.readFileSync(path.join(import.meta.dirname, `../../site/public/demo/${nome}.svg`), 'utf8') === svg, `${nome}.svg está desatualizado: npm --prefix site run demo`);
-});
-
-test('571: um toque no ecrã da demonstração faz o que a tecla faz', () => {
-    const t = TAMANHOS[0], celula = (e, palavra, daLinha = () => true) => { const linhas = texto(ecras.quadroDe(e, t)).split('\n'), y = linhas.findLastIndex(l => l.includes(palavra) && daLinha(l)); assert.ok(y >= 0, palavra); return [linhas[y].indexOf(palavra), y]; };
-    const tocar = (e, ...onde) => ecras.toqueEm(e, ...celula(e, ...onde), t);
-    const ucs = passarTudo(motor.tecla(motor.tecla(motor.irPara('ia'), 'sim'), 'Enter')), prefs = motor.tecla(ucs, 'Enter');
-    motor.UCS.forEach((u, i) => assert.equal(tocar(ucs, u.nome), `uc:${i}`));
-    assert.equal(tocar(ucs, 'Enter'), 'Enter');
-    assert.equal(tocar(prefs, 'sex'), 'dia:4');
-    assert.equal(ecras.toqueEm(prefs, 1, 1, t), null);
-    const cenarios = { ...motor.irPara('ativar'), fase: 'cenarios' };
-    assert.equal(tocar(cenarios, cenarios.cenarios[0].rotulo), 'cen:1');
-    const estado = motor.irPara('hora');
-    assert.equal(tocar(estado, 'Registo'), '6');
-    assert.equal(tocar({ ...estado, foco: 6 }, 'Registo'), null);
-    assert.equal(tocar(estado, 'CE', l => /CE .*(?:em mira|inscrit|simulad|assegurad)/.test(l)), 'alvo:4');
-    assert.equal(tocar(estado, 'Ensaio'), 'e');
-    assert.equal(tocar(estado, 'ajuda'), '?');
-});
-
-test('571: num telemóvel, o «sim» que se escreve fica à vista', () => {
-    const e = motor.tecla({ ...motor.irPara('ativar'), fase: 'proposta', texto: '' }, 'sim');
-    for (const colunas of [40, 42, 50]) assert.match(texto(ecras.quadroDe(e, ecras.tamanhoPara(e, colunas))).replace(/[│\s]+/gu, ' '), /para guardar a configuração: sim▏/, `${colunas}`);
 });

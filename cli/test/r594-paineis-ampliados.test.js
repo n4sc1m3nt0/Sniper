@@ -68,18 +68,6 @@ test('594: sem dados, cada painel ampliado di-lo e não inventa', () => {
     for (let n = 1; n <= 9; n++) { const v = ver(vazio, n, 204, 62, 0, { consola: undefined }); assert.doesNotMatch(v.q, /undefined|NaN|Infinity/, String(n)); if (n !== 7) assert.match(v.q, /sem |nenhum|--|Sem /i, String(n)); }
 });
 
-test('594: na demonstração do site ↑↓ percorrem o painel ampliado e não mudam a cadeira; outro painel começa do princípio', () => {
-    const t = { colunas: 120, linhas: 36 }, carregar = (e, ...teclas) => teclas.reduce((x, k) => ecras.premir(x, k, t), e), base = { ...DIA, fase: 'estado' };
-    const ampliado = carregar(base, '4', '4'); assert.ok(ampliado.zoom);
-    const abaixo = carregar(ampliado, 'baixo', 'baixo'); assert.equal(abaixo.desloca, 2); assert.equal(abaixo.linha, ampliado.linha);
-    assert.notEqual(ecras.quadroDe(abaixo, t), ecras.quadroDe(ampliado, t)); assert.equal(carregar(abaixo, 'cima', 'cima', 'cima').desloca, 0);
-    assert.equal(carregar(abaixo, '9').desloca, 0); assert.equal(carregar(base, 'baixo').linha, 1, 'no ecrã principal escolhem a cadeira');
-    assert.equal(ecras.toqueEm(ampliado, 60, 30, t), 'pagina-baixo'); assert.equal(ecras.toqueEm(ampliado, 60, 5, t), 'pagina-cima'); assert.ok(carregar(ampliado, 'pagina-baixo').desloca > 2);
-    assert.equal(ecras.premir(ampliado, 'pagina-cima', t).desloca, 0);
-    const baixo = { colunas: 80, linhas: 14 }, registo = ecras.premir({ ...base, foco: 6, zoom: true }, 'cima', baixo); assert.equal(registo.desloca, 1, 'o registo está no fim: para cima vê-se o que veio antes'); assert.equal(ecras.premir(registo, 'baixo', baixo).desloca, 0);
-    const estreito = { colunas: 100, linhas: 30 }, nove = ecras.premir(base, '9', estreito); assert.equal(nove.zoom, false); assert.equal(ecras.premir(nove, 'baixo', estreito).desloca, 1, 'também o que se abre ampliado por não caber');
-});
-
 test('594: a disposição: uma, duas ou três colunas, todas as linhas com a mesma largura, e a parte elástica fica com o que sobra', () => {
     const seccao = (nome, n) => () => ({ titulo: nome, blocos: [Array.from({ length: n }, (_, k) => linha(`${nome}${k}`, `${nome}${k}`))] });
     const conteudo = { colunas: [[seccao('a', 3)], [seccao('b', 5)], [l => ({ titulo: 'c', minimo: 2, ideal: Infinity, desenhar: a => Array.from({ length: a }, (_, k) => linha(`c${k}`, 'c'.repeat(l))) })]] };

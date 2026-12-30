@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// R589 (D524): num telemóvel na vertical, o Início e a página da demonstração mostram o mesmo filme que o sniper, desenhado numa coluna de painéis. Nada fica cortado, e a altura é sempre a mesma.
+// R589 (D524): num telemóvel na vertical, o Início mostra o mesmo filme que o sniper, desenhado numa coluna de painéis. Nada fica cortado, e a altura é sempre a mesma.
 process.env.FORCE_COLOR = '3';
 const { CICLO, CICLO_ESTREITO, momentoDoCiclo, quadroDoCiclo } = await import('../../site/src/demonstracao/ecras.mjs');
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''), ler = f => readFileSync(new URL(`../../site/src/${f}`, import.meta.url), 'utf8');
@@ -29,17 +29,4 @@ test('589: o Início mostra o filme também no telemóvel, e muda de forma quand
     // a caixa tem a forma do desenho estreito: a página não salta quando o filme começa
     const [, l, a] = /@media \(max-width: 40rem\) \{ \.filme \{ aspect-ratio: (\d+) \/ (\d+); \}/.exec(css);
     assert.deepEqual([Number(l), Number(a)], [Math.round(CICLO_ESTREITO.colunas * 8.4 + 40), CICLO_ESTREITO.linhas * 18 + 74]);
-});
-
-test('589: a página da demonstração não deixa o telemóvel de fora', () => {
-    const script = ler('scripts/demonstracao.ts');
-    assert.doesNotMatch(script, /document\.hidden \|\| tamanho\.colunas < 80/);
-    assert.match(script, /CICLO_ESTREITO\.linhas/);
-    assert.match(script, /minHeight/);
-    const [, doFilme] = /textContent = '(Demonstração automática[^']*)'/.exec(script);
-    assert.ok(doFilme.length <= 58, 'não é mais comprido do que o texto mais curto dos ecrãs, para a barra não crescer');
-    // R590: a barra por baixo do terminal também guarda a altura que tinha (o texto do filme pode ter menos linhas), e larga-a ao voltar
-    assert.match(script, /if \(comecou\) \{ .*guia\.style\.minHeight = `\$\{guia\.offsetHeight\}px`/);
-    assert.match(script, /const mostrar = \(\) => \{\s+descansar\(\);\s+guia\.style\.minHeight = '';/);
-    assert.match(script, /!aVista \|\| document\.hidden \|\| !filmeAVista\(\)/, 'quem está mais abaixo na página não fica com uma caixa vazia');
 });

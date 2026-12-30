@@ -14,7 +14,7 @@
     "cli/src/animacoes.js": {
       "linhas": 100,
       "ramos": 98.7,
-      "ramosCobertos": 66
+      "ramosCobertos": 63
     },
     "cli/src/ao-vivo.js": {
       "linhas": 100,
@@ -34,7 +34,7 @@
     "cli/src/arranque-dos-paineis.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 84
+      "ramosCobertos": 80
     },
     "cli/src/aspeto.js": {
       "linhas": 100,
@@ -435,11 +435,6 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 76
-    },
-    "cli/src/tecla-acesa.js": {
-      "linhas": 100,
-      "ramos": 100,
-      "ramosCobertos": 38
     },
     "cli/src/tema.js": {
       "linhas": 100,
