@@ -14,7 +14,7 @@ function falso({ tty = '/dev/tty\n', ps = 'ttys007\n', statusPs = 0 } = {}) {
         if (comando === 'tty') return { status: 0, stdout: tty };
         if (comando === 'ps') return { status: statusPs, stdout: ps };
         const script = args.join(' ');
-        if (/return background color/.test(script)) return { status: 0, stdout: '44100, 46000, 55000\n' };
+        if (/return \(?background color/.test(script)) return { status: 0, stdout: '44100, 46000, 55000\n' };
         return { status: 0, stdout: '' };
     };
     f.chamadas = chamadas;

@@ -46,16 +46,20 @@ export function escalaDoGrafico(topo, linhas) {
  * O gráfico em `linhas` linhas de `colunas` células, com as respostas mais recentes à direita e o zero em baixo. `novas` e `parte`: enquanto as últimas `novas` amostras entram,
  * `parte` vai de 0 a 1 e o gráfico desliza até elas.
  * @param {number[]} valores @param {number} colunas @param {number} linhas @param {{ novas?: number, parte?: number }} [chegada]
- * @returns {{ linhas: string[], tempos: number[], maximo: number | null }} `tempos`: a resposta mais lenta de cada coluna; `maximo`: o topo da escala
+ * @returns {{ linhas: string[], cheias: number[][], tempos: number[], maximo: number | null }} `cheias`: quanto de cada célula está por baixo da curva, em oitavos (R591); `tempos`: a resposta mais lenta de cada coluna; `maximo`: o topo da escala
  */
 export function curva(valores, colunas, linhas, { novas = 0, parte = 1 } = {}) {
     const largura = colunas * 2, altura = linhas * 4, n = valores.length;
-    if (!n || colunas < 1) return { linhas: Array(linhas).fill(' '.repeat(Math.max(0, colunas))), tempos: [], maximo: null };
+    if (!n || colunas < 1) return { linhas: Array(linhas).fill(' '.repeat(Math.max(0, colunas))), cheias: Array.from({ length: linhas }, () => Array(Math.max(0, colunas)).fill(0)), tempos: [], maximo: null };
     const chegam = Math.min(novas, Math.max(0, n - 1)), fim = n - 1 - chegam * (1 - parte), cabem = Math.ceil(largura / PONTOS_POR_AMOSTRA), passo = (largura - 1) / Math.max(1, Math.min(fim, cabem));
     // R578: a escala também passa de uma resposta para a seguinte sem saltos
     const topoEm = k => topoDaEscala(valores.slice(Math.max(0, k - cabem), k + 1)), ja = Math.floor(fim + 1e-9), falta = Math.max(0, fim - ja), agora = topoEm(n - 1), maximo = topoEm(ja) + (topoEm(Math.min(n - 1, ja + 1)) - topoEm(ja)) * falta;
-    const pontos = Array.from({ length: largura }, (_, x) => entre(valores, fim - (largura - 1 - x) / passo)), niveis = pontos.map(v => Math.min(altura, Math.max(1, Math.round(v / maximo * altura))));
+    const pontos = Array.from({ length: largura }, (_, x) => entre(valores, fim - (largura - 1 - x) / passo)), alturas = pontos.map(v => Math.min(altura, Math.max(1, v / maximo * altura))), niveis = alturas.map(Math.round);
     return {
+        cheias: Array.from({ length: linhas }, (_, i) => {
+            const base = (linhas - 1 - i) * 4, daColuna = k => Math.min(4, Math.max(0, alturas[k] - base)) / 4;
+            return Array.from({ length: colunas }, (__, c) => (Math.max(niveis[c * 2], niveis[c * 2 + 1]) > base ? Math.max(1, Math.round((daColuna(c * 2) + daColuna(c * 2 + 1)) * 4)) / 8 : 0));
+        }),
         maximo: agora,
         tempos: Array.from({ length: colunas }, (_, c) => Math.max(pontos[c * 2], pontos[c * 2 + 1])),
         linhas: Array.from({ length: linhas }, (_, i) => {

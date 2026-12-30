@@ -5,7 +5,8 @@
 import { createElement as h, useState, useEffect, useMemo, useRef, useContext } from 'react';
 import { useApp, usePaste, useStdout } from 'ink';
 import { ComSaida, useTeclas } from './saida.js';
-import { estadoDoScreensaver, motivoParaNaoAbrir, semArranque } from './screensaver.js';
+import { motivoParaNaoAbrir, semArranque } from './screensaver.js';
+import { EcraScreensaver } from './ecra-screensaver.js';
 import { ARRANQUE_MS } from './arranque-dos-paineis.js';
 import { ComTeclas } from './tecla-acesa.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
@@ -29,6 +30,7 @@ import { FluxoDiaD, planoDoDiaD } from './ecra-dia-d.js';
 import { FluxoResultado } from './ecra-resultado.js';
 import { FluxoVagas } from './ecra-vagas.js';
 import { FluxoDepoisDaHoraH } from './ecra-depois-da-hora-h.js';
+import { FluxoLimpar } from './ecra-limpar.js';
 import { FluxoEnsaio } from './ecra-ensaio.js';
 import { FluxoAutopiloto, ECRAS_MANUAIS } from './ecra-autopiloto.js';
 import { FluxoConfigurar } from './ecra-configurar.js';
@@ -75,9 +77,6 @@ function alvosDoDiaD(ler) {
     try { const r = ler?.(); return Array.isArray(r?.alvos) ? r.alvos : []; } catch { return []; }
 }
 
-/** O screensaver mostra todas as teclas, a acender à vez. */
-const TECLAS_DO_SCREENSAVER = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'c', 'r']);
-
 /** Beta E1 (U10): o estado real diz se o bot está a correr; as demonstrações e o modelo, que não o dizem, mostram um bot a correr (como antes). */
 const botACorrerDe = estado => estado.botACorrer ?? true;
 
@@ -95,7 +94,7 @@ const botACorrerDe = estado => estado.botACorrer ?? true;
  */
 export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, comTurmas = false, comEnsaio = false, comAutopiloto = false, comAutomacaoTecla = false, comConfiguracoes = false, comResultado = false, comBoasVindas = false, janela = false, semDados = false, paginaDeBoasVindas = null }) {
     if (ecra === 'configuracoes') return chave.escape ? 'fechar-ecra' : null; // as Configurações (R181, D189): Esc volta; Enter e as setas são do ecrã, e nada abre por cima
-    if (ecra === 'resultado' || ecra === 'vagas' || ecra === 'depois-da-hora-h' || ecra === 'comando') return null; // R541: as teclas são do ecrã (o `sim` da caça escreve-se lá)
+    if (ecra === 'resultado' || ecra === 'vagas' || ecra === 'depois-da-hora-h' || ecra === 'limpeza' || ecra === 'comando') return null; // R541: as teclas são do ecrã (o `sim` da caça escreve-se lá)
     if (ecra === 'dia-d') return null; // o guia do dia D (beta, decisão 22): o Esc volta lá dentro
     if (ecra === 'automacao') return null; // a automação (R171): o campo escreve `?`..., e o Esc volta (menos a meio da ação) lá dentro; nunca aqui
     if (ecra === 'configurar') return null; // o `configurar` (R222, U7c): o campo do «sim» escreve `?`..., e o Esc volta (e pára o processo) lá dentro; nunca aqui
@@ -148,7 +147,7 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ comArranque = false, comScreensaver = false, lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
+export function App({ comArranque = false, comScreensaver = false, lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, limpeza, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -268,6 +267,11 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
             definirScreensaver(true); definirEcra(null);
             return;
         }
+        if (paleta.correr.nome === 'limpar-configuracoes') { // R591 (D526)
+            if (!limpeza || estado.janela) { definirPaleta(p => ({ ...p, correr: null, nota: `A limpeza das configurações está indisponível${estado.janela ? ' perto da hora H' : ''}.` })); return; }
+            definirAnterior(null); definirEcra('limpeza');
+            return;
+        }
         if (paleta.correr.nome === 'demo') { // R577 (D511)
             if (!ler) return;
             if (semLugarParaADemo) { definirPaleta(p => ({ ...p, correr: null, nota: 'A demonstração está indisponível perto da hora H.' })); return; }
@@ -373,17 +377,19 @@ export function App({ comArranque = false, comScreensaver = false, lerPainel, le
         voltarOu('arranque');
     };
     const opcaoDasVagas = useMemo(() => { try { return (gravarDepoisDaHoraH && lerDepoisDaHoraH?.()) || null; } catch { return null; } }, [ecra]); // R549 (D478): relida a cada mudança de ecrã; `null` sem configuração
+    const bloqueioDaLimpeza = useMemo(() => (ecra === 'limpeza' ? limpeza?.bloqueio() ?? null : null), [ecra]);
     const verificacaoDiaria = useMemo(() => { try { return (lancarComando && ecra === 'configuracoes' && lerVerificacao?.()) || null; } catch { return null; } }, [ecra]); // R563 (D492)
     const vista = doEcra => {
-    if (comOScreensaver) return h(EcraEstado, { estado: estadoDoScreensaver(msDoScreensaver), versao, vivas: TECLAS_DO_SCREENSAVER, semMovimento, ...tamanho });
+    if (comOScreensaver) return h(EcraScreensaver, { ms: msDoScreensaver, ...tamanho });
     if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, comIA: comIAnoOnboarding, pagina: paginaBV, ...doEcra });
     if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao, comIA: comIAnoOnboarding }) : null, ...doEcra });
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...doEcra });
-    if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { estado, modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comDiaD: Boolean(lerDiaD), comTurmas: Boolean(lerTurmas), comAutopiloto: Boolean(lancarAutopiloto), turmasPeloIA: Boolean(lancarAutopiloto) && !veioDoIA, janela: Boolean(estado.janela), vagas: opcaoDasVagas, verificacao: verificacaoDiaria, cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { if (qual === 'verificacao') { correrAqui({ nome: 'verificacao-diaria', argumentos: [] }, 'configuracoes'); return; } if (qual === 'turmas' && lancarAutopiloto && !veioDoIA) { abrirIA(); return; } /* beta, decisão 23 (U7): um só caminho; vindo do iA (o controlo manual, A7) abre as turmas à mão */ definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual === 'vagas' ? 'depois-da-hora-h' : qual === 'automacao' && !(lerAutomacao && executarAutomacao) ? 'dia-d' : qual); }, ...doEcra });
+    if (ecra === 'configuracoes') return h(FluxoConfiguracoes, { estado, modo: estado.modo, hora: estado.hora, horaH: estado.horaH, credenciais, comAutomacao: Boolean(lerAutomacao && executarAutomacao), comDiaD: Boolean(lerDiaD), comTurmas: Boolean(lerTurmas), comAutopiloto: Boolean(lancarAutopiloto), turmasPeloIA: Boolean(lancarAutopiloto) && !veioDoIA, janela: Boolean(estado.janela), vagas: opcaoDasVagas, verificacao: verificacaoDiaria, comLimpeza: Boolean(limpeza), cursorInicial: cursorConfiguracoes, aoMover: definirCursorConfiguracoes, cliqueRef: cliqueDoEcra, rodaRef: rodaDoEcra, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, aoAbrir: qual => { if (qual === 'verificacao') { correrAqui({ nome: 'verificacao-diaria', argumentos: [] }, 'configuracoes'); return; } if (qual === 'turmas' && lancarAutopiloto && !veioDoIA) { abrirIA(); return; } /* beta, decisão 23 (U7): um só caminho; vindo do iA (o controlo manual, A7) abre as turmas à mão */ definirAnterior('configuracoes'); if (qual === 'turmas') definirTurmas(lerPropostaSegura(lerTurmas)); definirEcra(qual === 'vagas' ? 'depois-da-hora-h' : qual === 'automacao' && !(lerAutomacao && executarAutomacao) ? 'dia-d' : qual); }, ...doEcra });
     const vivas = teclasVivas({ comEnsaio: Boolean(lancarEnsaio), comAutopiloto: Boolean(lancarAutopiloto), comConfiguracoes: Boolean(escreverCredenciais && relerCredenciais), comResultado: Boolean(lerResultado) });
     if (ecra === 'resultado') return h(FluxoResultado, { modo: estado.modo, hora: estado.hora, ler: lerResultado, guardar: guardarCalendario, janela: Boolean(estado.janela), aoTerminar: () => definirEcra(null), aoCacar: lancarComando ? () => definirEcra('vagas') : undefined, ...doEcra }); // R541 (D466)
     if (ecra === 'vagas') return h(FluxoVagas, { modo: estado.modo, hora: estado.hora, aoTerminar: () => definirEcra('resultado'), aoCorrer: pedido => correrAqui(pedido, null), ...doEcra }); // R541 (D465)
     if (ecra === 'depois-da-hora-h') return h(FluxoDepoisDaHoraH, { modo: estado.modo, hora: estado.hora, atual: opcaoDasVagas, gravar: gravarDepoisDaHoraH, aoTerminar: () => voltarOu(null), ...doEcra }); // R549 (D478)
+    if (ecra === 'limpeza') return h(FluxoLimpar, { modo: estado.modo, hora: estado.hora, bloqueio: bloqueioDaLimpeza, limpar: limpeza.limpar, reabrir: () => { limpeza.reabrir(); exit(); }, aoTerminar: () => voltarOu(null), ...doEcra }); // R591 (D526)
     if (ecra === 'autopiloto') return h(FluxoAutopiloto, { rodaRef: rodaDoEcra, modo: estado.modo, hora: estado.hora, lancar: lancarAutopiloto, semMovimento, aoTerminar: () => { definirAnterior(null); definirVeioDoIA(false); definirEcra(null); }, manual: ECRAS_MANUAIS.filter(m => manualDisponivel[m.ecra]), aoAbrirManual: abrirManual, lerModoEnv, escreverModo, lerConta, armarGravacao, lerAutomacao, executarAutomacao: executarEAtualizar, janelaToda: tamanho.linhas, ...doEcra });
     if (ecra === 'dia-d') return h(FluxoDiaD, { modo: estado.modo, hora: estado.hora, plano: planoDoDiaD({ alvos: alvosDoDiaD(lerDiaD), agora: agora(), plataforma }), aoTerminar: () => voltarOu(null), ...doEcra }); // beta, decisão 22 (U6)
     if (ecra === 'automacao') return h(FluxoAutomacao, { modo: estado.modo, hora: estado.hora, ler: lerAutomacao, acao: executarEAtualizar, aoTerminar: () => voltarOu(null), ...doEcra });

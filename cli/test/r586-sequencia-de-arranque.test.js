@@ -236,5 +236,5 @@ test('586: depois da sequência o relógio dela pára, e fechar o screensaver n�
         assert.ok(imagens <= 1, `${imagens} imagens pedidas em repouso`);
     } finally { performance.eventLoopUtilization = original; m.a.unmount(); }
     const s = montar({ comScreensaver: true });
-    try { await esperar(150); assert.match(s.q(), /SCREENSAVER/); await s.premir('x', 100); assert.ok(comDados.test(s.q())); assert.doesNotMatch(s.q(), /SCREENSAVER/); } finally { s.a.unmount(); }
+    try { await esperar(150); assert.doesNotMatch(s.q(), /[\p{L}\p{N}]/u, 'só luzes'); await s.premir('x', 100); assert.ok(comDados.test(s.q())); } finally { s.a.unmount(); }
 });

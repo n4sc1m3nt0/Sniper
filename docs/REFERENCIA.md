@@ -343,7 +343,11 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │       ├── paineis.js / dados-dos-paineis.js # os oito painéis do estado e os dados deles (R568)
 │       ├── tema.js / aspeto.js / pecas.js / paleta.js # cor do terminal, tema, peças comuns e a lista de comandos da paleta
 │       ├── demonstracao.js / ciclo-da-demonstracao.js # os dados de exemplo e o ciclo da demonstração, os mesmos no sniper e no site (R577)
-│       ├── screensaver.js # as animações do ecrã principal em movimento contínuo (R584)
+│       ├── screensaver.js # quando o screensaver pode abrir (R584)
+│       ├── limpar-configuracoes.js # limpa as configurações, com ou sem as credenciais (R591)
+│       ├── ecra-limpar.js # o ecrã dela, com o «sim» escrito (R591)
+│       ├── luzes.js       # as luzes do screensaver, a partir do instante (R591)
+│       ├── ecra-screensaver.js # desenha-as no ecrã inteiro (R591)
 │       ├── correr-comando.js / ecra-comando.js # o comando da paleta a correr dentro do sniper: o processo e o ecrã (R558)
 │       ├── dados-*.js / ao-vivo.js / modo-do-registo.js # leitura do estado e do registo (só leitura)
 │       ├── credenciais.js / escrever-env.js # credenciais: só dois «sim ou não» e a escrita atómica no `.env`

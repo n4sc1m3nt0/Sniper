@@ -10,7 +10,7 @@ const OPCOES = [
     ['--cores 24|256|16|0', 'afirma a profundidade de cor do terminal (o ecrã desenha-se em qualquer uma; 24 é o aspeto principal)'],
     ['--arranque', 'mostra o ecrã de arranque e as boas-vindas'],
     ['--demo', 'estados de exemplo em vez dos dados reais (← → mudam de estado)'],
-    ['--screensaver', 'abre com os painéis em movimento contínuo; qualquer tecla leva ao sniper'],
+    ['--screensaver', 'abre com as cores e as luzes do sniper no ecrã inteiro; qualquer tecla leva ao sniper'],
     ['--texto', 'escreve o resumo em texto simples e sai, sem desenhar o ecrã'],
     ['--no-motion', 'sem spinner nem brilho (também com SNIPER_NO_MOTION=1 ou, no macOS, com «Reduzir movimento» ligado nas Definições)'],
     ['-h, --help', 'mostra esta ajuda'],

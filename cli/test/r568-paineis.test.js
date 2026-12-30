@@ -249,14 +249,14 @@ test('568: as Configurações mostram a agenda e a prontidão do estado; sem est
     for (const [c, l] of [[100, 30], [116, 34], [160, 50]]) {
         const q = quadroDe(EcraConfiguracoes, { ...base, estado }, c, l);
         inteiro(q, c, l);
-        assert.match(q, /╭─ Agenda ─/); assert.match(q, /╭─ Prontidão ─/); assert.match(q, /inscrição simulada/);
-        assert.match(painelDe(q, 'Prontidão').texto, /certas 6 de 6 Por resolver nenhuma/);
+        assert.match(q, /╭─ Agenda ─/); assert.match(q, /inscrição simulada/);
+        assert.match(painelDe(q, 'Agenda').texto, /Prontidão 6 de 6 verificações certas Por resolver nenhuma/);
     }
     assert.match(quadroDe(EcraConfiguracoes, { ...base, estado: { ...estado, modo: 'gravacao' }, modo: 'gravacao' }), /inscrição com gravação real|gravação real/);
     assert.match(quadroDe(EcraConfiguracoes, { ...base, horaH: '--:--', estado: { ...estado, horaH: '--:--', pontos: [] } }), /sem hora H/);
     const sem = quadroDe(EcraConfiguracoes, base);
-    inteiro(sem, 100, 30); assert.match(painelDe(sem, 'Prontidão').texto, /certas sem dados Por resolver sem dados/);
-    for (let cursor = 0; cursor < 7; cursor++) assert.doesNotMatch(quadroDe(EcraConfiguracoes, { ...base, estado, cursor }), /…|││ {2}\p{L}/u, `cursor ${cursor}: texto cortado, ou com espaços a mais na quebra`);
+    inteiro(sem, 100, 30); assert.match(painelDe(sem, 'Agenda').texto, /Prontidão sem dados Por resolver sem dados/);
+    for (let cursor = 0; cursor < 8; cursor++) assert.doesNotMatch(quadroDe(EcraConfiguracoes, { ...base, estado, cursor }), /…|││ {2}\p{L}/u, `cursor ${cursor}: texto cortado, ou com espaços a mais na quebra`);
 });
 
 test('568: o comando a correr diz há quanto tempo; acabado, quanto demorou', () => {

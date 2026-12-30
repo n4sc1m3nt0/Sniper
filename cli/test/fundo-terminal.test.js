@@ -16,7 +16,7 @@ function falso({ tty = '/dev/ttys003\n', leitura = '44100, 46000, 55000\n', falh
         chamadas.push({ comando, args });
         if (comando === 'tty') return { status: tty === null ? 1 : 0, stdout: tty ?? 'not a tty\n' };
         const script = args.join(' ');
-        if (/get background color|return background color/.test(script) && !/set background color/.test(script)) return falhaLeitura ? { status: 1, stdout: '' } : { status: 0, stdout: leitura };
+        if (/return \(?background color/.test(script) && !/set background color/.test(script)) return falhaLeitura ? { status: 1, stdout: '' } : { status: 0, stdout: leitura };
         return { status: 0, stdout: '' };
     };
     f.chamadas = chamadas;
@@ -47,7 +47,7 @@ test('D170: no Terminal.app lê a cor do separador do nosso tty, põe a do tema 
     const f = falso();
     const fundo = ligarFundoDoTerminal({ env: ambiente, plataforma: 'darwin', executar: f });
     assert.ok(fundo);
-    const leitura = f.chamadas.find(c => c.comando === 'osascript' && /get background color|return background color/.test(c.args.join(' ')));
+    const leitura = f.chamadas.find(c => c.comando === 'osascript' && /return \(?background color/.test(c.args.join(' ')));
     assert.ok(leitura.args.join(' ').includes('/dev/ttys003'), 'a leitura aponta ao nosso tty, não ao separador da frente');
     assert.equal(f.escritas().length, 1);
     assert.ok(f.escritas()[0].args.join(' ').includes(corParaOTerminal(ASPETO.fundo).join(', ')), 'R185 (D186): o que se escreve é a cor já corrigida para o perfil do Terminal');

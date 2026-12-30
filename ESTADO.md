@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.589 (round 589)
+**Current version:** v2.1.0-beta.591 (round 591)
+
+**Last updated (round 591):** **Screensaver de luzes, limpeza das configurações, gráfico sem riscos e a cor do terminal reposta**, a pedido do dono (D525, D526): `cli/src/luzes.js` e `ecra-screensaver.js` (o screensaver), `limpar-configuracoes.js` e `ecra-limpar.js` (a opção 8 das Configurações e `/limpar-configuracoes`), o fundo das células do gráfico em `paineis.js` e a reposição do perfil em `fundo-terminal.js`. O gráfico, o screensaver e a cor foram vistos no Terminal.app. **Open decisions (R591): nenhuma.** **Por publicar:** esta ronda e o site (o gráfico da demonstração mudou). **Por confirmar:** a limpeza numa instalação verdadeira. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 590):** **A página da demonstração não muda de altura** (só o site), a pedido do dono: `demonstracao.ts` fixa a altura da barra (`.demo-guia`) enquanto o ciclo corre, e o texto do ciclo não passa dos 58 caracteres do texto mais curto dos ecrãs. A beta.589 já está publicada no beta, com as notas por email, e o site com ela. **Open decisions (R590): nenhuma.** **Por confirmar:** o filme no Safari de um iPhone e o aspeto no Terminal.app. **Próxima tarefa:** o que o dono pedir.
 

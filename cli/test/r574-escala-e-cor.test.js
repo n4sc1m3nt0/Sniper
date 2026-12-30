@@ -10,7 +10,7 @@ const { EcraEstado, TECLAS_VIVAS } = await import('../src/app.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
 const { juntarPainel, painelDeDemonstracao } = await import('../src/dados-dos-paineis.js');
 const { corDaResposta, curva, escalaDoGrafico, topoDaEscala, RESPOSTA_BOA_MS, RESPOSTA_MA_MS } = await import('../src/curva.js');
-const { ASPETO: T } = await import('../src/aspeto.js');
+const { ASPETO: T, misturar } = await import('../src/aspeto.js');
 
 const semCor = q => q.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, ''), canais = cor => [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16));
 const comTempos = (tempos, mais = {}) => {
@@ -19,8 +19,10 @@ const comTempos = (tempos, mais = {}) => {
     return estado;
 };
 const cru = (estado, colunas, linhas, props = {}) => renderToString(h(EcraEstado, { estado, colunas, linhas, vivas: TECLAS_VIVAS, ...props }), { columns: colunas });
-/** As cores dos pontos do gráfico, por ordem: `[cor, quantas células]`. */
-const coresDosPontos = q => [...q.matchAll(/38;2;(\d+);(\d+);(\d+)m((?:\u001B\[[0-9;]*m)*)[\u2801-\u28FF]+/gu)].map(m => `#${m.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`.toUpperCase());
+/** R591: as do topo da curva são as mesmas, esbatidas (oito tons); contam como a cor inteira. */
+const INTEIRAS = new Map([T.sucesso, T.vermelho].flatMap(cor => Array.from({ length: 8 }, (_, i) => [misturar(cor, 0.35 + 0.65 * (i + 1) / 8).toUpperCase(), cor.toUpperCase()])));
+/** As cores dos pontos do gráfico, por ordem. */
+const coresDosPontos = q => [...q.matchAll(/38;2;(\d+);(\d+);(\d+)m((?:\u001B\[[0-9;]*m)*)[\u2801-\u28FF]+/gu)].map(m => `#${m.slice(1, 4).map(n => Number(n).toString(16).padStart(2, '0')).join('')}`.toUpperCase()).map(c => INTEIRAS.get(c) ?? c);
 
 test('574: a cor vai do verde ao vermelho, sem saltos nem recuos, e só depende dos milissegundos', () => {
     assert.equal(corDaResposta(0), T.sucesso); assert.equal(corDaResposta(RESPOSTA_BOA_MS), T.sucesso);

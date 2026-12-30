@@ -27,24 +27,46 @@ export function ttyValido(tty) {
     return typeof tty === 'string' && /^\/dev\/ttys\d+$/.test(tty);
 }
 
+/** R591 (D525): uma janela sem separadores (as Definições do Terminal, por exemplo) dava erro e parava o script; cada janela tem o seu `try`, e o script acaba no nosso separador. */
 const procurar = (tty, corpo) => [
     'tell application "Terminal"',
     'repeat with w in windows',
+    'try',
     'repeat with t in tabs of w',
-    `if tty of t is "${tty}" then ${corpo}`,
+    `if tty of t is "${tty}" and busy of t then`, // um separador já terminado guarda o nome do tty, que o macOS volta a dar a outro
+    ...corpo,
+    'end if',
     'end repeat',
+    'end try',
     'end repeat',
     'end tell'
 ];
 
-const scriptDeLeitura = tty => procurar(tty, 'return background color of t');
-const scriptDeEscrita = (tty, [r, g, b]) => procurar(tty, `set background color of t to {${r}, ${g}, ${b}}`);
+const emLista = cor => `{${cor.join(', ')}}`;
+/** A cor do separador e, a seguir, a do perfil dele. */
+const scriptDeLeitura = tty => procurar(tty, ['return (background color of t) & (background color of settings set (name of current settings of t))']);
+const scriptDeEscrita = (tty, cor) => procurar(tty, [`set background color of t to ${emLista(cor)}`, 'return']);
+const DA_JANELA = ['font name', 'font size', 'number of columns', 'number of rows'];
+/**
+ * R591 (D525): repõe o perfil do separador, porque o AppleScript não dá a transparência da cor e repor só a cor deixava opaco um perfil translúcido (o «Clear Dark», o de origem no macOS).
+ * A letra e o tamanho que o separador tiver ficam. `cor`: a que estava no separador, se não era a do perfil.
+ */
+const scriptDeReposicao = (tty, cor) => procurar(tty, [
+    ...DA_JANELA.map((o, i) => `set a${i} to ${o} of t`),
+    'set current settings of t to settings set (name of current settings of t)',
+    ...DA_JANELA.map((o, i) => `if ${o} of t is not a${i} then set ${o} of t to a${i}`),
+    ...(cor ? [`set background color of t to ${emLista(cor)}`] : []),
+    'return'
+]);
 const argumentosDe = linhas => linhas.flatMap(l => ['-e', l]);
 
-function lerCor(texto) {
+/** As cores lidas: a do separador e a do perfil (`null` se não veio). @returns {{ original: number[], doPerfil: number[] | null } | null} */
+function lerCores(texto) {
     const numeros = String(texto).trim().split(/\s*,\s*/).map(Number);
-    return numeros.length === 3 && numeros.every(n => Number.isInteger(n) && n >= 0 && n <= 65535) ? numeros : null;
+    if (![3, 6].includes(numeros.length) || !numeros.every(n => Number.isInteger(n) && n >= 0 && n <= 65535)) return null;
+    return { original: numeros.slice(0, 3), doPerfil: numeros.length === 6 ? numeros.slice(3) : null };
 }
+const iguais = (a, b) => Boolean(b) && a.every((v, i) => Math.abs(v - b[i]) <= 1);
 
 /** Corre um processo com tempo máximo; `herdarStdin` só para o `tty`, que precisa do terminal. */
 export function executarProcesso(comando, args, { herdarStdin = false } = {}) {
@@ -66,7 +88,7 @@ function ttyDoSeparador(executar) {
 }
 
 /**
- * Devolve `{ repor }` se mudou o fundo do separador, ou `null` se não fez nada (outro terminal, outro sistema, ou algo não se
+ * Devolve `{ repor }` se tentou mudar o fundo do separador, ou `null` se não fez nada (outro terminal, outro sistema, ou algo não se
  * pôde ler). `repor()` é idempotente e nunca lança.
  */
 export function ligarFundoDoTerminal({ env = process.env, plataforma = process.platform, executar = executarProcesso, fundo = ASPETO.fundo } = {}) {
@@ -75,16 +97,17 @@ export function ligarFundoDoTerminal({ env = process.env, plataforma = process.p
         const nome = ttyDoSeparador(executar);
         if (!nome) return null;
         const leitura = executar('osascript', argumentosDe(scriptDeLeitura(nome)));
-        const original = leitura.status === 0 ? lerCor(leitura.stdout) : null;
-        if (!original) return null; // sem a cor original não há como repor: não se muda nada
-        const escrita = executar('osascript', argumentosDe(scriptDeEscrita(nome, corParaOTerminal(fundo))));
-        if (escrita.status !== 0) return null;
+        const cores = leitura.status === 0 ? lerCores(leitura.stdout) : null;
+        if (!cores) return null; // sem a cor original não há como repor: não se muda nada
+        const nossa = corParaOTerminal(fundo), { original, doPerfil } = cores;
+        const aMao = iguais(original, doPerfil) || iguais(original, nossa) ? null : original; // a nossa cor só lá está se uma sessão anterior foi interrompida
+        try { executar('osascript', argumentosDe(scriptDeEscrita(nome, nossa))); } catch { /* pode ter chegado a pintar: repõe-se na mesma */ }
         let reposto = false;
         return {
             repor() {
                 if (reposto) return;
                 reposto = true;
-                try { executar('osascript', argumentosDe(scriptDeEscrita(nome, original))); } catch { /* o separador fica como está; não há mais nada a fazer */ }
+                try { executar('osascript', argumentosDe(scriptDeReposicao(nome, aMao))); } catch { /* o separador fica como está; não há mais nada a fazer */ }
             }
         };
     } catch {

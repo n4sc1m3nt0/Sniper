@@ -44,7 +44,7 @@ async function comecar(raiz: HTMLElement) {
         if (forte) s.style.fontWeight = '700';
         for (const t of texto.match(/[\u0020-\u024F–]+|[\u2800-\u28FF]+|([─━█▇▆▅▄▃▂▁])\1*|./gu) ?? []) {
             if (/^[\u0020-\u024F–]/u.test(t)) { s.append(t); continue; }
-            if (/^[\u2800-\u28FF]/u.test(t)) { s.append(pontos(t)); continue; }
+            if (/^[\u2800-\u28FF]/u.test(t)) { if (frente !== fundo) s.append(pontos(t)); continue; } // R591: o gráfico pinta-se com o fundo
             const nome = DESENHADOS[[...t][0]], c = criar('i', nome ? `d d-${nome}` : 'g', t); // uma fila do mesmo sinal é uma peça só, sem emendas
             c.style.width = `${[...t].length * celula}px`;
             s.append(c);

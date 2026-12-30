@@ -183,6 +183,7 @@ O dono viu a CLI no Terminal (gates R170 a R175) e disse: não dá para navegar 
 | Caça às vagas | `v` no resultado | Esc volta ao resultado | perto da hora H |
 | Configurações | `c` no estado, na ajuda e nos detalhes | Esc volta; Enter abre as credenciais ou a automação e o Esc daí volta às Configurações | no `--demo` (sem leitor das credenciais) |
 | Vagas depois da hora H | Enter na linha Vagas das Configurações (R549, D478) | Esc volta às Configurações sem mudar nada | sem configuração, ou perto da hora H |
+| Limpar configurações | Enter na linha Limpeza das Configurações, ou `/limpar-configuracoes` (R591, D526) | Esc volta sem limpar; depois da limpeza, Enter reabre o sniper | no `--demo`, ou perto da hora H |
 | Credenciais | `c` no arranque; Enter nas Configurações | Esc cancela (nas Configurações volta a elas) | só no primeiro arranque ou a partir das Configurações |
 | Boas-vindas | no primeiro arranque | quatro páginas (R326, U14a): Enter e → avançam, ← e Esc recuam; o Enter da última continua; `s` salta | — |
 | Arranque | depois das boas-vindas (ou com `--arranque`) | Enter continua, Esc volta às boas-vindas (com `--arranque` não faz nada) | — |

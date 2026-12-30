@@ -144,7 +144,7 @@ function respostaEm(ms) {
 /** A ligação do instante `ms`: as últimas respostas e a parte do caminho que a mais nova já fez, para o gráfico deslizar sempre à mesma velocidade. */
 const ligacaoEm = (ligacao, ms) => ligacaoCom(ligacao, ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), n => respostaEm(n * RESPOSTA_A_CADA_MS));
 /** As respostas que já chegaram ao fim de `ms`, com `resposta(n)` a dizer quanto demorou a n-ésima. Serve também o screensaver (R584). @param {any} ligacao @param {number} ms @param {(n: number) => number} resposta */
-export function ligacaoCom(ligacao, ms, resposta) {
+function ligacaoCom(ligacao, ms, resposta) {
     const onde = ms / RESPOSTA_A_CADA_MS, ultima = Math.floor(onde) + 1, primeira = Math.max(-ANTES_DO_CICLO, ultima - A_VISTA + 1);
     const amostras = Array.from({ length: ultima - primeira + 1 }, (_, i) => ({ em: '', estado: 200, ms: resposta(primeira + i) })), ordem = amostras.map(a => a.ms).sort((a, b) => a - b);
     return { ...ligacao, amostras, chegada: { novas: 1, parte: onde - Math.floor(onde) }, pedidos: ultima + ANTES_DO_CICLO + 1, ultimaMs: amostras.at(-1).ms, medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1) };
@@ -178,12 +178,12 @@ function linhasDoCiclo() {
     return linhas;
 }
 /** O registo no instante `ms`: as últimas linhas que já chegaram. */
-export function registoEm(ms) {
+function registoEm(ms) {
     const noCiclo = ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), ate = linhasDoCiclo().findLastIndex(l => l.ms <= noCiclo) + 1;
     return linhasDoCiclo().slice(Math.max(0, ate - LINHAS_NO_REGISTO), ate);
 }
 /** A consola: as mesmas linhas como ficam no `agendador.log`. */
-export const consolaDe = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
+const consolaDe = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
 const LINHAS_PARADAS = consolaDe(GUIAO[0].registo);
 
 /** À abertura as vagas leem-se com esta frequência; antes dela, só no ponto T-10, quando os horários ficam lidos (R585). */

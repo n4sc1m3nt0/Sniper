@@ -33,6 +33,11 @@ const DEPOIS_DA_HORA_H_MS = 2 * 3600_000;
 /** R545: o Homebrew apaga a pasta da versão antiga do Node quando o atualiza; o arranque automático passa a guardar o atalho. @param {string} plist @param {string} [node] @returns {string} */
 const nodeQueFica = (plist, node = caminhoEstavelDoNode()) => plist.replace(/<string>[^<]*\/Cellar\/node[^<]*\/bin\/node<\/string>/, () => `<string>${escaparXml(node)}</string>`);
 
+/** A abertura de inscrições de que se está perto, ou `null` (R591: a limpeza das configurações usa a mesma regra). @param {string} raiz @param {Date} agora */
+function aberturaPerto(raiz, agora) {
+    return aberturas(raiz).find(h => agora.getTime() >= h.getTime() - ANTES_DA_HORA_H_MS && agora.getTime() <= h.getTime() + DEPOIS_DA_HORA_H_MS) ?? null;
+}
+
 /**
  * R560: o que o npm, o Playwright e o launchctl escrevem não vai para o terminal; se um passo que não podia falhar falhar, vê-se o fim.
  * @param {string} comando @param {string[]} args @param {{ cwd?: string, mostrarFalha?: boolean }} [opcoes]
@@ -132,7 +137,7 @@ async function atualizar({ raiz = path.join(__dirname, '..'), casa = os.homedir(
     const versao = latest.versao;
 
     // 1. Quando não se mexe.
-    const perto = aberturas(raiz).find(h => agora.getTime() >= h.getTime() - ANTES_DA_HORA_H_MS && agora.getTime() <= h.getTime() + DEPOIS_DA_HORA_H_MS);
+    const perto = aberturaPerto(raiz, agora);
     if (perto) throw new Error(`estás perto da hora H (${perto.toLocaleString('pt-PT')}): não se mexe na instalação de 3 h antes a 2 h depois de uma abertura. Atualiza depois.`);
     const plist = path.join(casa, 'Library', 'LaunchAgents', `${ETIQUETA}.plist`);
     /** @type {string | null} */
@@ -260,4 +265,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { executarReal, atualizar, nodeQueFica, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };
+module.exports = { executarReal, atualizar, aberturaPerto, nodeQueFica, lerAcesso, dizerAPastaNova, obraEsquecida, FICHEIROS_DO_DONO };

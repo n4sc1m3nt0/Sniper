@@ -2,7 +2,7 @@
 // desenha só o que o estado traz e diz «sem dados» quando o núcleo não sabe. Os números dos títulos são as teclas que os escolhem; o Enter amplia o escolhido.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
-import { ASPETO as T } from './aspeto.js';
+import { ASPETO as T, misturar } from './aspeto.js';
 import { COR_DO_ESTADO, Chave, Interruptor, Painel, TextoIA, celulas, pintar, quebrarEmLinhas } from './pecas.js';
 import { alvosVisiveis } from './ecra-detalhes.js';
 import { aMaisParaDiasIguais, horarioQueCabe, inicioDaSemana, quantosDias } from './grelha.js';
@@ -151,10 +151,14 @@ function Prontidao({ estado, largura, altura, ...moldura }) {
 const RITMOS = { maximo: ['máximo', T.texto], abrandado: ['abrandado', T.aviso], pausa: ['em pausa', T.aviso] };
 const SEPARA_AS_COLUNAS = 4;
 /** Uma linha do gráfico: o valor da escala, na cor dele, e os pontos, cada coluna na cor da resposta que mostra. */
-function linhaDoGrafico(chave, texto, cores, valor, margem) {
+/** Uma resposta curta ao lado de um pico ocupa pouco da célula, e tem de se ver na mesma. */
+const TOM_MINIMO = 0.35;
+function linhaDoGrafico(chave, texto, cores, valor, margem, cheias) {
+    // R591 (D525): a célula pinta-se por inteiro, com o fundo, porque entre as letras de duas linhas o Terminal.app deixa um espaço; as letras têm a cor do fundo e só se veem sem cor
+    const tons = cores.map((cor, k) => misturar(cor, TOM_MINIMO + (1 - TOM_MINIMO) * cheias[k]));
     const pontos = [...texto], trocos = [];
-    pontos.forEach((p, k) => { const cor = p === ' ' ? null : cores[k], ultimo = trocos.at(-1); if (ultimo && (cor === null || ultimo[1] === cor || ultimo[1] === null)) { ultimo[0] += p; ultimo[1] ??= cor; } else trocos.push([p, cor]); });
-    return linha(chave, t(Number.isFinite(valor) ? `${`${valor} ms`.padStart(margem - 1)} ` : ' '.repeat(margem), Number.isFinite(valor) ? corDaResposta(valor) : T.secundario), ...trocos.map(([p, cor]) => t(p, cor ?? T.secundario)));
+    pontos.forEach((p, k) => { const cor = p === ' ' ? null : tons[k], ultimo = trocos.at(-1); if (ultimo && ultimo[1] === cor) ultimo[0] += p; else trocos.push([p, cor]); });
+    return linha(chave, t(Number.isFinite(valor) ? `${`${valor} ms`.padStart(margem - 1)} ` : ' '.repeat(margem), Number.isFinite(valor) ? corDaResposta(valor) : T.secundario), ...trocos.map(([p, cor]) => t(p, cor ?? T.secundario, cor ? { backgroundColor: cor } : {})));
 }
 
 /** A legenda da cor: do tempo bom ao mau, com os tons pelo meio. */
@@ -183,7 +187,7 @@ function Ligacao({ estado, largura, altura, semMovimento = true, ...moldura }) {
     const emDois = (chave, um, dois) => linha(chave, ...bocadosDoPar(meia, ...um), ' '.repeat(i - 2 * meia), ...bocadosDoPar(meia, ...dois));
     return h(Painel, { ...moldura, nome: 'Ligação', nota, ponto: vivo.ativo ? estado.animacao?.ponto ?? true : undefined, largura, altura },
         lado === 1 ? linha('resposta', ...bocadosDoPar(i, ...resposta)) : linha('resposta', ...bocadosDoPar(meia, ...resposta), ' '.repeat(i - 2 * meia), ...legendaDaCor(meia)),
-        ...c.linhas.map((texto, k) => linhaDoGrafico(`g${k}`, texto, cores, escala[k], margem)),
+        ...c.linhas.map((texto, k) => linhaDoGrafico(`g${k}`, texto, cores, escala[k], margem, c.cheias[k])),
         ...Array.from({ length: dosFactos }, (_, k) => (lado === 1 ? linha(`f${k}`, ...bocadosDoPar(i, ...factos[k]))
             : emDois(`f${k}`, factos[k], factos[k + 3]))));
 }

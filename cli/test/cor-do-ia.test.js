@@ -72,5 +72,5 @@ test('TextoIA escreve o texto na cor do iA, e só nela', () => {
 test('só o tema e a peça escrevem a cor do iA: o resto da CLI usa a peça', () => {
     const src = path.join(path.dirname(fileURLToPath(import.meta.url)), '../src');
     const quemUsa = fs.readdirSync(src).filter(f => f.endsWith('.js')).filter(f => /\bT\.ia\b|FF8A3D/i.test(fs.readFileSync(path.join(src, f), 'utf8'))).sort();
-    assert.deepEqual(quemUsa, ['aspeto.js', 'pecas.js']);
+    assert.deepEqual(quemUsa, ['aspeto.js', 'luzes.js', 'pecas.js']); // R591: as luzes do screensaver usam todas as cores da CLI, sem texto
 });

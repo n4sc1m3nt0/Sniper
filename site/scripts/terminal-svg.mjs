@@ -71,8 +71,8 @@ export function svgDaLinha(linha, y) {
         }
         x = 0;
         while (x < cs.length) { // texto por corridas com a mesma cor e peso
-            const { fg, negrito } = cs[x]; let fim = x;
-            while (fim < cs.length && cs[fim].fg === fg && cs[fim].negrito === negrito) fim++;
+            const { fg, bg, negrito } = cs[x]; let fim = x;
+            while (fim < cs.length && cs[fim].fg === fg && cs[fim].bg === bg && cs[fim].negrito === negrito) fim++;
             const texto = cs.slice(x, fim).map(c => c.ch), cor = fg ?? ASPETO.texto;
             for (let i = 0; i < texto.length;) {
                 let n = 1;
@@ -80,7 +80,7 @@ export function svgDaLinha(linha, y) {
                 if (texto[i] === ' ') { i++; continue; }
                 if (BRAILLE.test(texto[i])) {
                     while (BRAILLE.test(texto[i + n] ?? '')) n++;
-                    partes.push(`<path d="${caminhoDosPontos(texto.slice(i, i + n).join(''), CW, LH, px, topo)}" fill="none" stroke="${cor}" stroke-width="3.1" stroke-linecap="round"/>`);
+                    if (fg !== bg) partes.push(`<path d="${caminhoDosPontos(texto.slice(i, i + n).join(''), CW, LH, px, topo)}" fill="none" stroke="${cor}" stroke-width="3.1" stroke-linecap="round"/>`);
                 } else if (feito(texto[i])) {
                     while (SEGUIDOS.has(texto[i]) && texto[i + n] === texto[i]) n++;
                     partes.push(desenho(texto[i], px, topo, n, cor));

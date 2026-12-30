@@ -109,8 +109,10 @@ test('fluxo: ↑↓ movem o cursor sem passar dos extremos; Enter abre as creden
         assert.deepEqual(m.abertos, ['credenciais', 'automacao']);
         await m.premir(BAIXO); await m.premir(ENTER); // R549: Vagas; sem a opção lida não abre
         assert.equal(opcaoEscolhida(m.quadro()), 'Vagas');
-        await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(ENTER); // R563: Verificação, a última
+        await m.premir(BAIXO); await m.premir(ENTER); // R563: Verificação
         assert.equal(opcaoEscolhida(m.quadro()), 'Verificação diária');
+        await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(ENTER); // R591: a limpeza, a última; sem quem limpe não abre
+        assert.equal(opcaoEscolhida(m.quadro()), 'Limpar configurações');
         assert.deepEqual(m.abertos, ['credenciais', 'automacao']);
     } finally { m.a.unmount(); }
 });

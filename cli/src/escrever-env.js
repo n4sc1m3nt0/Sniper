@@ -39,8 +39,12 @@ function formatar(valor, campo) {
 /** @param {string} texto @param {{ utilizador: string, palavraPasse: string }} valores */
 export function aplicarCredenciais(texto, { utilizador, palavraPasse }) {
     validar(utilizador, 'utilizador'); validar(palavraPasse, 'palavra-passe');
+    return trocarLinhasDasCredenciais(texto, { INFORESTUDANTE_USER: formatar(utilizador, 'utilizador'), INFORESTUDANTE_PASS: formatar(palavraPasse, 'palavra-passe') });
+}
+
+/** @param {string} texto @param {Record<string, string>} novas os valores já escritos na forma do ficheiro */
+function trocarLinhasDasCredenciais(texto, novas) {
     const fim = texto.includes('\r\n') ? '\r\n' : '\n';
-    const novas = { INFORESTUDANTE_USER: formatar(utilizador, 'utilizador'), INFORESTUDANTE_PASS: formatar(palavraPasse, 'palavra-passe') };
     const vistas = new Set();
     const partes = texto.split(/(\r?\n)/); // linhas e separadores alternados: o resto do ficheiro não se toca
     for (let i = 0; i < partes.length; i += 2) {
@@ -86,6 +90,22 @@ export function escreverCredenciais({ caminho, utilizador, palavraPasse, substit
     }
     gravarEnv(caminho, aplicarCredenciais(texto, { utilizador, palavraPasse }), sistema);
     return { criado };
+}
+
+/**
+ * R591 (D526): o `.env` como o `.env.example`, em simulação, com as credenciais que já lá estavam. Sem `.env`, não faz nada.
+ * @param {{ caminho: string, caminhoDoModelo: string, sistema?: Record<string, any> }} pedido
+ */
+export function reporEnv({ caminho, caminhoDoModelo, sistema = {} }) {
+    let atual, texto = '';
+    try { atual = parseEnv(readFileSync(caminho, 'utf8')); } catch (err) {
+        if (/** @type {any} */ (err).code === 'ENOENT') return;
+        throw new ErroDeEscrita(CODIGOS[/** @type {any} */ (err).code] ?? 'erro-de-leitura');
+    }
+    try { texto = readFileSync(caminhoDoModelo, 'utf8'); } catch { /* sem modelo, só as três linhas */ }
+    const { INFORESTUDANTE_USER: utilizador, INFORESTUDANTE_PASS: palavraPasse } = atual;
+    texto = trocarLinhasDasCredenciais(texto, { INFORESTUDANTE_USER: preenchida(utilizador) ? formatar(utilizador, 'utilizador') : '', INFORESTUDANTE_PASS: preenchida(palavraPasse) ? formatar(palavraPasse, 'palavra-passe') : '' });
+    gravarEnv(caminho, aplicarModoSimulacao(texto), sistema);
 }
 
 const LINHA_DO_MODO = /^\s*(?:export\s+)?DRY_RUN\s*=/;

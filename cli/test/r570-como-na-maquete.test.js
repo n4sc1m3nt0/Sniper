@@ -94,12 +94,12 @@ test('570: um aviso do núcleo sobre uma cadeira de fora nunca se perde', () => 
     assert.match(semCor(cru(EcraAutopiloto, proposta({}, [...NUCLEO, '1 UC de fora: Química (sem turmas publicadas)']))), /de fora: Química/);
 });
 
-test('570: as Configurações largas mostram as sete opções de uma vez, com a escolhida explicada por baixo', () => {
+test('570: as Configurações largas mostram as oito opções de uma vez, com a escolhida explicada por baixo', () => {
     const config = (cursor, mais = {}) => semCor(cru(EcraConfiguracoes, { modo: 'simulacao', horaH: '16:46', credenciais: { utilizador: true, palavraPasse: true }, estado: estado('espera'), cursor, ...mais }));
-    const nomes = ['Conta', 'Modo', 'Hora H', 'Turmas', 'Arranque automático', 'Vagas', 'Verificação diária'];
+    const nomes = ['Conta', 'Modo', 'Hora H', 'Turmas', 'Arranque automático', 'Vagas', 'Verificação diária', 'Limpar configurações'];
     nomes.forEach((nome, i) => { const q = config(i); assert.equal(opcaoEscolhida(q), nome); nomes.forEach((n, k) => assert.ok(q.includes(`╭─ ${k + 1} ${n} ─`), n)); });
-    assert.match(painelDe(config(0, { horaH: '--:--' }), 'Agenda').texto, /^Ainda não há uma hora de abertura\.$/);
-    assert.match(painelDe(config(0, { estado: { ...estado('espera'), prontidao: [] } }), 'Prontidão').texto, /Por resolver sem dados/, 'sem verificações não se diz que está tudo resolvido');
+    assert.match(painelDe(config(0, { horaH: '--:--' }), 'Agenda').texto, /^Ainda não há uma hora de abertura\. Prontidão/);
+    assert.match(painelDe(config(0, { estado: { ...estado('espera'), prontidao: [] } }), 'Agenda').texto, /Por resolver sem dados/, 'sem verificações não se diz que está tudo resolvido');
 });
 
 test('570: os algarismos são células inteiras da mesma cor, lado a lado', () => {

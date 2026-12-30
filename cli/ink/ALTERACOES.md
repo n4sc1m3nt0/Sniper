@@ -4,9 +4,10 @@ Esta pasta é a [Ink](https://github.com/vadimdemedes/ink) 8.0.0 (licença MIT, 
 
 ## O que mudou
 
-Cada alteração está marcada com `SNIPER (R582)` no código.
+Cada alteração está marcada com `SNIPER (R582)` ou `SNIPER (R591)` no código.
 
 - **`build/output.js`:** a Ink original volta a compor o ecrã inteiro a cada imagem. Aqui, cada linha já composta guarda-se, e só se compõem as linhas que mudaram. O que se guarda tem limite.
+- **`build/output.js` (R591):** uma linha que ocupa a largura toda e já vem com as cores escritas (as luzes do screensaver) segue como está, sem se desmontar.
 - **`build/sanitize-ansi.js`:** o resultado da limpeza de cada texto guarda-se, com limite.
 - **Ficheiros que saíram:** os `.map`, o `readme.md` e os comentários `sourceMappingURL`.
 
