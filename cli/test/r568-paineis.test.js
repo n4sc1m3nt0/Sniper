@@ -353,7 +353,8 @@ test('594: os dados de fundo só se leem com um painel ampliado, e passam limpos
         const princípio = m.quadro(); assert.match(princípio, /↓ mais/); m.a.stdin.write('\u001B[B'); await esperar(); assert.notEqual(m.quadro(), princípio, 'e percorre-se');
         m.a.stdin.write('8'); await esperar(200); m.a.stdin.write('9'); await esperar(200); assert.equal(m.quadro().replace(/\d\d:\d\d:\d\d/g, ''), princípio.replace(/\d\d:\d\d:\d\d/g, ''), 'outro painel começa do princípio');
         m.a.stdin.write('\u001B'); for (let k = 0; k < 100 && /Todas as turmas/.test(m.quadro()); k++) await esperar(50); // num computador lento o painel demora a fechar
-        assert.doesNotMatch(m.quadro(), /Todas as turmas/); await esperar(50); const antes = leituras; await esperar(350); assert.equal(leituras, antes, 'fechado, deixa de se ler');
+        assert.doesNotMatch(m.quadro(), /Todas as turmas/); let paradas = -1; for (let k = 0; k < 10 && paradas !== leituras; k++) { paradas = leituras; await esperar(350); } // e o temporizador pode dar ainda uma leitura depois de o ecrã mudar
+        assert.equal(leituras, paradas, 'fechado, deixa de se ler');
     } finally { m.a.unmount(); }
     const rebenta = montar({ lerPainel: Object.assign(de, { fundo: () => { throw new Error('ficheiro a meio'); } }) });
     try { await esperar(); rebenta.a.stdin.write('9'); rebenta.a.stdin.write('9'); await esperar(); assert.match(rebenta.quadro(), /9 Vagas/); } finally { rebenta.a.unmount(); }

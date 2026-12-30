@@ -8,7 +8,7 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 - **Elementos principais:** o relógio; o número de verificações certas, com um segmento de cor por verificação; o gráfico da ligação à largura toda; o horário com três linhas por hora; uma placa por cadeira com as vagas em grande; as barras da sequência até sete linhas de altura; uma barra alta por turma escolhida (`planos.js`).
 - **Quando não cabe:** numa janela estreita ou baixa, ou com mais cadeiras do que as que cabem lado a lado, fica a disposição da ronda 595.
 - **Corrigido:** nas últimas alterações das vagas, um nome comprido colava-se aos números; uma verificação falhada já não diz por baixo o que se confirmaria se estivesse certa.
-- **Corrigido, o CI:** o teste da roda do rato media com um tempo fixo e falhava num computador lento; agora espera que o ecrã mude.
+- **Corrigido, o CI:** o teste da roda do rato media com um tempo fixo e falhava num computador lento; agora espera que o ecrã mude. O dos dados de fundo contava uma última leitura já pedida; agora espera que parem. O limite do CI passa de 15 para 25 minutos, porque uma corrida boa chegou aos 15.
 - **Corrido:** verificação completa numa cópia limpa (905 etapas), 2022 testes da CLI, a cobertura por ficheiro, os sete painéis em quatro tamanhos de janela e quatro estados sem um corte, e 22 mutantes, todos apanhados (seis só depois de testes novos).
 - **Não corrido:** o aspeto numa janela verdadeira do Terminal.app (visto numa simulação dele).
 
