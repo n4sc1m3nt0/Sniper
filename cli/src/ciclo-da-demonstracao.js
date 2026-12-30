@@ -11,8 +11,8 @@ export const ESPERA_DA_DEMONSTRACAO_MS = 30_000;
 const PARA_CONFIGURAR = 'Demonstração: dados de exemplo. Carrega em c para configurar.', PARA_VOLTAR = 'Demonstração: dados de exemplo. Qualquer tecla volta ao sniper.', NO_SITE = 'Demonstração: dados de exemplo.';
 const TODOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], NENHUM = new Set();
 const ETAPAS = [null, 'abrir', 'marcar', 'gravar', 'confirmar'];
-const DIA = { real: true, instante: 0, proposta: { escolhas: propor(UCS.map(u => u.codigo), PREFERENCIAS_INICIAIS).escolhas } };
-const GUIAO = guiao(DIA);
+export const DIA = { real: true, instante: 0, proposta: { escolhas: propor(UCS.map(u => u.codigo), PREFERENCIAS_INICIAIS).escolhas } };
+export const GUIAO = guiao(DIA);
 /** As verificações que abrem o browser, pela ordem em que o agendador as corre. */
 const NO_BROWSER = ['Sessão', 'Horários', 'Página'];
 
@@ -99,9 +99,11 @@ function respostaEm(ms) {
 }
 
 /** A ligação do instante `ms`: as últimas respostas e a parte do caminho que a mais nova já fez, para o gráfico deslizar sempre à mesma velocidade. */
-function ligacaoEm(ligacao, ms) {
-    const total = cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), onde = (ms % total) / RESPOSTA_A_CADA_MS, ultima = Math.floor(onde) + 1, primeira = Math.max(-ANTES_DO_CICLO, ultima - A_VISTA + 1);
-    const amostras = Array.from({ length: ultima - primeira + 1 }, (_, i) => ({ em: '', estado: 200, ms: respostaEm((primeira + i) * RESPOSTA_A_CADA_MS) })), ordem = amostras.map(a => a.ms).sort((a, b) => a - b);
+const ligacaoEm = (ligacao, ms) => ligacaoCom(ligacao, ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), n => respostaEm(n * RESPOSTA_A_CADA_MS));
+/** As respostas que já chegaram ao fim de `ms`, com `resposta(n)` a dizer quanto demorou a n-ésima. Serve também o screensaver (R584). @param {any} ligacao @param {number} ms @param {(n: number) => number} resposta */
+export function ligacaoCom(ligacao, ms, resposta) {
+    const onde = ms / RESPOSTA_A_CADA_MS, ultima = Math.floor(onde) + 1, primeira = Math.max(-ANTES_DO_CICLO, ultima - A_VISTA + 1);
+    const amostras = Array.from({ length: ultima - primeira + 1 }, (_, i) => ({ em: '', estado: 200, ms: resposta(primeira + i) })), ordem = amostras.map(a => a.ms).sort((a, b) => a - b);
     return { ...ligacao, amostras, chegada: { novas: 1, parte: onde - Math.floor(onde) }, pedidos: ultima + ANTES_DO_CICLO + 1, ultimaMs: amostras.at(-1).ms, medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1) };
 }
 
@@ -133,13 +135,13 @@ function linhasDoCiclo() {
     return linhas;
 }
 /** O registo no instante `ms`: as últimas linhas que já chegaram. */
-function registoEm(ms) {
-    const ate = linhasDoCiclo().findLastIndex(l => l.ms <= ms) + 1;
+export function registoEm(ms) {
+    const noCiclo = ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), ate = linhasDoCiclo().findLastIndex(l => l.ms <= noCiclo) + 1;
     return linhasDoCiclo().slice(Math.max(0, ate - LINHAS_NO_REGISTO), ate);
 }
 /** A consola: as mesmas linhas como ficam no `agendador.log`. */
-const naConsola = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
-const LINHAS_PARADAS = naConsola(GUIAO[0].registo);
+export const consolaDe = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
+const LINHAS_PARADAS = consolaDe(GUIAO[0].registo);
 
 /** De quanto em quanto tempo se leem outra vez as vagas e o relógio: os números mudam a cada leitura, não a cada imagem. */
 const LEITURA_MS = 900;
@@ -166,7 +168,7 @@ function animar(estado, quadro, msDaApp) {
     const comVagas = c => ({ ...c, escolhas: c.escolhas.map(e => ({ ...e, vagasEm: `${DIA_H}T${estado.agora}.000Z`, vagas: vagasEm(e.vagas, leitura, k++), alternativasVagas: Object.fromEntries(Object.entries(e.alternativasVagas).map(([t, v]) => [t, vagasEm(v, leitura, k++)])) })) });
     const cadeiras = estado.painel.cadeiras.map(comVagas), emCurso = estado.alvos.findIndex(a => a.etapa), registo = quadro.cena === 'resultado' ? estado.registo : registoEm(ms), interruptores = Math.floor(ms / INTERRUPTOR_MS) % 4;
     const desvioRelogioMs = 12 + Math.round(5 * Math.sin(leitura / 1100));
-    return { ...estado, registo, consola: naConsola(registoEm(ms)), selecionado: emCurso >= 0 && !quadro.teste ? emCurso : Math.floor(ms / CADEIRA_MS) % estado.alvos.length,
+    return { ...estado, registo, consola: consolaDe(registoEm(ms)), selecionado: emCurso >= 0 && !quadro.teste ? emCurso : Math.floor(ms / CADEIRA_MS) % estado.alvos.length,
         alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), arranqueDeExemplo: interruptores < 2,
         painel: { ...estado.painel, cadeiras, agendador: { ...estado.painel.agendador, desvioRelogioMs }, verificacaoDiaria: { ...estado.painel.verificacaoDiaria, ativa: interruptores === 0 || interruptores === 3 }, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao } } };
 }

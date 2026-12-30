@@ -19,8 +19,8 @@ export function useAvisoDeSaida(dizer) {
     useEffect(() => { aviso.current = dizer; return () => { aviso.current = null; }; });
 }
 
-/** Envolve a app inteira. `nota`: o que dizer quando o ecrã não interrompe nada. @param {{ colunas: number, linhas: number, nota?: string, children?: any }} props */
-export function ComSaida({ colunas, linhas, nota = '', children }) {
+/** Envolve a app inteira. `nota`: o que dizer quando o ecrã não interrompe nada. `fecharPausa`: com o screensaver à vista, o que qualquer tecla faz, o Ctrl+C incluído (R584). @param {{ colunas: number, linhas: number, nota?: string, fecharPausa?: (() => void) | null, children?: any }} props */
+export function ComSaida({ colunas, linhas, nota = '', fecharPausa = null, children }) {
     const { exit } = useApp();
     const aviso = useRef(/** @type {(() => string | null) | null} */ (null));
     const relogio = useRef(/** @type {any} */ (null));
@@ -28,6 +28,7 @@ export function ComSaida({ colunas, linhas, nota = '', children }) {
     const largar = () => { clearTimeout(relogio.current); relogio.current = null; definirFrase(null); };
     useEffect(() => () => clearTimeout(relogio.current), []);
     useInput((tecla, chave) => {
+        if (fecharPausa) { fecharPausa(); return; }
         if (!eCtrlC(tecla, chave)) { if (relogio.current) largar(); return; }
         if (relogio.current) { largar(); exit(); return; }
         definirFrase(aviso.current?.() ?? nota);

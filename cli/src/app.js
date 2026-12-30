@@ -5,6 +5,7 @@
 import { createElement as h, useState, useEffect, useMemo, useRef, useContext } from 'react';
 import { useApp, usePaste, useStdout } from 'ink';
 import { ComSaida, useTeclas } from './saida.js';
+import { estadoDoScreensaver, motivoParaNaoAbrir } from './screensaver.js';
 import { ComTeclas } from './tecla-acesa.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { horasDoRelogio } from './dados-reais.js';
@@ -72,6 +73,9 @@ function lerCredenciaisSeguras(reler, atual) {
 function alvosDoDiaD(ler) {
     try { const r = ler?.(); return Array.isArray(r?.alvos) ? r.alvos : []; } catch { return []; }
 }
+
+/** O screensaver mostra todas as teclas, a acender à vez. */
+const TECLAS_DO_SCREENSAVER = new Set(['?', 'd', '/', 'Ctrl+C', '↑↓', 'e', 'i', 'c', 'r']);
 
 /** Beta E1 (U10): o estado real diz se o bot está a correr; as demonstrações e o modelo, que não o dizem, mostram um bot a correr (como antes). */
 const botACorrerDe = estado => estado.botACorrer ?? true;
@@ -143,7 +147,7 @@ export function acaoDaTecla({ tecla, chave, ecra, foco = 0, comFluxo = false, co
  * Com `boasVindas` e `arranque` abre nas boas-vindas; só com `arranque` (--arranque), no arranque; sem eles, no estado (R164, D121).
  * Com `escreverCredenciais`, o `c` no arranque abre o fluxo que escreve o `.env`; ao terminar, `relerCredenciais` devolve só «sim ou não» (R165, D106).
  */
-export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
+export function App({ comScreensaver = false, lerPainel, lerVerificacao, versao = '', procurarVersaoNova, rato, aoRato, titulo, ler, caminhos, intervaloMs = 1000, temTurmas = null, lerTemTurmas, arranque = null, boasVindas = null, marcarBoasVindasVistas, comAutomacao = false, escreverCredenciais, relerCredenciais, lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv, escreverModo, lerConta, armarGravacao, lancarConfigurar, lerAutomacao, executarAutomacao, lerDiaD, lerDepoisDaHoraH, gravarDepoisDaHoraH, lerResultado, guardarCalendario, plataforma = process.platform, lerConsola, intervaloConsolaMs = INTERVALO_DA_CONSOLA_MS, semMovimento = false, agora = () => new Date(), lancarComando, abrirVersaoNova, comDesenvolvimento = false, intervaloDaVersaoMs = 3600_000, semConta = false, esperaDaDemonstracaoMs = ESPERA_DA_DEMONSTRACAO_MS } = {}) {
     const { exit } = useApp();
     const { stdout } = useStdout();
     const medir = () => ({ colunas: stdout.columns || MIN_COLUNAS, linhas: stdout.rows || MIN_LINHAS });
@@ -220,6 +224,10 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         const id = setTimeout(() => definirParada(false), esperaDaDemonstracaoMs);
         return () => clearTimeout(id);
     }, [emDemonstracao, parada, ecra, toques, esperaDaDemonstracaoMs]);
+    // R584 (D519): o screensaver também se desenha por cima de tudo. O estado real continua a ser lido por baixo: perto da hora H, com uma inscrição a correr ou com um aviso, fecha-se.
+    const [screensaver, definirScreensaver] = useState(comScreensaver), semScreensaver = motivoParaNaoAbrir(estado, { semMovimento, deExemplo: emDemonstracao || !ler });
+    const comOScreensaver = screensaver && !semScreensaver, msDoScreensaver = useTempo({ ativo: comOScreensaver, cadaMs: 0 });
+    useEffect(() => { if (semScreensaver) definirScreensaver(false); }, [semScreensaver]);
     /** Uma tecla ou um clique: a demonstração pára e o sniper responde como sempre. */
     const tocar = () => { definirAPedido(false); if (emDemonstracao) { definirParada(true); definirToques(n => n + 1); } };
     const regioesRef = useRef([]); // R315 (U12c-3): as regiões que o Estado mediu da última vez; vazias com outro ecrã por cima
@@ -250,6 +258,11 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     useEffect(() => {
         if (!paleta.correr) return;
         definirPaleta(p => ({ ...p, correr: null }));
+        if (paleta.correr.nome === 'screensaver') { // R584 (D519)
+            if (semScreensaver) { definirPaleta(p => ({ ...p, correr: null, nota: semScreensaver })); return; }
+            definirScreensaver(true); definirEcra(null);
+            return;
+        }
         if (paleta.correr.nome === 'demo') { // R577 (D511)
             if (!ler) return;
             if (semLugarParaADemo) { definirPaleta(p => ({ ...p, correr: null, nota: 'A demonstração está indisponível perto da hora H.' })); return; }
@@ -283,7 +296,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         else if (acao === 'seguinte') definirIndice(i => (i + 1) % n);
         else if (acao === 'anterior') definirIndice(i => (i + n - 1) % n);
     };
-    useTeclas((tecla, chave) => { tocar(); if (cicloAVista && (chave.return || chave.escape || chave.tab)) return; /* R577: só páram o ciclo; o Enter não abre o iA por engano */ aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
+    useTeclas((tecla, chave) => { if (comOScreensaver) return; tocar(); if (cicloAVista && (chave.return || chave.escape || chave.tab)) return; /* R577: só páram o ciclo; o Enter não abre o iA por engano */ aplicar(acaoDeTecla(tecla, chave), tecla, chave); });
     const rodaDoEcra = useRef(null); // R323 (U12d-5): o ecrã aberto com cursor próprio regista aqui o que faz a roda (`-1` ou `1`)
     const agirNaRoda = evento => { // a roda percorre a lista como ↑↓: no Estado e nos Detalhes pelas mesmas ações das setas, nos outros pelo cursor do ecrã
         const passo = acaoDaRoda({ evento, ecra });
@@ -297,6 +310,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     };
     const acender = useRef(/** @type {any} */ (null)); // R583 (D518): um clique numa tecla também a acende
     const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
+        if (comOScreensaver) { if (evento?.tipo === 'carrega' || evento?.tipo === 'roda') definirScreensaver(false); return; }
         tocar();
         if (evento?.tipo === 'roda') { agirNaRoda(evento); return; }
         const pedido = acaoDoClique({ evento, regioes, ecra });
@@ -356,6 +370,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     const opcaoDasVagas = useMemo(() => { try { return (gravarDepoisDaHoraH && lerDepoisDaHoraH?.()) || null; } catch { return null; } }, [ecra]); // R549 (D478): relida a cada mudança de ecrã; `null` sem configuração
     const verificacaoDiaria = useMemo(() => { try { return (lancarComando && ecra === 'configuracoes' && lerVerificacao?.()) || null; } catch { return null; } }, [ecra]); // R563 (D492)
     const vista = doEcra => {
+    if (comOScreensaver) return h(EcraEstado, { estado: estadoDoScreensaver(msDoScreensaver), versao, vivas: TECLAS_DO_SCREENSAVER, semMovimento, ...tamanho });
     if (ecra === 'boas-vindas') return h(EcraBoasVindas, { modo: estado.modo, hora: estado.hora, credenciais, turmasPorEscolher: boasVindas.turmasPorEscolher, comAutomacao, comIA: comIAnoOnboarding, pagina: paginaBV, ...doEcra });
     if (ecra === 'arranque') return h(EcraArranque, { modo: estado.modo, hora: estado.hora, credenciais, comFluxo: Boolean(escreverCredenciais), passos: boasVindas ? passosDoOnboarding({ credenciais, turmasPorEscolher: faltamTurmas, comAutomacao, comIA: comIAnoOnboarding }) : null, ...doEcra });
     if (ecra === 'credenciais') return h(FluxoCredenciais, { modo: estado.modo, hora: estado.hora, credenciais, escrever: escreverCredenciais, aoTerminar: aoTerminarCredenciais, ...doEcra });
@@ -377,5 +392,5 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao, ...(semMovimento ? {} : { ms: msDoCiclo }) }), foco: quadro.foco, zoom: quadro.zoom, apagados: quadro.apagados, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
-    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(ComTeclas, { ativo: !semMovimento, acender }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista })))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
+    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '', fecharPausa: comOScreensaver ? () => definirScreensaver(false) : null }, h(ComTeclas, { ativo: !semMovimento && !comOScreensaver, acender }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra: comOScreensaver ? null : ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista })))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

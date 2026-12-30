@@ -5,7 +5,7 @@ import { ASPETO as T } from './aspeto.js';
 import { useAnimacao } from './animacoes.js';
 import { LetraDaTecla, TeclaAcesaContext } from './tecla-acesa.js';
 import { Paineis, disporPaineis, lugaresDosAlvos, pedidoDosPaineis } from './paineis.js';
-import { Cabecalho, SinalDoIAContext, quebrarEmLinhas, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
+import { Cabecalho, SinalDoIAContext, quebrarEmLinhas, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS, larguraDoModo } from './pecas.js';
 import { alvosVisiveis } from './ecra-detalhes.js';
 import { semSugestao } from './proxima-ajuda.js';
 import { EcraMinimo } from './ecra-minimo.js';
@@ -68,7 +68,7 @@ function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = I
 const CALMOS = new Set(['SIMULADO', 'A INSCREVER', 'A AGUARDAR']);
 function mensagensDoEstado({ estado, colunas, linhas: daJanela = Infinity }) {
     const interior = colunas - 2, comTitulo = interior >= 98, calmo = estado.selo.tom === 'sucesso' || CALMOS.has(estado.selo.texto); // o modo está sempre no cabeçalho
-    const direita = (estado.demonstracao ? 14 : estado.modo === 'gravacao' ? 15 : 11) + 3 + 8 + (estado.contador.length + 3);
+    const direita = (estado.demonstracao ? larguraDoModo(estado) : estado.modo === 'gravacao' ? 15 : 11) + 3 + 8 + (estado.contador.length + 3);
     const livre = interior - direita - 2 - (6 + 2 + estado.selo.texto.length + 2 + 6);
     const cabeTitulo = comTitulo && estado.titulo.length + 2 <= livre, cabeNota = !estado.emCiclo && cabeTitulo && estado.titulo.length + 5 + estado.subtitulo.length <= livre;
     const linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...filhos));

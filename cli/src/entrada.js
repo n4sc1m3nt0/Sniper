@@ -28,6 +28,7 @@ import { createRequire as criarRequire } from 'node:module';
 import { lerDepoisDaHoraH, gravarDepoisDaHoraH } from './depois-da-hora-h.js';
 import { lancarConfigurar as lancarProcessoDoConfigurar } from './configurar.js';
 import { lancarAutopiloto as lancarProcessoDoAutopiloto } from './autopiloto.js';
+import { motivoParaNaoAbrir } from './screensaver.js';
 import { criarLeitorDaConsola } from './consola.js';
 import { pedidoDoSistema, lerAutomacao as lerAutomacaoDoSistema, instalar as instalarAutomacao, remover as removerAutomacao, lerTemUCs } from './automacao.js';
 import { existsSync, readFileSync } from 'node:fs';
@@ -55,7 +56,7 @@ export function terminalInterativo({ stdin, stdout, env = {} }) {
 
 /** @param {string[]} argv */
 export function lerArgumentos(argv) {
-    const r = { atualizar: false, entrar: /** @type {string[] | null} */ (null), diagnostico: false, ensaioMeu: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
+    const r = { atualizar: false, entrar: /** @type {string[] | null} */ (null), diagnostico: false, ensaioMeu: false, estado: undefined, registo: undefined, modo: undefined, cores: undefined, arranque: false, demo: false, screensaver: false, semMovimento: false, texto: false, ajuda: false, versao: false, erro: null };
     const chaves = { '--estado': 'estado', '--registo': 'registo', '--modo': 'modo', '--cores': 'cores' };
     if (argv[0] === 'atualizar') { // R497 (D413): `sniper atualizar`, um subcomando sozinho
         return argv.length === 1 ? { ...r, atualizar: true } : { ...r, erro: '«sniper atualizar» não leva opções.' };
@@ -76,11 +77,12 @@ export function lerArgumentos(argv) {
         if (nome === '--tema' || nome === '--compact') return { ...r, erro: `${nome} já não existe: o sniper tem um só ecrã (D182).` }; // do estilo antigo, recusadas desde a T7
         if (nome === '--arranque') { r.arranque = true; continue; } // força o ecrã de arranque (D108)
         if (nome === '--demo') { r.demo = true; continue; } // os estados fixos do modelo em vez dos dados reais (R152)
+        if (nome === '--screensaver') { r.screensaver = true; continue; } // R584 (D519)
         if (nome === '--help' || nome === '-h') { r.ajuda = true; continue; } // C5.5e (AC-U7)
         if (nome === '--version' || nome === '-v') { r.versao = true; continue; }
         if (nome === '--texto') { r.texto = true; continue; } // C5.5c (AC-U1, AC-U12): o resumo em texto simples, mesmo num terminal que faz 24 bits
         if (nome === '--no-motion') { r.semMovimento = true; continue; } // sem spinner nem brilho (D128)
-        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo, --texto, --no-motion, --help ou --version (--help lista tudo).` };
+        if (!(nome in chaves)) return { ...r, erro: `Argumento desconhecido: ${nome}. Usa --estado, --registo, --modo, --cores, --arranque, --demo, --screensaver, --texto, --no-motion, --help ou --version (--help lista tudo).` };
         const valor = argv[i + 1];
         if (valor === undefined || valor.startsWith('--')) return { ...r, erro: `Falta o valor de ${nome}.` };
         if (nome === '--modo' && !['simulacao', 'gravacao'].includes(valor)) return { ...r, erro: `--modo aceita simulacao ou gravacao, não «${valor.slice(0, 20)}».` };
@@ -205,6 +207,11 @@ export async function executar({
             sinais.on(sinal, aoSinal);
         }
         const credenciais = lerCreds('.env', env); // só booleanos (D106)
+        const semMovimento = semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido });
+        if (args.screensaver) { // R584 (D519): não abrindo, diz porquê antes de tocar no terminal
+            const lido = args.demo ? null : lerReaisAoVivo(), motivo = motivoParaNaoAbrir(lido ?? {}, { semMovimento, deExemplo: !lido || (!credenciaisCompletas(credenciais) && !lido.botACorrer) });
+            if (motivo) { stderr.write(`${motivo}\n`); return 1; }
+        }
         let turmasPorEscolher = 0;
         try { const proposta = lerTurmas(); if (proposta && !proposta.erro) turmasPorEscolher = proposta.grupos?.length ?? 0; } catch { /* sem proposta legível não há grupos por escolher */ }
         const primeiroArranque = precisaDeBoasVindas({ credenciais, turmasPorEscolher }) && (args.arranque || !lerBoasVindasVistas()); // D121: só no primeiro arranque; C5.5h (AC-U5, D376): depois de vistas só voltam com `--arranque`
@@ -216,7 +223,7 @@ export async function executar({
         tituloGuardado = true;
         fundo = fundoDoTerminal({ env });
         fonteDoRato = typeof stdin?.read === 'function' ? ligarFonteDoRato(stdin) : null;
-        instancia = renderizar(criarElementoDaApp({ agora, versao, comDesenvolvimento, ...(args.demo ? {} : { lerPainel, lancarComando, abrirVersaoNova: (/** @type {string} */ pasta) => { versaoPedida = pasta; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), semConta: !credenciaisCompletas(credenciais), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerResultado: () => lerResultado({ caminhoEstado: args.estado }), guardarCalendario, lerConsola: lerConsolaAoVivo, semMovimento: semMovimentoPedido({ opcao: args.semMovimento, env, lerSistema: lerMovimentoReduzido }), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }), lerDepoisDaHoraH: lerOpcaoDasVagas, gravarDepoisDaHoraH: gravarOpcaoDasVagas, lerVerificacao }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
+        instancia = renderizar(criarElementoDaApp({ agora, versao, comDesenvolvimento, ...(args.demo ? {} : { lerPainel, lancarComando, abrirVersaoNova: (/** @type {string} */ pasta) => { versaoPedida = pasta; } }), procurarVersaoNova: args.demo ? undefined : procurarVersao, rato: { ligar: () => stdout.write(ATIVAR_RATO), desligar: () => stdout.write(DESATIVAR_RATO), ouvir: fonteDoRato?.ouvir }, titulo: { definir: texto => stdout.write(sequenciaDoTitulo(texto)) }, ler: args.demo ? undefined : lerReaisAoVivo, caminhos: { estado: caminhoParaMostrar(args.estado ?? 'estado.json', raiz), agendador: caminhoParaMostrar(caminhoDoAgendador(env), raiz), registo: caminhoParaMostrar(caminhoRegisto, raiz) }, ...(args.demo ? {} : { temTurmas, lerTemTurmas: () => lerTemTurmas(), semConta: !credenciaisCompletas(credenciais), arranque, boasVindas, marcarBoasVindasVistas, comAutomacao: Boolean(boasVindas) && automacaoDisponivel(lerAutomacao), escreverCredenciais: escreverCreds, relerCredenciais: () => lerCreds('.env', env), lerTurmas, gravarTurmas, lancarEnsaio, lancarAutopiloto, lerModoEnv: () => estadoDoModoNoEnv(lerDryRun('.env')), escreverModo: () => escreverModoSimulacao({ caminho: '.env' }), lerConta, armarGravacao, lancarConfigurar, lerResultado: () => lerResultado({ caminhoEstado: args.estado }), guardarCalendario, lerConsola: lerConsolaAoVivo, semMovimento, ...(args.screensaver ? { comScreensaver: true } : {}), ...(automacaoDisponivel(lerAutomacao) ? { lerAutomacao, executarAutomacao } : { lerDiaD: () => lerAutomacao() }), lerDepoisDaHoraH: lerOpcaoDasVagas, gravarDepoisDaHoraH: gravarOpcaoDasVagas, lerVerificacao }) }), { // beta, decisão 22: fora do macOS, só os alvos para o guia do dia D
             maxFps: 60, // R578 (D512): quem marca as 30 imagens é o `useTempo`; com o mesmo limite aqui, uma em cada duas perdia-se
             incrementalRendering: true, // R582 (D517): só escreve no terminal o que mudou
             alternateScreen: true, exitOnCtrlC: false, patchConsole: false, stdout, stderr, stdin,

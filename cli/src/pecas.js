@@ -144,7 +144,8 @@ function IndicadorDoIA() {
 export const SituacaoContext = createContext(null);
 
 /** R577 (D511): na demonstração, o selo «DEMONSTRAÇÃO» toma o lugar do modo, em qualquer largura: os dados são de exemplo e não há modo nenhum. */
-export const larguraDoModo = estado => (estado.demonstracao ? 14 : estado.modo === 'gravacao' ? 15 : 12);
+export const textoDaDemonstracao = estado => (estado.screensaver ? 'SCREENSAVER' : 'DEMONSTRAÇÃO'); // R584 (D519)
+export const larguraDoModo = estado => (estado.demonstracao ? textoDaDemonstracao(estado).length + 2 : estado.modo === 'gravacao' ? 15 : 12);
 
 function LinhaDoTopo({ estado, interior }) {
     const daApp = useContext(SituacaoContext), s = estado.selo ? estado : daApp;
@@ -158,7 +159,7 @@ function LinhaDoTopo({ estado, interior }) {
     return h(Box, { paddingX: 1, justifyContent: 'space-between' },
         h(Text, { wrap: 'truncate-end' }, h(Text, { bold: true, color: T.marca }, 'sniper'), h(Trilho), comSelo ? h(Text, null, '  ', h(Selo, s.selo)) : null, // R573: num telemóvel (só na demonstração do site) não cabe inteiro
             s?.titulo && interior >= 98 ? h(Text, { color: T.texto }, `  ${s.titulo}`) : null, estado.selo && estado.nota ? h(Text, { color: T.secundario }, `   ${estado.nota}`) : null),
-        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, comSinal ? h(IndicadorDoIA) : '', comContagem ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', estado.demonstracao ? h(Selo, { tom: 'aviso', texto: 'DEMONSTRAÇÃO' }) : h(EtiquetaDoModo, { modo: estado.modo }), comHora ? h(Text, { color: T.secundario }, `   ${hora}`) : '')));
+        h(Box, { flexShrink: 0, marginLeft: 2 }, h(Text, null, comSinal ? h(IndicadorDoIA) : '', comContagem ? h(Text, { bold: true, color: T.texto }, `${contador}   `) : '', estado.demonstracao ? h(Selo, { tom: 'aviso', texto: textoDaDemonstracao(estado) }) : h(EtiquetaDoModo, { modo: estado.modo }), comHora ? h(Text, { color: T.secundario }, `   ${hora}`) : '')));
 }
 
 /**

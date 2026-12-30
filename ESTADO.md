@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.583 (round 583)
+**Current version:** v2.1.0-beta.584 (round 584)
+
+**Last updated (round 584):** **Screensaver**, a pedido do dono (D519): `cli/src/screensaver.js`, puro, monta o estado de cada instante; as animações saem de `cli/src/animacoes.js`, como no uso real. Abre com `/screensaver` ou `sniper --screensaver`; `motivoParaNaoAbrir` diz quando não pode. Quem fecha é o `ComSaida` (`fecharPausa`), o único sítio que ouve o Ctrl+C. **Open decisions (R584): 1.** A da R582 sobre `scripts/cobertura.js` continua em aberto. **Por confirmar:** o aspeto no Terminal.app. **Por publicar**, com a 577 a 583. **Próxima tarefa:** o último pedido do dono para o site, ainda por dizer.
 
 **Last updated (round 583):** **Animações ligadas a acontecimentos**, a pedido do dono (D518): sete, em `cli/src/animacoes.js` (motor puro e o gancho `useAnimacao`) e `cli/src/tecla-acesa.js`, usadas pela CLI, pelo ciclo da demonstração e pelo site. O spinner substitui o `▸` nos painéis; o reflexo do texto passa a azul claro. O núcleo publica `aVerificar`: um agendador aberto tem de voltar a arrancar para o mostrar. **CI:** a 582 passou. **Open decisions (R583): 1.** A da R582 sobre `scripts/cobertura.js` continua em aberto (a contagem de `cli/src/proxima-ajuda.js` variou outra vez entre duas corridas). **Por confirmar:** o aspeto no Terminal.app. **Por publicar**, com a 577 a 582. **Próxima tarefa:** a ronda 584, o screensaver (`/screensaver` e `sniper --screensaver`), já aceite pelo dono.
 

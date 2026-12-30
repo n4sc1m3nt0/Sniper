@@ -20,6 +20,7 @@ export const COMANDOS = Object.freeze([
     comando('enviar-diagnostico', 'conta', 'Mostra o diagnóstico (sem segredos) e pergunta antes de o enviar'),
     comando('comando', 'conta', 'Instala o comando «sniper» no teu shell (~/.local/bin)'),
     Object.freeze({ nome: 'demo', comando: '/demo', descricao: 'Mostra uma demonstração do sniper, com dados de exemplo', grupo: /** @type {Grupo} */ ('conta'), cuidado: null, interno: true }), // R577 (D511): não é um script; o próprio sniper mostra-a
+    Object.freeze({ nome: 'screensaver', comando: '/screensaver', descricao: 'Mostra os painéis em movimento contínuo; qualquer tecla volta', grupo: /** @type {Grupo} */ ('conta'), cuidado: null, interno: true }), // R584 (D519)
     comando('estado', 'inscricoes', 'Estado de cada UC, lido do ficheiro de estado'),
     comando('autopiloto', 'inscricoes', 'Lê as tuas UCs e propõe o horário, sem sobreposições'),
     comando('configurar', 'inscricoes', 'Lê a tua conta (só leitura) e escreve a proposta em config.proposto.json'),
