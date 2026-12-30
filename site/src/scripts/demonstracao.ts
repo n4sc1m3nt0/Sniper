@@ -90,11 +90,11 @@ async function comecar(raiz: HTMLElement) {
         if (!aVista || document.hidden || !filmeAVista()) { ciclo = null; mostrar(); return; }
         const comecou = ciclo === null;
         const inicio = performance.now();
-        if (comecou) alturaGuardada = `${ecra.offsetHeight}px`;
+        if (comecou) { alturaGuardada = `${ecra.offsetHeight}px`; guia.style.minHeight = `${guia.offsetHeight}px`; } // R590: a barra também, porque o texto do filme pode ter menos linhas
         ciclo = ms; antesDoCiclo = inicio;
         pintar();
         if (comecou) {
-            peca('guia-texto').textContent = 'O sniper em demonstração automática. Uma tecla ou um toque volta ao ponto anterior.';
+            peca('guia-texto').textContent = 'Demonstração automática. Tecla ou toque para voltar.';
             botoes.replaceChildren(botao('botao', 'voltar', 'Voltar'));
         }
         const { cena, foco } = momentoDoCiclo(ms).quadro, vista = `${cena} ${foco}`;
@@ -112,6 +112,7 @@ async function comecar(raiz: HTMLElement) {
 
     const mostrar = () => {
         descansar();
+        guia.style.minHeight = '';
         const comFoco = document.activeElement instanceof HTMLElement && guia.contains(document.activeElement) ? document.activeElement : null;
         const d = desenhar(estado);
         pintar();

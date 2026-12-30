@@ -4,6 +4,8 @@ A memória do projeto entre sessões: a versão, as últimas rondas, a próxima 
 
 **Current version:** v2.1.0-beta.589 (round 589)
 
+**Last updated (round 590):** **A página da demonstração não muda de altura** (só o site), a pedido do dono: `demonstracao.ts` fixa a altura da barra (`.demo-guia`) enquanto o ciclo corre, e o texto do ciclo não passa dos 58 caracteres do texto mais curto dos ecrãs. A beta.589 já está publicada no beta, com as notas por email, e o site com ela. **Open decisions (R590): nenhuma.** **Por confirmar:** o filme no Safari de um iPhone e o aspeto no Terminal.app. **Próxima tarefa:** o que o dono pedir.
+
 **Last updated (round 589):** **O filme também no telemóvel na vertical**, a pedido do dono (D524): `sessao.ts` e `demonstracao.ts` deixam de o excluir abaixo de 40rem e de 80 colunas, e usam `CICLO_ESTREITO` (`site/src/demonstracao/ecras.mjs`). Na CLI, o título de uma explicação e as cadeiras de uma abertura marcada deixam de se cortar numa janela estreita. A 577 a 588 já estão publicadas no beta, e o site com elas. **Open decisions (R589): nenhuma.** **Por publicar:** esta ronda e o site. **Por confirmar:** o aspeto no Terminal.app. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 588):** **«AQUECIMENTO» no lugar de «TESTE», e a regra da cobertura**, a pedido do dono (D523): `avaliar`, em `scripts/cobertura.js`, aceita um ficheiro com todos os ramos cobertos, mesmo que o V8 conte menos ramos do que o limiar guardado. Publica-se no canal beta, com a 577 a 587, e o site. **Open decisions (R588): nenhuma.** **Por confirmar:** o aspeto no Terminal.app. **Próxima tarefa:** o que o dono pedir.

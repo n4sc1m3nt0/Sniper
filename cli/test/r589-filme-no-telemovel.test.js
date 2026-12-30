@@ -36,5 +36,10 @@ test('589: a página da demonstração não deixa o telemóvel de fora', () => {
     assert.doesNotMatch(script, /document\.hidden \|\| tamanho\.colunas < 80/);
     assert.match(script, /CICLO_ESTREITO\.linhas/);
     assert.match(script, /minHeight/);
+    const [, doFilme] = /textContent = '(Demonstração automática[^']*)'/.exec(script);
+    assert.ok(doFilme.length <= 58, 'não é mais comprido do que o texto mais curto dos ecrãs, para a barra não crescer');
+    // R590: a barra por baixo do terminal também guarda a altura que tinha (o texto do filme pode ter menos linhas), e larga-a ao voltar
+    assert.match(script, /if \(comecou\) \{ .*guia\.style\.minHeight = `\$\{guia\.offsetHeight\}px`/);
+    assert.match(script, /const mostrar = \(\) => \{\s+descansar\(\);\s+guia\.style\.minHeight = '';/);
     assert.match(script, /!aVista \|\| document\.hidden \|\| !filmeAVista\(\)/, 'quem está mais abaixo na página não fica com uma caixa vazia');
 });
