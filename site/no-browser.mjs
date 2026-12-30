@@ -25,7 +25,7 @@ export function noBrowser() {
         },
         transform(codigo, id) { // `new URL('…', import.meta.url)` levava o ficheiro para o site: os caminhos do programa não existem no browser, nem as ferramentas de desenvolvimento do Ink
             if (/\/yoga-wasm-base64-esm\.js$/.test(id)) return { code: codigo.replaceAll('"function"!=typeof fetch', 'true'), map: null }; // o Yoga já traz o WebAssembly dentro: sem a tentativa de o ir buscar, que a CSP recusa
-            if (!/\/cli\/(?:src|node_modules\/ink)\//.test(id)) return null;
+            if (!/\/cli\/(?:src|ink)\//.test(id)) return null;
             const code = codigo.replace(/new URL\(\s*('[^']*'|`[^`]*`)\s*,\s*import\.meta\.url\s*\)/g, "''").replace("process.env['DEV'] === 'true'", 'false');
             return code === codigo ? null : { code, map: null };
         },

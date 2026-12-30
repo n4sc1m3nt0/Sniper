@@ -45,7 +45,7 @@ test('a pasta cli/ é isolada: ESM, privada, Node 22, versões exatas e lockfile
     assert.equal(cli.engines.node, '>=22');
     const versoes = { ...cli.dependencies, ...cli.devDependencies };
     assert.ok(Object.keys(versoes).length >= 3);
-    for (const [nome, versao] of Object.entries(versoes)) assert.match(versao, /^\d+\.\d+\.\d+$/, `${nome} fixado exatamente`);
+    for (const [nome, versao] of Object.entries(versoes)) if (nome === 'ink') assert.equal(versao, 'file:./ink', 'a Ink é a do projeto (R582, D517)'); else assert.match(versao, /^\d+\.\d+\.\d+$/, `${nome} fixado exatamente`);
     assert.ok(fs.existsSync(path.join(RAIZ, 'cli', 'package-lock.json')), 'cli/package-lock.json');
 });
 

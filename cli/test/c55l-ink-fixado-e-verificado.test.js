@@ -10,7 +10,7 @@ import { Text, useInput } from 'ink';
 // Este teste é o alarme: falha, com a lista do que reverificar, quando a versão do Ink instalada, a fixada ou a do lockfile deixa de ser a verificada. Corre no CI
 // (`npm --prefix cli ci` instala o que o lockfile diz). Para atualizar o Ink DE PROPÓSITO: muda `INK_VERIFICADO` aqui, em `package.json` e no lockfile, e antes
 // disso corre `u12b-rato-chega-a-app.test.js` e experimenta o rato num terminal a sério (isso é do dono, não se marca daqui).
-const INK_VERIFICADO = '8.0.0';
+const INK_VERIFICADO = '8.0.0-sniper.1'; // R582 (D517): a Ink do projeto, em `cli/ink`
 const REVERIFICAR = `Reverifica: (1) \`cli/test/u12b-rato-chega-a-app.test.js\` com o Ink novo; (2) o rato num terminal a sério (clique, roda, e que nenhuma sequência vira teclas); (3) se o Ink ainda lê o stdin com \`stdin.read()\` e descarta o rato (\`isCompleteControlSequence\`, \`ink/build/components/App.js\`). Só depois muda \`INK_VERIFICADO\` aqui, \`cli/package.json\` e \`cli/package-lock.json\`.`;
 
 const lerJson = url => JSON.parse(readFileSync(fileURLToPath(url), 'utf8'));
@@ -22,16 +22,15 @@ test('o Ink instalado é exatamente o verificado', () => {
     assert.equal(instalado.version, INK_VERIFICADO, `o Ink instalado é ${instalado.version} e o verificado é ${INK_VERIFICADO}. ${REVERIFICAR}`);
 });
 
-test('o `package.json` fixa o Ink numa versão exata (sem ^, ~ nem intervalos) e é a verificada', () => {
+test('o `package.json` usa a Ink do projeto, que uma versão nova no npm não muda (R582, D517)', () => {
     const pedido = pacote.dependencies?.ink;
     assert.ok(pedido, 'o `ink` não está nas dependências de `cli/package.json`');
-    assert.match(pedido, /^\d+\.\d+\.\d+$/u, `«${pedido}» não é uma versão exata: um intervalo deixa o Ink mudar sem ninguém ver`);
-    assert.equal(pedido, INK_VERIFICADO, `o \`package.json\` pede ${pedido} e o verificado é ${INK_VERIFICADO}. ${REVERIFICAR}`);
+    assert.equal(pedido, 'file:./ink', `o \`package.json\` pede «${pedido}» e a Ink do Sniper está em \`cli/ink\`. ${REVERIFICAR}`);
 });
 
 test('o lockfile guarda a mesma versão do Ink, a pedida e a resolvida', () => {
-    assert.equal(bloqueio.packages?.['']?.dependencies?.ink, INK_VERIFICADO, `o lockfile pede o Ink ${bloqueio.packages?.['']?.dependencies?.ink}. ${REVERIFICAR}`);
-    assert.equal(bloqueio.packages?.['node_modules/ink']?.version, INK_VERIFICADO, `o lockfile resolve o Ink ${bloqueio.packages?.['node_modules/ink']?.version}. ${REVERIFICAR}`);
+    assert.equal(bloqueio.packages?.['']?.dependencies?.ink, 'file:./ink', `o lockfile pede o Ink ${bloqueio.packages?.['']?.dependencies?.ink}. ${REVERIFICAR}`);
+    assert.equal(bloqueio.packages?.ink?.version, INK_VERIFICADO, `o lockfile resolve o Ink ${bloqueio.packages?.ink?.version}. ${REVERIFICAR}`);
 });
 
 test('o ficheiro do Ink de que a fonte do rato depende existe (se o Ink mudar de sítio, isto diz-se logo)', () => {

@@ -335,6 +335,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │   ├── erros.js / resiliencia.js / latencia.js / telemetria.js # classificação de erros, tempos de espera e medições
 │   ├── evidencia.js / posmortem.js / rotacaoLog.js / saidas.js # evidências de gravações, pós-mortem, rotação do `agendador.log` e pasta dos ficheiros com dados pessoais
 ├── cli/                        # a CLI guiada (C3.8): React Ink, ESM, isolada do núcleo (`npm run cli`, testes em `cli/test/`)
+│   ├── ink/ # a Ink 8.0.0 adaptada ao sniper (R582, D517; ver `ALTERACOES.md`)
 │   └── src/
 │       ├── principal.js / entrada.js # arranque e argumentos; decide entre interface e texto simples
 │       ├── app*.js # os ecrãs: estado, arranque, turmas, ensaio, automação, detalhes e ajuda
