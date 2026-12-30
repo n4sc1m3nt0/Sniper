@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { EventEmitter } from 'node:events';
 
-// R165 (D178, D179, T3b): o fluxo que escreve as credenciais (`c`) no ecrã de arranque, com a palavra-passe sem eco.
+// R165 (D178, D179, T3b): o fluxo que escreve as credenciais (`c`) no ecrã de arranque, com um asterisco por carácter da palavra-passe (R580, D513).
 // Valores inventados; o segredo é o «canário»: não pode aparecer em nenhum quadro, nem na mensagem de um erro.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -35,6 +35,7 @@ const UTILIZADOR = 'a99999999';
 const SEGREDO = 'segredo-inventado-xyz';
 const FALTAM = { existe: false, utilizador: false, palavraPasse: false };
 const PREENCHIDAS = { existe: true, utilizador: true, palavraPasse: true };
+const asteriscos = quadro => (/Palavra-passe: (\**)/u.exec(quadro)?.[1] ?? '').length;
 const ENTER = '\r';
 const ESC = '\u001B';
 
@@ -57,7 +58,7 @@ test('encaminhamento: `c` só abre o fluxo no arranque e só se há como escreve
     }
 });
 
-test('fluxo: `c` pede o utilizador (visível) e depois a palavra-passe (sem eco) e escreve uma vez', async () => {
+test('fluxo: `c` pede o utilizador (visível) e depois a palavra-passe (um asterisco por carácter) e escreve uma vez', async () => {
     const { a, chamadas, quadro, escrever, semSegredo } = montar();
     try {
         await escrever('c');
@@ -67,10 +68,9 @@ test('fluxo: `c` pede o utilizador (visível) e depois a palavra-passe (sem eco)
         assert.match(quadro(), new RegExp(UTILIZADOR), 'o utilizador não é segredo e vê-se');
         await escrever(ENTER);
         assert.match(quadro(), /Palavra-passe:/);
-        const antes = quadro();
-        await escrever(SEGREDO);
-        assert.equal(quadro(), antes, 'o quadro não muda ao escrever a palavra-passe (nem asteriscos, nem contagem)');
-        assert.doesNotMatch(quadro(), /\*|•/, 'nem asteriscos nem pontos (o ● do cabeçalho é o modo)');
+        assert.match(quadro(), /Palavra-passe: ▏/, 'o campo começa vazio, com o cursor');
+        for (const [i, letra] of [...SEGREDO].entries()) { await escrever(letra); assert.equal(asteriscos(quadro()), i + 1, 'um asterisco por cada tecla'); }
+        assert.match(quadro(), /Palavra-passe: \*+▏/, 'o cursor fica a seguir ao último');
         await escrever(ENTER);
         assert.deepEqual(chamadas, [{ utilizador: UTILIZADOR, palavraPasse: SEGREDO, substituir: false }]);
         assert.match(quadro(), /guardadas/);
@@ -157,9 +157,12 @@ test('fluxo: Backspace apaga o último carácter, no utilizador e na palavra-pas
         assert.match(quadro(), /Utilizador:\s*abcd/);
         await escrever(ENTER);
         await escrever('segXY');
+        assert.equal(asteriscos(quadro()), 5);
         await escrever('\u007F');
+        assert.equal(asteriscos(quadro()), 4, 'apagar tira um asterisco');
         await escrever('\u007F');
         await escrever('redo');
+        assert.equal(asteriscos(quadro()), 7);
         await escrever(ENTER);
         assert.deepEqual(chamadas, [{ utilizador: 'abcd', palavraPasse: 'segredo', substituir: false }]);
     } finally { a.unmount(); }
@@ -248,7 +251,7 @@ test('fluxo: cada passo diz as suas teclas, e só as que fazem algo', () => {
     assert.match(rodape('palavra'), /Enter guarda\s+Esc cancela/);
     assert.match(rodape('feito'), /Enter continua/);
     assert.match(rodape('erro'), /Enter volta/);
-    assert.match(rodape('palavra'), /não aparece no ecrã/);
+    assert.match(rodape('palavra'), /um asterisco por cada carácter/);
 });
 
 function tty() {
@@ -323,7 +326,7 @@ test('utilizador: ← → mexem o cursor, escreve-se e apaga-se onde ele está, 
     } finally { a.unmount(); }
 });
 
-test('colar a palavra-passe: só sai a mudança de linha do fim, «✓ colado» sem comprimento e o segredo nunca se desenha', async () => {
+test('colar a palavra-passe: só sai a mudança de linha do fim, «✓ colado» com os asteriscos, e o segredo nunca se desenha', async () => {
     const { a, chamadas, quadro, escrever, semSegredo } = montar();
     try {
         await escrever('c');
@@ -333,7 +336,7 @@ test('colar a palavra-passe: só sai a mudança de linha do fim, «✓ colado» 
         assert.doesNotMatch(antes, /colado/);
         await escrever(COLAR(`${SEGREDO}\n`));
         assert.match(quadro(), /✓ colado/);
-        assert.doesNotMatch(quadro(), /\d+ (caracteres|carateres)|\*|•/, 'nenhum comprimento, nenhum asterisco');
+        assert.equal(asteriscos(quadro()), SEGREDO.length, 'um asterisco por carácter colado, sem contar a mudança de linha');
         assert.equal(quadro().split('\n').length, antes.split('\n').length, 'o ecrã não muda de altura');
         await escrever('Z');
         assert.doesNotMatch(quadro(), /colado/, 'qualquer outra edição apaga o aviso');
@@ -368,4 +371,24 @@ test('palavra-passe: espaços nas pontas contam, uma mudança de linha no meio s
         await outra.escrever(ENTER);
         assert.deepEqual(outra.chamadas, [{ utilizador: UTILIZADOR, palavraPasse: 'ok', substituir: false }]);
     } finally { outra.a.unmount(); }
+});
+
+// R580 (D513): os asteriscos nunca passam da largura do campo nem mudam a altura do ecrã, seja qual for a janela.
+test('palavra-passe: uma muito comprida enche o campo e não parte a linha nem empurra a borda', () => {
+    for (const [colunas, linhas] of [[80, 24], [99, 29], [100, 30], [160, 45]]) {
+        const desenhar = quantos => semCor(render(h(EcraCredenciais, { modo: 'simulacao', hora: '14:32', passo: 'palavra', quantos, colunas, linhas })).lastFrame()).split('\n');
+        const vazio = desenhar(0), cheio = desenhar(500);
+        assert.equal(cheio.length, vazio.length, `${colunas}×${linhas}: a altura`);
+        assert.equal(cheio.filter(l => l.includes('**')).length, 1, `${colunas}×${linhas}: uma só linha de asteriscos`);
+        const da = cheio.find(l => l.includes('**')), antes = vazio.find(l => l.includes('Palavra-passe:'));
+        assert.match(da, /\*▏ │/, 'o cursor continua à vista, antes da borda');
+        assert.equal(da.lastIndexOf('│'), antes.lastIndexOf('│'), 'a borda fica no sítio');
+    }
+});
+
+test('palavra-passe: o ecrã só recebe quantos caracteres há, nunca o texto', async () => {
+    const { readFileSync } = await import('node:fs');
+    const fonte = readFileSync(new URL('../src/ecra-credenciais.js', import.meta.url), 'utf8');
+    assert.match(fonte, /definirQuantos\(\[\.\.\.segredo\.current\]\.length\)/);
+    assert.doesNotMatch(fonte, /useState\([^)]*segredo/);
 });

@@ -2,7 +2,7 @@
 // dia inteiro, da espera ao resultado, sempre a recomeçar. Puro: uma lista de quadros com a duração de cada um. Os dados são os da demonstração do site (`demonstracao.js`), que mostra
 // este mesmo ciclo; nada se lê, grava ou envia. O selo «DEMONSTRAÇÃO» está em todos os quadros.
 import { PREFERENCIAS_INICIAIS } from './preferencias-do-ia.js';
-import { UCS, depois, estadoDaCli, guiao, propor, segundos } from './demonstracao.js';
+import { DIA_H, HORA_H, UCS, depois, estadoDaCli, guiao, propor, segundos } from './demonstracao.js';
 import { juntarPainel } from './dados-dos-paineis.js';
 
 /** Ao fim deste tempo sem teclas, a demonstração recomeça. */
@@ -98,14 +98,72 @@ function ligacaoEm(ligacao, ms) {
     return { ...ligacao, amostras, chegada: { novas: 1, parte: onde - Math.floor(onde) }, pedidos: ultima + ANTES_DO_CICLO + 1, ultimaMs: amostras.at(-1).ms, medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1) };
 }
 
+/** R580 (D514): de quanto em quanto tempo o registo recebe uma linha, quanto leva uma letra a escrever-se e o espaço entre as linhas que chegam juntas. */
+const LINHA_A_CADA_MS = 620, LETRA_MS = 11, SEGUIDAS_MS = 90, LINHAS_NO_REGISTO = 40;
+/** As frases de quem espera, das que o núcleo escreve. */
+const emFalta = f => segundos(`${HORA_H}:00`) - segundos(f.agora), FRASES = [f => (emFalta(f) > 300 ? `Faltam ${(emFalta(f) / 60).toFixed(1)} minutos. A verificar de novo em 30s...` : 'Sessão aquecida; a aguardar abertura durante até 5 min.'), () => '[OK] Host — Rede: relógio do servidor acessível', () => 'OK: login, UCs e turmas',
+    () => 'Relógio alinhado pelo cabeçalho Date do servidor (offset 12 ms ± 8 ms).', () => 'OK: verificar horários', () => '[OK] Host — Corrente: ligado à corrente', () => 'OK: o bot entende as páginas', () => 'Keep-alive concluído; sessão ativa.'];
+let linhas = null;
+/** As linhas do registo do ciclo inteiro, com o instante a que cada uma chega: as do guião e, enquanto se espera, as das verificações. A hora nunca anda para trás. */
+function linhasDoCiclo() {
+    if (linhas) return linhas;
+    const chegam = [];
+    let t = 0, vistas = 0, seguinte = 0, frase = 0;
+    for (const q of cicloDaDemonstracao()) {
+        const novas = q.foto.registo.slice(vistas);
+        novas.forEach((r, k) => chegam.push({ ...r, ms: t + (vistas ? k * SEGUIDAS_MS : -1) }));
+        vistas = Math.max(vistas, q.foto.registo.length);
+        if (novas.length) seguinte = Math.max(seguinte, t + novas.length * SEGUIDAS_MS + LINHA_A_CADA_MS / 2);
+        if (!['inscricoes', 'resultado'].includes(q.cena)) for (; seguinte < t + q.dura; seguinte += LINHA_A_CADA_MS) if (seguinte >= t) chegam.push({ hora: q.foto.agora, texto: FRASES[frase++ % FRASES.length](q.foto), ms: seguinte });
+        t += q.dura;
+    }
+    let anterior = '', noSegundo = 0;
+    linhas = chegam.sort((a, b) => a.ms - b.ms).map(l => {
+        noSegundo = l.hora > anterior ? 0 : noSegundo + 1;
+        anterior = l.hora > anterior ? l.hora : anterior;
+        return { ...l, hora: anterior, milesimos: Math.floor(999 - 960 / (1 + noSegundo * 0.12)) };
+    });
+    return linhas;
+}
+/** O registo no instante `ms`: as últimas linhas, e a que está a chegar escrita até onde já vai. */
+function registoEm(ms) {
+    const ate = linhasDoCiclo().findLastIndex(l => l.ms <= ms) + 1;
+    return linhasDoCiclo().slice(Math.max(0, ate - LINHAS_NO_REGISTO), ate).map(({ hora, texto, milesimos, ms: chegou }) => ({ hora, milesimos, texto: [...texto].slice(0, 1 + Math.floor((ms - chegou) / LETRA_MS)).join('') }));
+}
+/** A consola: as mesmas linhas como ficam no `agendador.log`. */
+const naConsola = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
+const LINHAS_PARADAS = naConsola(GUIAO[0].registo);
+
+const MAXIMO_DE_VAGAS = Math.max(...UCS.flatMap(u => u.turmas.map(t => t.vagas)));
+/** As vagas de uma turma no instante `ms`: sobem e descem um pouco, e depois da abertura gastam-se. As esgotadas e as da turma onde já se ficou não mudam. */
+function vagasEm(vagas, ms, k) {
+    if (!vagas) return vagas;
+    const desde = Math.max(0, ms - tempos.abertura), gastas = 0.45 * (1 - Math.exp(-desde / 6000)), ondula = 0.16 * (1 + Math.sin(ms / 420 + k * 1.7));
+    return Math.max(1, Math.round(vagas * (1 - gastas - ondula)));
+}
+
+/** De quanto em quanto tempo a cadeira escolhida passa à seguinte e um interruptor muda. */
+const CADEIRA_MS = 1700, INTERRUPTOR_MS = 1300;
+/** Põe os painéis a mexer: tudo o que aqui muda sai só do instante `ms` do ciclo, e por isso é igual no sniper e no site. */
+function animar(estado, quadro, msDaApp) {
+    const ms = msDaApp % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), ligacao = ligacaoEm(estado.painel.aoVivo.ligacao, ms); // primeiro a ligação: mede as cenas do ciclo
+    let k = 0;
+    const comVagas = c => ({ ...c, escolhas: c.escolhas.map(e => ({ ...e, vagasEm: `${DIA_H}T${estado.agora}.000Z`, vagas: vagasEm(e.vagas, ms, k++), alternativasVagas: Object.fromEntries(Object.entries(e.alternativasVagas).map(([t, v]) => [t, vagasEm(v, ms, k++)])) })) });
+    const cadeiras = estado.painel.cadeiras.map(comVagas), emCurso = estado.alvos.findIndex(a => a.etapa), registo = quadro.cena === 'resultado' ? estado.registo : registoEm(ms), interruptores = Math.floor(ms / INTERRUPTOR_MS) % 4;
+    const desvioRelogioMs = 12 + Math.round(5 * Math.sin(ms / 310));
+    return { ...estado, registo, consola: naConsola(registoEm(ms)), selecionado: emCurso >= 0 && !quadro.teste ? emCurso : Math.floor(ms / CADEIRA_MS) % estado.alvos.length,
+        alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), animacao: { ms, maximoDeVagas: MAXIMO_DE_VAGAS, arranque: interruptores < 2 },
+        painel: { ...estado.painel, cadeiras, agendador: { ...estado.painel.agendador, desvioRelogioMs }, verificacaoDiaria: { ...estado.painel.verificacaoDiaria, ativa: interruptores === 0 || interruptores === 3 }, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao } } };
+}
+
 /**
  * O que o ecrã principal desenha num quadro. `ms`: o instante do ciclo, para o gráfico e os algarismos andarem entre os quadros. `aPedido`: quem tem a conta configurada abriu-a com
  * `/demo`. `noSite`: a página não é o sniper, e a frase não promete teclas. @param {Quadro} quadro @param {{ ms?: number, aPedido?: boolean, noSite?: boolean }} [opcoes]
  */
 export function estadoDoQuadro(quadro, { ms, aPedido = false, noSite = false } = {}) {
     const base = { ...estadoDaCli(DIA, quadro.foto), demonstracao: true, emCiclo: true, janela: false, subtitulo: noSite ? NO_SITE : aPedido ? PARA_VOLTAR : PARA_CONFIGURAR }; // sem `janela`: as teclas respondem todas, porque a hora H é inventada
-    const estado = quadro.teste ? doTeste(base, quadro.teste.passo, ms) : base;
-    return ms === undefined ? estado : { ...estado, painel: { ...estado.painel, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao: ligacaoEm(estado.painel.aoVivo.ligacao, ms) } } };
+    const estado = { ...(quadro.teste ? doTeste(base, quadro.teste.passo, ms) : base), consola: LINHAS_PARADAS };
+    return ms === undefined ? estado : animar(estado, quadro, ms);
 }
 
 /** O ecrã principal de quem ainda não configurou a conta, com o ciclo parado: a espera, em simulação. */

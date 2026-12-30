@@ -55,43 +55,43 @@ test('escolherAlvo: anda um de cada vez, não dá a volta, parte da atenção se
 test('estado: ↓ passa a `▌` ao alvo seguinte e ↑ volta; nos extremos fica', async () => {
     const m = montar(espera);
     try {
-        assert.match(m.marcada(), /○ Álgebra Linear/);
+        assert.match(m.marcada(), /○ Cadeira A/);
         await m.premir(CIMA);
-        assert.match(m.marcada(), /○ Álgebra Linear/, 'no primeiro, ↑ não dá a volta');
+        assert.match(m.marcada(), /○ Cadeira A/, 'no primeiro, ↑ não dá a volta');
         await m.premir(BAIXO);
-        assert.match(m.marcada(), /○ Programação II/);
+        assert.match(m.marcada(), /○ Cadeira B/);
         await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(BAIXO); await m.premir(BAIXO);
-        assert.match(m.marcada(), /○ Sistemas Operativos/);
+        assert.match(m.marcada(), /○ Cadeira E/);
         await m.premir(CIMA);
-        assert.match(m.marcada(), /○ Redes de Computadores/);
+        assert.match(m.marcada(), /○ Cadeira D/);
     } finally { m.a.unmount(); }
 });
 
 test('estado: a escolha sobrevive às releituras (segue o nome) e sem escolha a `▌` fica na atenção', async () => {
     const m = montar(incerta);
     try {
-        assert.match(m.marcada(), /⚠ Redes de Computadores/, 'a atenção');
+        assert.match(m.marcada(), /⚠ Cadeira D/, 'a atenção');
         await m.premir(CIMA);
-        assert.match(m.marcada(), /✓ Bases de Dados/);
+        assert.match(m.marcada(), /✓ Cadeira C/);
         await esperar(150); // várias releituras
-        assert.match(m.marcada(), /✓ Bases de Dados/, 'continua no escolhido');
+        assert.match(m.marcada(), /✓ Cadeira C/, 'continua no escolhido');
     } finally { m.a.unmount(); }
 });
 
 test('Enter abre os detalhes com o alvo escolhido (Alvo n/N e o detalhe inteiro); ↓ nos detalhes muda-o; Esc volta ao estado na mesma escolha', async () => {
     const m = montar(incerta);
     try {
-        await m.premir(CIMA); // Bases de Dados
+        await m.premir(CIMA); // Cadeira C
         await m.premir(ENTER);
         assert.match(m.quadro(), /Detalhes/);
         assert.match(m.quadro(), /Alvo\s+3\/5/);
-        assert.match(m.quadro(), /Bases de Dados[\s\S]*assegurado/);
+        assert.match(m.quadro(), /Cadeira C[\s\S]*assegurado/);
         await m.premir(BAIXO);
         assert.match(m.quadro(), /Alvo\s+4\/5/);
         assert.match(m.quadro(), /gravações sem confirmação: 1/, 'o detalhe inteiro do incerto');
         await m.premir(ESC);
         assert.match(m.quadro(), /Alvos/);
-        assert.match(m.marcada(), /⚠ Redes de Computadores/, 'o Esc volta com a escolha dos detalhes');
+        assert.match(m.marcada(), /⚠ Cadeira D/, 'o Esc volta com a escolha dos detalhes');
     } finally { m.a.unmount(); }
 });
 
@@ -101,7 +101,7 @@ test('o `d` continua a abrir os detalhes e mostra também o alvo escolhido; a `�
         await m.premir(BAIXO);
         await m.premir('d');
         assert.match(m.quadro(), /Alvo\s+2\/5/);
-        assert.match(m.marcada(), /Programação II/);
+        assert.match(m.marcada(), /Cadeira B/);
     } finally { m.a.unmount(); }
 });
 

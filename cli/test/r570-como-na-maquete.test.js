@@ -37,15 +37,15 @@ test('570: os algarismos veem-se em todos os estados com contagem, mesmo com uma
         const e = estado(id), q = principal(id, c, l), { valor, cor = 'texto' } = contagemDaHoraH(e);
         assert.ok(await temAlgarismos(q, valor, T[cor]), `${id} ${c}×${l}: ${valor}`);
     }
-    assert.match(painelDe(semCor(principal('incerta', 100, 30)), 'Hora H').texto, /A conferir a.*lista: Redes de.*Computadores/);
+    assert.match(painelDe(semCor(principal('incerta', 100, 30)), 'Hora H').texto, /A conferir a.*lista: Cadeira D/);
 });
 
 test('570: os alvos têm o nome de cada coluna por cima dela, o sinal de poucas vagas e a legenda', () => {
     for (const [c, l] of [[100, 30], [120, 34], [140, 45]]) {
         const p = painelDe(semCor(principal('espera', c, l)), 'Alvos'), [nomes, ...linhas] = p.linhas;
         for (const nome of ['cadeira', 'turma', 'etapa', 'estado', 'vagas']) assert.ok(nomes.includes(nome), `${nome} em ${c}×${l}`);
-        const rc = linhas.find(x => x.includes(' RC ')), al = linhas.find(x => x.includes(' ÁL '));
-        assert.equal(rc.indexOf('TP1'), nomes.indexOf('turma')); assert.equal(rc.indexOf('▱▱▱▱'), nomes.indexOf('etapa')); assert.equal(rc.indexOf('em mira'), nomes.indexOf('estado'));
+        const rc = linhas.find(x => x.includes(' CD ')), al = linhas.find(x => x.includes(' CA '));
+        assert.equal(rc.indexOf('T1'), nomes.indexOf('turma')); assert.equal(rc.indexOf('▱▱▱▱'), nomes.indexOf('etapa')); assert.equal(rc.indexOf('em mira'), nomes.indexOf('estado'));
         assert.match(rc, /1 ⚠$/, 'uma vaga: poucas'); assert.match(al, /14$/, 'catorze: sem sinal');
         assert.equal(rc.indexOf(' 1 ⚠') + 1, al.lastIndexOf('4'), 'os números acabam na mesma coluna');
     }
@@ -55,9 +55,9 @@ test('570: os alvos têm o nome de cada coluna por cima dela, o sinal de poucas 
 
 test('570: a semana diz os seus sinais; numa simulação as cadeiras ficam simuladas, nunca «em curso» nem confirmadas', () => {
     const fim = painelDe(semCor(principal('terminou', 120, 34)), 'Semana');
-    assert.match(fim.titulo, /5 de 5 simuladas/); assert.match(fim.texto, /09–11 ◇/); assert.match(fim.texto, /◇ simulada +▸ em curso/); assert.doesNotMatch(fim.texto, /TP2 [✓…▸]/);
+    assert.match(fim.titulo, /5 de 5 simuladas/); assert.match(fim.texto, /CA T2 +◇/); assert.match(fim.texto, /◇ simulada +▸ em curso/); assert.doesNotMatch(fim.texto, /T2 [✓…▸]/);
     const real = painelDe(semCor(principal('terminou-real', 120, 34)), 'Semana');
-    assert.match(real.texto, /09–11 ✓/); assert.match(real.texto, /✓ confirmada +▸ em curso/);
+    assert.match(real.texto, /CA T2 +✓/); assert.match(real.texto, /✓ confirmada +▸ em curso/);
     const aMeio = semanaDoEstado({ modo: 'gravacao', alvos: [{ estado: 'assegurado', passo: 4, cadeira: { sigla: 'A' } }, { estado: 'em mira', passo: 2, etapa: 'a marcar', cadeira: { sigla: 'B' } }, { estado: 'em mira', passo: 0, cadeira: { sigla: 'C' } }] });
     assert.deepEqual([[...aMeio.marcas.confirmadas], [...aMeio.marcas.simuladas], [...aMeio.marcas.emCurso], aMeio.nota], [['A'], [], [['B', 'a marcar']], '1 de 3 confirmadas']);
     assert.match(painelDe(semCor(principal('terminou', 120, 34)), 'Ligação').texto, /sem corrida/, 'com o processo parado a ligação não está em direto');

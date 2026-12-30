@@ -60,7 +60,7 @@ Com `NO_COLOR` não há cor e o estado vê-se só pelos símbolos. Em terminal c
 
 **Símbolos.** `✔ ✖ ⚠ ○ ◉ ❯` mantêm-se. A barra passa a `━` (cheia, na cor do estado; parte-se em verde e amarelo quando há uma incerta) e `╌` (vazia). A rotação é o spinner de pontos, `⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏` (trocado pelo arco `◜◝◞◟` na R160, D177), e o texto de «a trabalhar» tem um brilho que o atravessa. Deixa de se usar a barra `█░`.
 
-**Movimento.** Só numa linha (o spinner de pontos e o brilho; D177); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o movimento soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`. O gráfico da ligação e a demonstração têm um relógio próprio, de 30 imagens por segundo no máximo, que abranda quando o computador não acompanha (R578, D512).
+**Movimento.** Só numa linha (o spinner de pontos e o brilho; D177); sem campo de estrelas nem mascote. Mantém-se o limite de 10 atualizações por segundo, em qualquer modo (D176: a 1 por segundo no dia D o movimento soluçava), e nenhum movimento fora de um terminal interativo ou com `--no-motion`. O gráfico da ligação e a demonstração têm um relógio próprio, de 30 imagens por segundo no máximo, que abranda quando o computador não acompanha (R578, D512). Durante o ciclo da demonstração, e só aí, todos os painéis se mexem: `estado.animacao`, posto pelo ciclo, é o que liga a luz (R580, D515, `cli/src/animacao.js`).
 
 **Janelas pequenas (R575, D509).** O ecrã principal funciona de 1×1 ao ecrã inteiro. Uma peça que não cabe inteira sai; nunca se corta. O horário é a grelha quando todos os nomes cabem inteiros, e senão uma lista por dia (dia, horas, turma, sala ou choque). Abaixo de 80 colunas os painéis ficam uns por baixo dos outros, por esta ordem de importância: a hora H, os alvos, a semana, a prontidão, o registo, a ligação e os controlos. Abaixo de 40 colunas ou de 9 linhas ficam linhas simples (`ecra-minimo.js`). Os outros ecrãs pedem 80×24.
 
@@ -122,7 +122,7 @@ Só Unicode: feito `✔`, falhou `✖`, incerto `⚠`, por fazer `○`, escolhid
 
 ## Peças comuns
 
-Barra de progresso (com número ao lado), lista de estados, lista de escolha, campo de texto, campo escondido (palavra-passe, sem eco), tabela simples, painel com título, etiqueta de modo, caixa de aviso, relógio de contagem decrescente, gráfico de linha pequeno (latência) e registo ao vivo (as últimas linhas do registo em ficheiro).
+Barra de progresso (com número ao lado), lista de estados, lista de escolha, campo de texto, campo escondido (palavra-passe, com asteriscos), tabela simples, painel com título, etiqueta de modo, caixa de aviso, relógio de contagem decrescente, gráfico de linha pequeno (latência) e registo ao vivo (as últimas linhas do registo em ficheiro).
 
 ## Ecrãs
 
@@ -258,7 +258,7 @@ Nenhuma destas palavras guarda ou grava: guardar e gravar são sempre o Enter (o
 - Todos os campos usam o `usePaste` do Ink 8 (modo de colagem do terminal); o texto colado chega inteiro e não passa pelo teclado.
 - Utilizador: sem mudanças de linha nem controlos, sem espaços nas pontas. Palavra-passe: só se tira a mudança de linha do fim (espaços contam, são da palavra-passe).
 - `Ctrl+U` limpa o campo, `Ctrl+W` apaga uma palavra, ← → movem o cursor.
-- A palavra-passe continua sem asteriscos e sem contagem (D107); ao colar aparece «✓ colado», sem comprimento.
+- A palavra-passe mostra um asterisco por carácter, escrito ou colado, até à largura do campo (R580, D513, revê a D107); o texto nunca se desenha nem entra no estado do React. Ao colar aparece também «✓ colado».
 - O erro de escrita do `.env` diz o motivo («a palavra-passe tem uma mudança de linha», «está vazia»), nunca só `valor-invalido`.
 - Com um campo de texto aberto o modo de rato desliga-se (colar com o rato e selecionar passam a ser do terminal); volta a ligar-se nos outros ecrãs (D168).
 

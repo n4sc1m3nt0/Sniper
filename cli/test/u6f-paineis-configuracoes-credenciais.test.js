@@ -70,7 +70,7 @@ test('Credenciais a 100×30: o título e o painel «Onde fica» estão na mesma 
 
 test('Credenciais: o painel acompanha o passo e o campo fica à esquerda', () => {
     assert.match(esquerda(cred()), /Utilizador:/);
-    assert.match(direita(cred({ passo: 'palavra' })), /não aparece/);
+    assert.match(direita(cred({ passo: 'palavra' })), /nunca se mostra/);
     assert.match(direita(cred({ passo: 'confirmar' })), /Substituir apaga/);
     assert.match(direita(cred({ passo: 'feito' })), /Enter continua/);
     assert.match(direita(cred({ passo: 'erro', codigo: 'sem-permissao' })), /Nada foi alterado/);

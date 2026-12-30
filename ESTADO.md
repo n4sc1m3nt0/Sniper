@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.578 (round 578)
+**Current version:** v2.1.0-beta.580 (round 580)
+
+**Last updated (round 580):** **Demonstração com todos os painéis em movimento**, a pedido do dono (D515): `cli/src/animacao.js` tem as ondas e os reflexos; `estadoDoQuadro` (`cli/src/ciclo-da-demonstracao.js`) põe `estado.animacao` só quando recebe o relógio do ciclo, e sem ele os painéis desenham-se como antes. Nomes genéricos (D514) e asteriscos na palavra-passe (D513, `cli/src/ecra-credenciais.js`). O CI da 579 falhou pelos tipos (um `import()` literal de um ficheiro do site num teste da raiz) e pela cobertura instável de `proxima-ajuda.js`; ambos corrigidos. **Por confirmar:** o aspeto no Terminal.app. **Open decisions (R580): nenhuma.** **Por publicar**, com a 577, a 578 e a 579. **Próxima tarefa:** publicá-las com o site, se o dono pedir.
 
 **Last updated (round 579):** **Letra do terminal na abertura do Início** (só o site), vista pelo dono antes de publicar: as linhas do ciclo desenhavam-se fora do grupo do SVG que dá a letra de largura fixa (`site/src/scripts/sessao.ts`). **Open decisions (R579): nenhuma.** **Por publicar.** **Próxima tarefa:** publicar a 577 e a 578 com o site, se o dono pedir.
 

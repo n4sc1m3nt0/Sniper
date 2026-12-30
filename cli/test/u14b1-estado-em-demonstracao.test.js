@@ -46,7 +46,7 @@ test('sem credenciais, o Enter do arranque vai ao Estado em demonstração: marc
         const q = m.q();
         assert.match(q, /Alvos/);
         assert.match(q, /DEMONSTRAÇÃO/);
-        assert.match(q, /Álgebra Linear/, 'alvos de exemplo');
+        assert.match(q, /Cadeira A/, 'alvos de exemplo');
         assert.doesNotMatch(q, /UC Real Inventada/, 'a leitura real não se mistura com o exemplo');
         assert.match(q, /Carrega em c para configurar/);
         assert.doesNotMatch(q, /primeiro as credenciais/i, 'já não há nota a bloquear');

@@ -66,7 +66,7 @@ export function svgDaLinha(linha, y) {
         while (x < cs.length) { // fundos por corridas
             const bg = cs[x].bg; let fim = x;
             while (fim < cs.length && cs[fim].bg === bg) fim++;
-            if (bg && bg.toLowerCase() !== ASPETO.fundo.toLowerCase()) partes.push(`<rect x="${(MARGEM + x * CW).toFixed(1)}" y="${topo}" width="${((fim - x) * CW).toFixed(1)}" height="${LH}" fill="${bg}"/>`);
+            if (bg && bg.toLowerCase() !== ASPETO.fundo.toLowerCase()) partes.push(`<rect x="${(MARGEM + x * CW).toFixed(1)}" y="${topo}" width="${((fim - x) * CW).toFixed(1)}" height="${LH}" fill="${bg}" shape-rendering="crispEdges"/>`);
             x = fim;
         }
         x = 0;

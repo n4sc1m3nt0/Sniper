@@ -51,7 +51,7 @@ for (const [colunas, linhas] of [[80, 24], [100, 30], [120, 30]]) {
             const regiao = dosAlvos[i];
             assert.equal(regiao.id, `alvo:${i}`);
             const linha = quadro[regiao.y - 1];
-            const curto = [alvo.nome, { 'Álgebra Linear': 'AL', 'Programação II': 'PII', 'Bases de Dados': 'BD', 'Redes de Computadores': 'RC', 'Sistemas Operativos': 'SO' }[alvo.nome]]; // sem largura para o nome, a sigla
+            const curto = [alvo.nome, { 'Cadeira A': 'CA', 'Cadeira B': 'CB', 'Cadeira C': 'CC', 'Cadeira D': 'CD', 'Cadeira E': 'CE' }[alvo.nome]]; // sem largura para o nome, a sigla
             assert.ok(curto.some(n => linha.includes(` ${n} `)), `a linha ${regiao.y} é a do alvo ${i + 1} («${alvo.nome}»)`);
             const dentro = linha.slice(regiao.x - 1, regiao.x - 1 + regiao.largura);
             assert.ok(curto.some(n => dentro.includes(` ${n} `)), 'o nome do alvo está dentro da região');

@@ -46,7 +46,7 @@ export function elementoDe(e, tamanho, aoMedirRegioes) {
     if (e.fase === 'boas-vindas') return h(EcraBoasVindas, { ...comum, credenciais: NADA, turmasPorEscolher: 0, comAutomacao: true, comIA: true, pagina: e.pagina });
     if (e.fase === 'arranque') return h(EcraArranque, { ...comum, credenciais: NADA, comFluxo: true });
     if (e.fase === 'utilizador') return h(EcraCredenciais, { ...comum, passo: 'utilizador', texto: e.texto });
-    if (e.fase === 'palavra') return h(EcraCredenciais, { ...comum, passo: 'palavra' });
+    if (e.fase === 'palavra') return h(EcraCredenciais, { ...comum, passo: 'palavra', quantos: e.texto.length });
     if (e.fase === 'guardadas') return h(EcraCredenciais, { ...comum, passo: 'feito' });
     if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: estadoDe(e), vivas: VIVAS, foco: e.foco, zoom: e.zoom, aoMedirRegioes });
     return h(EcraAutopiloto, { ...comum, ...doIA(e, tamanho) });

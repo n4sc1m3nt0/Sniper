@@ -36,7 +36,7 @@ test('571: as boas-vindas, o arranque e as credenciais são os ecrãs da CLI', (
         iguais(ecras.quadroDe(e, t), desenhado(h(EcraArranque, { ...comum, credenciais: NADA, comFluxo: true }), t.colunas), 'arranque');
         for (const passo of ['utilizador', 'palavra', 'feito']) {
             e = passarTudo(motor.tecla(e, 'Enter'));
-            iguais(ecras.quadroDe(e, t), desenhado(h(EcraCredenciais, { ...comum, passo, ...(passo === 'utilizador' ? { texto: motor.UTILIZADOR } : {}) }), t.colunas), passo);
+            iguais(ecras.quadroDe(e, t), desenhado(h(EcraCredenciais, { ...comum, passo, ...(passo === 'utilizador' ? { texto: motor.UTILIZADOR } : passo === 'palavra' ? { quantos: 12 } : {}) }), t.colunas), passo);
         }
     }
 });
@@ -142,7 +142,7 @@ test('571: um toque no ecrã da demonstração faz o que a tecla faz', () => {
     const estado = motor.irPara('hora');
     assert.equal(tocar(estado, 'Registo'), '6');
     assert.equal(tocar({ ...estado, foco: 6 }, 'Registo'), null);
-    assert.equal(tocar(estado, 'SO', l => /SO .*(?:em mira|inscrit|simulad|assegurad)/.test(l)), 'alvo:4');
+    assert.equal(tocar(estado, 'CE', l => /CE .*(?:em mira|inscrit|simulad|assegurad)/.test(l)), 'alvo:4');
     assert.equal(tocar(estado, 'Ensaio'), 'e');
     assert.equal(tocar(estado, 'ajuda'), '?');
 });

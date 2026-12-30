@@ -342,6 +342,7 @@ Não levam a palavra-passe nem as credenciais. Mesmo assim, são dados teus (o q
 │       ├── paineis.js / dados-dos-paineis.js # os oito painéis do estado e os dados deles (R568)
 │       ├── tema.js / aspeto.js / pecas.js / paleta.js # cor do terminal, tema, peças comuns e a lista de comandos da paleta
 │       ├── demonstracao.js / ciclo-da-demonstracao.js # os dados de exemplo e o ciclo da demonstração, os mesmos no sniper e no site (R577)
+│       ├── animacao.js         # as ondas de luz e os reflexos dos painéis, só durante o ciclo da demonstração (R580)
 │       ├── correr-comando.js / ecra-comando.js # o comando da paleta a correr dentro do sniper: o processo e o ecrã (R558)
 │       ├── dados-*.js / ao-vivo.js / modo-do-registo.js # leitura do estado e do registo (só leitura)
 │       ├── credenciais.js / escrever-env.js # credenciais: só dois «sim ou não» e a escrita atómica no `.env`

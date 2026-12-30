@@ -1,5 +1,5 @@
 // R559 (D487), R571 (D505), R577 (D511): os dados e a hora H da demonstração, uma só fonte para o sniper (`ciclo-da-demonstracao.js`) e para o site (`site/src/demonstracao/motor.mjs`).
-// Puro: não lê ficheiros, não pede nada à rede e não guarda nada. As UCs, as turmas e a conta são inventadas.
+// Puro: não lê ficheiros, não pede nada à rede e não guarda nada. As UCs, as turmas e a conta são inventadas, com nomes genéricos (R580, D514): a demonstração não é de nenhum curso.
 import { PREFERENCIAS_INICIAIS } from './preferencias-do-ia.js';
 import { juntarPainel, respostasDeExemplo } from './dados-dos-paineis.js';
 
@@ -19,11 +19,11 @@ export const PASSOS_DA_AUTOMACAO = [
 const hm = n => `${String(n).padStart(2, '0')}:00`;
 const turma = (codigo, quando, vagas, edificio) => ({ codigo, vagas, edificio, aulas: quando.split(', ').map(q => { const [dia, h] = q.split(' '); return { dia, inicio: hm(Number(h)), fim: hm(Number(h) + 2) }; }) });
 export const UCS = [
-    { codigo: '01001101', nome: 'Álgebra Linear', sigla: 'ÁL', tipo: 'TP', turmas: [turma('TP1', 'seg 11, qui 11', 14, 'A'), turma('TP2', 'ter 16, qui 16', 12, 'A'), turma('TP3', 'seg 11, qua 11', 20, 'B'), turma('TP4', 'seg 14, qua 14', 25, 'A')] },
-    { codigo: '01001102', nome: 'Programação II', sigla: 'ProII', tipo: 'PL', turmas: [turma('PL1', 'ter 9, sex 9', 18, 'B'), turma('PL2', 'seg 14, qua 14', 22, 'B'), turma('PL3', 'seg 9, qua 9', 9, 'B'), turma('PL4', 'ter 16, sex 16', 16, 'A')] },
-    { codigo: '01001103', nome: 'Bases de Dados', sigla: 'BD', tipo: 'PL', turmas: [turma('PL1', 'ter 9, qui 9', 19, 'B'), turma('PL2', 'qua 16, sex 16', 8, 'B'), turma('PL3', 'ter 11, qui 11', 15, 'A'), turma('PL4', 'ter 14, qui 14', 21, 'B')] },
-    { codigo: '01001104', nome: 'Redes de Computadores', sigla: 'RC', tipo: 'TP', turmas: [turma('TP1', 'ter 11, qui 11', 6, 'A'), turma('TP2', 'ter 14, qui 14', 17, 'B'), turma('TP3', 'qua 9, sex 9', 11, 'B'), turma('TP4', 'seg 16, qua 16', 23, 'A')] },
-    { codigo: '01001105', nome: 'Sistemas Operativos', sigla: 'SO', tipo: 'PL', turmas: [turma('PL1', 'sex 16', 13, 'A'), turma('PL2', 'qua 16', 10, 'A'), turma('PL3', 'ter 9', 24, 'B'), turma('PL4', 'sex 11', 14, 'B')] }
+    { codigo: '00000001', nome: 'Cadeira A', sigla: 'CA', tipo: 'T', turmas: [turma('T1', 'seg 11, qui 11', 14, 'A'), turma('T2', 'ter 16, qui 16', 12, 'A'), turma('T3', 'seg 11, qua 11', 20, 'B'), turma('T4', 'seg 14, qua 14', 25, 'A')] },
+    { codigo: '00000002', nome: 'Cadeira B', sigla: 'CB', tipo: 'T', turmas: [turma('T1', 'ter 9, sex 9', 18, 'B'), turma('T2', 'seg 14, qua 14', 22, 'B'), turma('T3', 'seg 9, qua 9', 9, 'B'), turma('T4', 'ter 16, sex 16', 16, 'A')] },
+    { codigo: '00000003', nome: 'Cadeira C', sigla: 'CC', tipo: 'T', turmas: [turma('T1', 'ter 9, qui 9', 19, 'B'), turma('T2', 'qua 16, sex 16', 8, 'B'), turma('T3', 'ter 11, qui 11', 15, 'A'), turma('T4', 'ter 14, qui 14', 21, 'B')] },
+    { codigo: '00000004', nome: 'Cadeira D', sigla: 'CD', tipo: 'T', turmas: [turma('T1', 'ter 11, qui 11', 6, 'A'), turma('T2', 'ter 14, qui 14', 17, 'B'), turma('T3', 'qua 9, sex 9', 11, 'B'), turma('T4', 'seg 16, qua 16', 23, 'A')] },
+    { codigo: '00000005', nome: 'Cadeira E', sigla: 'CE', tipo: 'T', turmas: [turma('T1', 'sex 16', 13, 'A'), turma('T2', 'qua 16', 10, 'A'), turma('T3', 'ter 9', 24, 'B'), turma('T4', 'sex 11', 14, 'B')] }
 ];
 
 // ── A proposta: experimenta todas as combinações e fica com a que menos falha as preferências. ──────────────────────────────────────
@@ -219,7 +219,7 @@ export function estadoDaCli(e, f = guiao(e)[e.instante]) {
         agendador: { iniciadoEm: em(CORRIDA.inicio), horaH: em(`${HORA_H}:00`), desvioRelogioMs: CORRIDA.desvioMs, incertezaRelogioMs: CORRIDA.incertezaMs, verificacoes: detalhes },
         aoVivo: { ativo: canal.ativo, atualizadoEm: em(canal.atualizadoEm), ensaio: false, origem: canal.ativo || terminou ? 'inscrever' : 'leitura', alvoEm: em(`${HORA_H}:00`), cadeiras: Object.entries(f.tempos).map(([nome, tempos]) => ({ nome, tempos: Object.fromEntries(Object.entries(tempos).map(([etapa, hms]) => [etapa, em(hms)])) })), ligacao: { ...canal.ligacao, amostras: canal.ms.map(ms => ({ em: '', estado: 200, ms })) } },
         cadeiras: atuais.map(x => ({ nome: x.uc, sigla: x.sigla, etapa: canal.ativo && f.emCurso?.uc === x.uc ? f.emCurso.etapa : null, tempos: {}, escolhas: [{ tipo: x.tipo, turma: x.turma.codigo, alternativas: x.alternativas.map(t => t.codigo), vagas: vagasDe(x, x.turma), vagasEm: em(f.vagasEm[x.uc] ?? CORRIDA.leitura), planoB: x.planoB,
-            sala: `Sala ${x.turma.edificio}.${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: horarioDa(x.turma) }] })),
+            sala: `Sala ${x.turma.codigo.at(-1)}`, alternativasVagas: Object.fromEntries(x.alternativas.map(t => [t.codigo, vagasDe(x, t)])), horario: horarioDa(x.turma) }] })),
         semana: { aulas: aulasDa({ ...e, proposta: { ...e.proposta, escolhas: atuais } }), alternam: [], semHorario: [] }
     });
 }

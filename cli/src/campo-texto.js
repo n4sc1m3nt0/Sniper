@@ -1,6 +1,6 @@
 // Regras puras de colar e de editar um campo de uma linha (R201, U3a, D193). Sem React, sem Ink, sem ficheiros.
 // O estado é `{ t, c }`: o texto e a posição do cursor. A palavra-passe usa as mesmas funções, mas o cursor fica sempre no fim
-// (não se vê, D107), e o texto vive numa referência, nunca no estado do React.
+// (D107; no ecrã vê-se um asterisco por carácter, D513), e o texto vive numa referência, nunca no estado do React.
 
 const CONTROLOS = /[\u0000-\u001F\u007F-\u009F]/g;
 

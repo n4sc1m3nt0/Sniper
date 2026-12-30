@@ -39,7 +39,7 @@ test('577: o teste acende os painéis um a um, percorre os algarismos e o gráfi
     for (let d = 0; d < 10; d++) assert.ok(algarismos.has(`T-${d}:${d}${d}:${d}${d}`), String(d));
     const tempos = teste.flatMap(q => estadoDoQuadro(q).painel.aoVivo.ligacao.amostras.map(a => a.ms));
     assert.ok(Math.min(...tempos) < 100 && Math.max(...tempos) >= 2000);
-    assert.doesNotMatch(desenhar(teste[0], 120, 36), /Álgebra|seg/i, 'apagado não mostra nada');
+    assert.doesNotMatch(desenhar(teste[0], 120, 36), /Cadeira|seg/i, 'apagado não mostra nada');
 });
 
 test('577: a contagem desce segundo a segundo em algarismos grandes; uma turma esgota, entra o plano B e ficam as cinco', () => {
@@ -187,7 +187,7 @@ test('577: um painel em destaque no ciclo não muda o rodapé; o Enter e o Tab s
 
 test('577: a aula em curso mostra sempre as horas quando a etapa não cabe', () => {
     const q = CICLO.find(x => x.cena === 'teste' && estadoDoQuadro(x).painel.cadeiras[0].etapa === 'gravar');
-    const linhas = desenhar(q, 120, 36).split('\n'), i = linhas.findIndex(l => l.includes('ÁL TP4'));
+    const linhas = desenhar(q, 120, 36).split('\n'), i = linhas.findIndex(l => l.includes('CA T4'));
     assert.match(linhas[i + 1].slice(0, 40), /14–16/);
 });
 

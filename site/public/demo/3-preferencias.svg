@@ -28,7 +28,7 @@
 <rect x="1023.3" y="108" width="1" height="18" fill="#3c3c44"/>
 <rect x="23.7" y="126" width="1" height="18" fill="#3c3c44"/>
 <rect x="1023.3" y="126" width="1" height="18" fill="#3c3c44"/>
-<rect x="36.8" y="144" width="596.4" height="18" fill="#2c1220"/>
+<rect x="36.8" y="144" width="596.4" height="18" fill="#2c1220" shape-rendering="crispEdges"/>
 <rect x="23.7" y="144" width="1" height="18" fill="#3c3c44"/>
 <text x="36.8" y="157" fill="#f0386b" textLength="8.4" lengthAdjust="spacingAndGlyphs">❯</text>
 <text x="53.6" y="157" fill="#9a9aa2" textLength="33.6" lengthAdjust="spacingAndGlyphs">Dias</text>

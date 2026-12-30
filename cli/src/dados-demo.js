@@ -1,6 +1,6 @@
 // Dados fixos dos estados do modelo (docs/modelo, R146, D162; os seis da D161 na R150): contam a mesma história de ponta a ponta
 // (hora H 16:46). Nada daqui é estado real; as frases do registo são as que o núcleo escreve (R571; um teste confere-as em `src/`).
-const ALVOS = [['Álgebra Linear', 'TP2'], ['Programação II', 'T1'], ['Bases de Dados', 'PL3'], ['Redes de Computadores', 'TP1'], ['Sistemas Operativos', 'T2']];
+const ALVOS = [['Cadeira A', 'T2'], ['Cadeira B', 'T1'], ['Cadeira C', 'T3'], ['Cadeira D', 'T1'], ['Cadeira E', 'T2']];
 const PRONTIDAO = ['Computador', 'Rede e relógio', 'Sessão', 'Horários', 'Página', 'Monitor e avisos'];
 const alvo = (i, simbolo, estado, detalhe) => ({ nome: ALVOS[i][0], simbolo, estado, detalhe });
 const feitos = ate => [0, 1, 2].slice(0, ate).map(i => alvo(i, '✓', 'assegurado', `turma ${ALVOS[i][1]}`));
@@ -23,16 +23,16 @@ export const ESTADOS_DEMO = [
         selo: { tom: 'aviso', texto: 'ATENÇÃO' }, titulo: 'Um alvo incerto', contador: 'H+0:00:44',
         subtitulo: 'Incerto não é falhado: o bot confere a lista antes de gravar de novo.', contagem: '3/5', pontos: pontos(true),
         alvos: [...feitos(3), alvo(3, '⚠', 'incerto', 'gravações sem confirmação: 1'), alvo(4, '○', 'em mira', 'na fila')],
-        situacao: ['A conferir a lista: Redes de Computadores', 'próxima verificação em 30 s'],
-        registo: registo([['16:46:00', '[Álgebra Linear] Coluna "Inscrever" detetada! A tentar inscrever...'], ['16:46:02', 'Confirmado na lista de inscrições: Álgebra Linear aparece com a turma TP2 ("TP2").'], ['16:46:04', 'Confirmado na lista de inscrições: Programação II aparece com a turma T1 ("T1").'], ['16:46:06', 'Confirmado na lista de inscrições: Bases de Dados aparece com a turma PL3 ("PL3").'], ['16:46:09', 'Sem confirmação de que a turma "TP1" ficou atribuída.'], ['16:46:40', '[Redes de Computadores] A lista ainda não mostra a gravação que ficou sem resposta; nova leitura a seguir.']])
+        situacao: ['A conferir a lista: Cadeira D', 'próxima verificação em 30 s'],
+        registo: registo([['16:46:00', '[Cadeira A] Coluna "Inscrever" detetada! A tentar inscrever...'], ['16:46:02', 'Confirmado na lista de inscrições: Cadeira A aparece com a turma T2 ("T2").'], ['16:46:04', 'Confirmado na lista de inscrições: Cadeira B aparece com a turma T1 ("T1").'], ['16:46:06', 'Confirmado na lista de inscrições: Cadeira C aparece com a turma T3 ("T3").'], ['16:46:09', 'Sem confirmação de que a turma "T1" ficou atribuída.'], ['16:46:40', '[Cadeira D] A lista ainda não mostra a gravação que ficou sem resposta; nova leitura a seguir.']])
     },
     {
         ...base, id: 'falha', modo: 'gravacao', agora: '16:46:31', hora: '16:46', janela: true, selecionado: 3,
         selo: { tom: 'vermelho', texto: 'FALHA' }, titulo: 'Um alvo falhado', contador: 'H+0:00:31',
-        subtitulo: 'Redes de Computadores: sem vagas em TP1. O bot continua com os outros alvos.', contagem: '3/5', pontos: pontos(true),
-        alvos: [...feitos(3), alvo(3, '✗', 'falhado', 'sem vagas em TP1'), alvo(4, '○', 'em mira', 'na fila')],
-        situacao: ['A inscrever: Sistemas Operativos', 'próxima ronda em 1.5 s'],
-        registo: registo([['16:46:00', '[Álgebra Linear] Coluna "Inscrever" detetada! A tentar inscrever...'], ['16:46:06', 'Confirmado na lista de inscrições: Bases de Dados aparece com a turma PL3 ("PL3").'], ['16:46:09', 'Turma "TP1" sem vagas ("Sem vagas" na coluna Inscrever).'], ['16:46:30', '[Sistemas Operativos] A tentar a turma T2...']])
+        subtitulo: 'Cadeira D: sem vagas em T1. O bot continua com os outros alvos.', contagem: '3/5', pontos: pontos(true),
+        alvos: [...feitos(3), alvo(3, '✗', 'falhado', 'sem vagas em T1'), alvo(4, '○', 'em mira', 'na fila')],
+        situacao: ['A inscrever: Cadeira E', 'próxima ronda em 1.5 s'],
+        registo: registo([['16:46:00', '[Cadeira A] Coluna "Inscrever" detetada! A tentar inscrever...'], ['16:46:06', 'Confirmado na lista de inscrições: Cadeira C aparece com a turma T3 ("T3").'], ['16:46:09', 'Turma "T1" sem vagas ("Sem vagas" na coluna Inscrever).'], ['16:46:30', '[Cadeira E] A tentar a turma T2...']])
     },
     {
         ...base, id: 'terminou', modo: 'simulacao', agora: '16:49:05', hora: '16:49', janela: false, selecionado: 0,

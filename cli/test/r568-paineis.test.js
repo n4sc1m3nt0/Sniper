@@ -63,7 +63,7 @@ test('568: as cadeiras da configuração veem-se antes de o agendador ter estado
     const e = { ...porId('incerta'), alvos: porId('incerta').alvos.slice(1, 4), selecionado: 2 };
     const junto = juntarPainel(e, painelDeDemonstracao(porId('espera')));
     assert.deepEqual(junto.alvos.map(a => a.nome), porId('espera').alvos.map(a => a.nome));
-    assert.equal(junto.alvos[junto.selecionado].nome, 'Redes de Computadores');
+    assert.equal(junto.alvos[junto.selecionado].nome, 'Cadeira D');
     assert.equal(junto.alvos[0].estado, 'em mira');
     assert.equal(junto.contagem, '2/5');
     const fora = juntarPainel({ ...e, alvos: [...e.alvos, { nome: 'Outra', simbolo: '✗', estado: 'falhado', detalhe: 'x' }] }, painelDeDemonstracao(porId('espera')));
@@ -75,15 +75,15 @@ test('568: as cadeiras da configuração veem-se antes de o agendador ter estado
 test('568: a etapa em curso vê-se na linha da cadeira, e só com a corrida viva', () => {
     const p = painelDeDemonstracao(porId('espera'));
     p.cadeiras[1].etapa = 'gravar';
-    assert.match(desenhar(juntarPainel(porId('espera'), p)), /▸ ProII .*a gravar/);
-    assert.match(desenhar(juntarPainel(porId('espera'), { ...p, aoVivo: { ...p.aoVivo, ativo: false } })), /○ ProII .*em mira/);
+    assert.match(desenhar(juntarPainel(porId('espera'), p)), /▸ CB .*a gravar/);
+    assert.match(desenhar(juntarPainel(porId('espera'), { ...p, aoVivo: { ...p.aoVivo, ativo: false } })), /○ CB .*em mira/);
 });
 
 test('568: na semana, o bloco enche-se quando a cadeira fica confirmada', () => {
     const { aulas } = painelDeDemonstracao(porId('espera')).semana;
-    const linhas = semanaEmBlocos(aulas, 60, 20, [], { confirmadas: new Set(['RC']) });
+    const linhas = semanaEmBlocos(aulas, 60, 20, [], { confirmadas: new Set(['CD']) });
     const cheias = linhas.flatMap(l => l.partes).filter(p => p[4]);
-    assert.ok(cheias.length > 0 && cheias.every(p => !/ÁL|ProII|BD|SO/.test(p[0])));
+    assert.ok(cheias.length > 0 && cheias.every(p => !/CA|CB|CC|CE/.test(p[0])));
     assert.equal(cheias.filter(p => p[0].includes('✓')).length, 1, 'o ✓ vê-se uma vez, na linha do nome');
     const nove = Array.from({ length: 9 }, (_, i) => ({ dia: 'seg', inicio: `${String(8 + i).padStart(2, '0')}:00`, fim: `${String(9 + i).padStart(2, '0')}:00`, fixa: false, rotulo: `U${i} T1` }));
     assert.equal(semanaEmBlocos(nove, 60, 20, [], { confirmadas: new Set(['U0']) }).flatMap(l => l.partes).filter(p => p[4] && /U\d/.test(p[0])).map(p => p[0].trim().slice(0, 2)).join(), 'U0', 'a nona cadeira tem a cor da primeira: só se enche a confirmada');
@@ -161,7 +161,7 @@ test('568: na app, as teclas escolhem, ampliam e desfazem, e as setas continuam 
         m.a.stdin.write('\r'); await esperar();
         assert.doesNotMatch(m.quadro(), /4 Semana/);
         m.a.stdin.write('\u001B[B'); await esperar();
-        assert.match(m.quadro(), /▌○ ProII /);
+        assert.match(m.quadro(), /▌○ CB /);
         m.a.stdin.write('\u001B'); await esperar(150);
         assert.match(m.quadro(), /4 Semana/);
         m.a.stdin.write('\u001B'); await esperar(150);
@@ -181,7 +181,7 @@ test('568: um clique num painel escolhe-o, o segundo amplia-o; numa cadeira esco
         assert.match(m.quadro(), /Mediana +\d+ ms/);
         m.a.stdin.write('\u001B'); await esperar(150);
         m.carregar(...centro('alvo:3')); await esperar();
-        assert.match(m.quadro(), /▌○ RC /);
+        assert.match(m.quadro(), /▌○ CD /);
         m.carregar(...centro('controlo:d')); await esperar();
         assert.match(m.quadro(), /lido às/);
     } finally { m.a.unmount(); }
@@ -326,7 +326,7 @@ test('568: as vagas de uma cadeira são as da turma com menos; o que não se con
     const sem = juntarPainel(porId('espera'), { ...p, cadeiras: p.cadeiras.map(c => ({ ...c, escolhas: c.escolhas.map(x => ({ ...x, vagas: null })) })), aoVivo: { ...p.aoVivo, ligacao: { ...p.aoVivo.ligacao, ultimaMs: null, medianaMs: null } } });
     const q = desenhar(sem, { colunas: 140, linhas: 45 });
     assert.match(q, /Resposta +sem dados/); assert.doesNotMatch(q, /NaN|null|undefined/); assert.doesNotMatch(q, /(?:Resposta|Mediana) +0 ms/);
-    const linha = q.split('\n').find(l => /○ ProII /.test(l)); assert.match(linha, /em mira +– /, 'vagas por ler');
+    const linha = q.split('\n').find(l => /○ CB /.test(l)); assert.match(linha, /em mira +– /, 'vagas por ler');
 });
 
 test('568: simuladas contam na contagem do ensaio, e um segundo de atraso no relógio assinala-se', () => {

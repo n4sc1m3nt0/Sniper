@@ -93,7 +93,7 @@ test('na App: com os Detalhes abertos o aoRato recebe as linhas dos Detalhes; fe
     const dosDetalhes = recebidos[0];
     assert.equal(dosDetalhes.filter(r => r.id.startsWith('alvo:')).length, 5);
     const primeira = dosDetalhes.find(r => r.id === 'alvo:0');
-    assert.ok(frame[primeira.y - 1].includes('Álgebra Linear'), 'a região aponta para a linha dos Detalhes, não para a do Estado');
+    assert.ok(frame[primeira.y - 1].includes('Cadeira A'), 'a região aponta para a linha dos Detalhes, não para a do Estado');
     assert.ok(!dosDetalhes.some(r => r.id === '?'), 'o rodapé do Estado já não está');
     instancia.stdin.write('d');
     await esperar(80);

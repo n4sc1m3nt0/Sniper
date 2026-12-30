@@ -118,9 +118,11 @@ export function tecla(antes, t) {
     return e;
 }
 
+const ASTERISCOS = 12;
 /** Quanto falta (em ms) para o ecrã avançar sozinho, ou `null` se espera pela pessoa. */
 export function espera(e) {
     if (e.fase === 'utilizador') return e.texto === UTILIZADOR ? null : 45;
+    if (e.fase === 'palavra') return e.texto.length < ASTERISCOS ? 90 : null;
     if (e.fase === 'a-instalar') return 1300;
     if (LEITURAS[e.fase]) return 750;
     if (e.fase === 'estado' && e.corre) { const g = guiao(e); return e.instante < g.length - 1 ? g[e.instante].dura : null; }
@@ -130,6 +132,7 @@ export function espera(e) {
 export function passar(e) {
     if (espera(e) === null) return e;
     if (e.fase === 'utilizador') return { ...e, texto: UTILIZADOR.slice(0, e.texto.length + 1) };
+    if (e.fase === 'palavra') return { ...e, texto: '*'.repeat(e.texto.length + 1) }; // R580: não há palavra-passe nenhuma, só os asteriscos
     if (e.fase === 'estado') return { ...e, instante: e.instante + 1 };
     const { registo, depois } = LEITURAS[e.fase];
     return e.passo < registo.length ? { ...e, passo: e.passo + 1 } : em(e, depois);
@@ -142,7 +145,7 @@ const GUIA = {
     'boas-vindas': e => ({ texto: ['É isto que aparece na primeira vez que abres o sniper: um assistente que te leva do zero ao horário pronto.', 'Três passos: tu escolhes, o sniper espera, e à hora certa inscreve-te.', 'Só precisas da conta que já usas no InforEstudante.', 'A conta primeiro, o iA depois. E está pronto.'][e.pagina], botoes: [B(e.pagina === 3 ? 'Começar' : 'Seguinte', 'Enter')] }),
     arranque: () => ({ texto: 'O sniper vê o que falta e pede-to. Ainda não sabe quem és.', botoes: [B('Continuar', 'Enter')] }),
     utilizador: () => ({ texto: 'Na demonstração o utilizador é inventado e escreve-se sozinho. Não escrevas aqui o teu.', botoes: [B('Confirmar', 'Enter')] }),
-    palavra: () => ({ texto: 'No sniper a sério, a palavra-passe não aparece no ecrã e fica só no teu computador. Aqui não se escreve nenhuma.', botoes: [B('Continuar', 'Enter')] }),
+    palavra: () => ({ texto: 'No sniper a sério, a palavra-passe fica só no teu computador e no ecrã veem-se apenas asteriscos. Aqui não se escreve nenhuma.', botoes: [B('Continuar', 'Enter')] }),
     guardadas: () => ({ texto: 'A conta está ligada. A partir daqui, o iA trata do resto.', botoes: [B('Chamar o iA', 'Enter')] }),
     aviso: e => pedirSim(e, { texto: 'O sniper nunca avança sem ti: cada passo que conta pede um «sim» escrito.' }),
     'a-ler': () => ({ texto: 'O iA entra na conta e lê as tuas UCs. Na demonstração, as cinco são inventadas.', botoes: [] }),

@@ -44,11 +44,11 @@ export function horarioCurto(horario) {
 }
 export const aulasDoHorario = horario => String(horario ?? '').split(', ').filter(Boolean);
 
-const SIGLAS = ['ÁL', 'ProII', 'BD', 'RC', 'SO']; // as que o núcleo dá a estes nomes (`siglaDaUC`)
+const SIGLAS = ['CA', 'CB', 'CC', 'CD', 'CE']; // as que o núcleo dá a estes nomes (`siglaDaUC`)
 const HORARIO = [['seg 09:00–11:00, qui 09:00–11:00', [['seg', '09:00', '11:00'], ['qui', '09:00', '11:00']]], ['ter 11:00–13:00', [['ter', '11:00', '13:00']]], ['sex 14:00–16:00', [['sex', '14:00', '16:00']]],
     ['qua 09:00–11:00', [['qua', '09:00', '11:00']]], ['ter 16:00–18:00', [['ter', '16:00', '18:00']]]];
-const SALAS = ['Sala 2.4', 'Anfiteatro A', 'Laboratório 5', 'Sala 3.1', 'Anfiteatro B'];
-const TURMAS = [['TP2', ['TP1', 'TP4'], 14], ['T1', ['T2'], 4], ['PL3', ['PL4'], 19], ['TP1', ['TP2'], 1], ['T2', [], 13]];
+const SALAS = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5'];
+const TURMAS = [['T2', ['T1', 'T4'], 14], ['T1', ['T2'], 4], ['T3', ['T4'], 19], ['T1', ['T2'], 1], ['T2', [], 13]];
 
 /** R573 (D507): um número entre 0 e 1 que parece ao acaso e é sempre o mesmo para o mesmo `n`. */
 const acaso = n => { let x = Math.imul(n + 1, 0x9e3779b1); x = Math.imul(x ^ (x >>> 15), 0x85ebca6b); x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 2 ** 32; };

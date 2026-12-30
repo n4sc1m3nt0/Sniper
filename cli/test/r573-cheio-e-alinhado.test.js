@@ -85,7 +85,7 @@ test('573: numa janela grande nenhum painel fica com mais de duas linhas por enc
 });
 
 test('573: um nome de cadeira que só cabia aos bocados não se escreve; a sigla fica e as colunas repartem a largura', () => {
-    const alvos = estadoDe('espera').alvos;
+    const alvos = estadoDe('espera').alvos.map((a, i) => ({ ...a, nome: `Uma Cadeira Comprida ${i}` }));
     assert.equal(colunasDosAlvos(alvos, 50).nome, 0); assert.ok(colunasDosAlvos(alvos, 80).nome >= 21);
     for (let i = 36; i <= 90; i++) { const c = colunasDosAlvos(alvos, i); assert.ok(3 + Object.values(c).reduce((a, b) => a + b, 0) <= i, `${i}`); }
 });

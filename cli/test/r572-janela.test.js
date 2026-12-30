@@ -95,7 +95,7 @@ test('572: no ecrã a curva move-se com a corrida viva, para quando acaba de ent
 test('572: as vagas de cada turma, a escolhida e as do plano B, com as poucas assinaladas', () => {
     const p = painelDe(semCor(cru(estadoDe('espera'), 216, 62)), 'Vagas'), l = p.linhas.map(x => x.replace(/[━─]+/u, '|').replace(/ +/g, ' ').trim());
     assert.match(p.titulo, /lidas às 14:30/);
-    assert.deepEqual(l.filter(Boolean).slice(0, 5), ['ÁL TP2 | 14', 'TP1 | 9', 'TP4 | 9', 'ProII T1 | 4 ⚠', 'T2 | 9']);
+    assert.deepEqual(l.filter(Boolean).slice(0, 5), ['CA T2 | 14', 'T1 | 9', 'T4 | 9', 'CB T1 | 4 ⚠', 'T2 | 9']);
     assert.ok(l.includes('negrito a escolhida as outras, plano B'));
     const e = estadoDe('espera'); e.alvos = Array.from({ length: 60 }, (_, i) => ({ ...e.alvos[i % 5], nome: `C${i}` }));
     assert.match(painelDe(semCor(cru(e, 180, 40, { foco: 9 })), 'Vagas').linhas.at(-1), /^… mais \d+$/);
@@ -103,10 +103,10 @@ test('572: as vagas de cada turma, a escolhida e as do plano B, com as poucas as
 
 test('572: a sequência: antes da abertura, a ordem das turmas; depois, o tempo de cada etapa desde a hora H', () => {
     const antes = painelDe(semCor(cru(estadoDe('espera'), 216, 62)), 'Sequência');
-    assert.ok(antes.linhas.some(l => /^ÁL +TP2 → TP1 → TP4$/.test(l)), antes.texto);
+    assert.ok(antes.linhas.some(l => /^CA +T2 → T1 → T4$/.test(l)), antes.texto);
     const dia = motor.irPara('hora'), g = motor.guiao(dia), no = i => painelDe(semCor(cru(motor.estadoDaCli({ ...dia, instante: i }), 216, 62)), 'Sequência');
     const meio = no(g.findIndex(f => f.emCurso?.etapa === 'gravar'));
-    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^ÁL +\+0,0 s +\+0,0 s +\+1,0 s +▸ +·$/); assert.match(meio.linhas[2], /^ProII +· +· +· +· +·$/);
+    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^CA +\+0,0 s +\+0,0 s +\+1,0 s +▸ +·$/); assert.match(meio.linhas[2], /^CB +· +· +· +· +·$/);
     assert.match(no(g.length - 1).texto, /Da abertura à última confirmação \d+,\d s/);
 });
 
@@ -127,9 +127,9 @@ test('572: a proposta em ecrã inteiro: a semana cresce, as turmas ao lado umas 
     assert.equal(ls.length, 62); assert.ok(ls.every(l => [...l].length <= 216));
     const semana = painelDe(q, 'Proposta').linhas;
     assert.equal(semana.findIndex(l => l.startsWith('10')) - semana.findIndex(l => l.startsWith('09')), 4, 'quatro linhas por hora');
-    assert.equal(new Set(['Álgebra Linear', 'Programação II', 'Bases de Dados'].map(n => painelDe(q, n).y)).size, 1, 'na mesma fila');
+    assert.equal(new Set(['Cadeira A', 'Cadeira B', 'Cadeira C'].map(n => painelDe(q, n).y)).size, 1, 'na mesma fila');
     assert.match(painelDe(q, 'Detalhes').texto, /O que muda na configuração/);
-    assert.match(painelDe(q, 'Cenários').texto, /Sistemas Operativos PL: PL4 -> PL1/, 'o que cada cenário muda, inteiro');
+    assert.match(painelDe(q, 'Cenários').texto, /Cadeira E T: T4 -> T1/, 'o que cada cenário muda, inteiro');
     const menor = semCor(ecras.quadroDe(e, { colunas: 120, linhas: 36 }));
     assert.equal(painelDe(menor, 'Detalhes'), null); assert.ok(painelDe(menor, 'Horas por dia').linhas.length >= 5);
 });
