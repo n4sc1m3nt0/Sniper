@@ -1,7 +1,7 @@
 // R509 (D417), R571 (D505): os ecrãs do Início (os seis da demonstração e os da hora H, na abertura), tirados da mesma viagem da demonstração (`src/demonstracao`), que são os da CLI, célula a célula. Um teste
 // (`cli/test/r571-site-igual-a-cli.test.js`) volta a desenhá-los e compara-os com os SVG gravados: um ecrã que mude na CLI sem `npm run demo` fica vermelho.
 import * as motor from '../src/demonstracao/motor.mjs';
-import { quadroDe } from '../src/demonstracao/ecras.mjs';
+import { criarAnimacao, quadroDe } from '../src/demonstracao/ecras.mjs';
 import { svg, COLUNAS, LINHAS } from './terminal-svg.mjs';
 
 const teclar = (e, ...teclas) => { for (const t of teclas) { e = motor.tecla(e, t); while (e.fase !== 'estado' && motor.espera(e) !== null) e = motor.passar(e); } return e; };
@@ -23,5 +23,5 @@ export function ecrasDoInicio() {
         ['h4-duas', em(prontas(2)), 'Duas UCs confirmadas'],
         ['h5-esgotada', em(esgotada), 'Uma turma esgotou'],
         ['h6-plano-b', em(planoB), 'O plano B entra']
-    ].map(([nome, e, rotulo]) => { const quadro = quadroDe(e, { colunas: COLUNAS, linhas: LINHAS }); return { nome, quadro, svg: svg(quadro, rotulo) }; });
+    ].map(([nome, e, rotulo]) => { const quadro = quadroDe(e, { colunas: COLUNAS, linhas: LINHAS }, undefined, criarAnimacao().em(e, 0)); return { nome, quadro, svg: svg(quadro, rotulo) }; });
 }

@@ -82,18 +82,22 @@ test('ensaio, automação e credenciais (pelo anfitrião): o mesmo', async () =>
         executarAutomacao: () => ({ ok: true })
     }));
     const premir = async t => { a.stdin.write(t); await new Promise(r => setTimeout(r, 80)); };
+    const apagada = () => new Promise(r => setTimeout(r, 300)); // R583: a tecla carregada fica acesa um instante
     try {
         await premir('e');
+        await apagada();
         confere(a.lastFrame(), [['Enter', 'corre'], ['Esc', 'volta'], ['Ctrl+C', 'sair']], 'ensaio');
         await premir('\u001B');
         await premir('c');
         for (let i = 0; i < 4; i += 1) await premir('\u001B[B');
         await premir('\r');
+        await apagada();
         confere(a.lastFrame(), [['Esc', 'volta'], ['Ctrl+C', 'sair']], 'automação');
         await premir('\u001B');
         await premir('\u001B');
         await premir('c');
         await premir('\r');
+        await apagada();
         confere(a.lastFrame(), [['Enter', 'substitui'], ['Esc', 'mantém'], ['Ctrl+C', 'sair']], 'credenciais');
     } finally { a.unmount(); }
 });
@@ -106,10 +110,12 @@ test('o aviso das turmas ao sair com respostas por gravar também leva as teclas
         gravarTurmas: () => ({ gravadas: 0, porEscolher: 0 })
     }));
     const premir = async t => { a.stdin.write(t); await new Promise(r => setTimeout(r, 80)); };
+    const apagada = () => new Promise(r => setTimeout(r, 300)); // R583: a tecla carregada fica acesa um instante
     try {
         await premir('c'); for (let i = 0; i < 3; i += 1) await premir('\u001B[B'); await premir('\r');
         await premir(' '); await premir('\r'); // responde ao primeiro grupo: há respostas por gravar
         await premir('\u001B');
+        await apagada();
         confere(a.lastFrame(), [['Enter', 'voltar sem gravar'], ['n', 'ficar']], 'aviso de sair');
     } finally { a.unmount(); }
 });

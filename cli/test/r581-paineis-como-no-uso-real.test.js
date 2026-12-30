@@ -9,6 +9,7 @@ const { renderToString } = await import('ink');
 const { EcraEstado } = await import('../src/app.js');
 const { cicloDaDemonstracao, estadoDoQuadro, demonstracaoParada } = await import('../src/ciclo-da-demonstracao.js');
 const { ESTADOS_DEMO } = await import('../src/dados-demo.js');
+const { animacaoEm } = await import('../src/animacoes.js');
 const aspeto = await import('../src/aspeto.js');
 const { NOMES_DOS_PAINEIS } = await import('../src/paineis.js');
 
@@ -35,7 +36,8 @@ test('581: sem brilhos: cada painel usa só as cores do aspeto, e os mesmos dado
     const conhecidas = new Set([...Object.values(aspeto.ASPETO), ...aspeto.CORES_DAS_UCS, ...aspeto.FUNDOS_DAS_UCS, ...aspeto.FUNDOS_EM_CURSO, aspeto.FUNDO_DA_CHAVE, aspeto.FUNDO_DA_CHAVE_DO_IA].map(c => String(c).toLowerCase()));
     for (const n of [1, 2, 4, 5, 6, 7, 8, 9, 10]) for (const [cena, ms] of CENAS) for (const k of [0, 170, 390]) for (const cor of cores(painel(n, ms + k))) assert.ok(conhecidas.has(cor), `${NOMES_DOS_PAINEIS[n]}, ${cena}: ${cor}`);
     for (const n of [4, 10]) for (const [cena, ms] of CENAS) assert.equal(painel(n, ms), painel(n, ms + 5), `${NOMES_DOS_PAINEIS[n]}, ${cena}`);
-    for (const [, ms] of CENAS) assert.equal(estadoDoQuadro(quadroEm(ms), { ms }).animacao, undefined);
+    // R583 (D518): só as animações do sniper, as mesmas chaves que o uso real desenha; nenhum reflexo
+    for (const [, ms] of CENAS) assert.deepEqual(Object.keys(estadoDoQuadro(quadroEm(ms), { ms }).animacao).sort(), Object.keys(animacaoEm([], demonstracaoParada(), ms)).sort());
     assert.doesNotMatch(semCor(ecra(CENAS[1][1], 216, 62)), /[\u2801-\u28FF] +(?:Computador|Rede|Sessão|Horários|Página)|◉/);
 });
 

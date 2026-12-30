@@ -4,7 +4,8 @@ import { createElement as h } from 'react';
 import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
 import { Medidor, Painel } from './pecas.js';
 import { coresPorSigla } from './grelha.js';
-import { POUCAS_VAGAS, passoFeito, horarioCurto } from './dados-dos-paineis.js';
+import { POUCAS_VAGAS, SINAL_PARADO, chaveDasVagas, passoFeito, horarioCurto } from './dados-dos-paineis.js';
+import { aMeio } from './animacoes.js';
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
 
 /** A cor de cada cadeira, a mesma em todos os painéis. */
@@ -34,9 +35,10 @@ export function Vagas({ estado, largura, altura, ...moldura }) {
     return h(Painel, { ...moldura, nome: 'Vagas', nota: em ? `lidas às ${horaDe(em)}` : '', largura, altura },
         ...(linhas.length ? [] : [linha('vazia', t('sem dados', T.secundario))]),
         ...linhas.slice(0, linhas.length - cortadas).flatMap(({ alvo, turma: codigo, vagas, conta, primeira }, k) => {
-            const cor = corDe(alvo.cadeira.sigla), sabe = Number.isFinite(vagas), poucas = sabe && vagas <= POUCAS_VAGAS && !(conta && passoFeito(alvo) === 4);
+            const cor = corDe(alvo.cadeira.sigla), sabe = Number.isFinite(vagas), desliza = estado.animacao?.vagas.get(chaveDasVagas(alvo.nome, codigo)), poucas = sabe && vagas <= POUCAS_VAGAS && !(conta && passoFeito(alvo) === 4);
             return [...((comAr && primeira && k) || (duplo && k) ? [linha(`ar${k}`, ' ')] : []), ...(primeira && k ? Array.from({ length: Math.max(0, porAbrir) }, (_, j) => linha(`mais${k}.${j}`, ' ')) : []), linha(`v${k}`, t(caber(primeira ? alvo.cadeira.sigla : '', sigla), cor, { bold: true }), t(caber(codigo, turma), conta ? T.texto : T.secundario, { bold: conta }),
-                barra >= 4 ? h(Medidor, { valor: vagas ?? 0, maximo, largura: barra, cor: poucas ? T.aviso : conta ? cor : T.secundario }) : ' '.repeat(Math.max(0, barra)),
+                barra >= 4 ? h(Medidor, { valor: desliza ? aMeio(desliza.de, vagas ?? 0, desliza.parte) : vagas ?? 0, // R583: o número é logo o novo; só a barra desliza
+                    maximo, largura: barra, cor: poucas ? T.aviso : conta ? cor : T.secundario }) : ' '.repeat(Math.max(0, barra)),
                 t(`${(sabe ? String(vagas) : '–').padStart(5)}${poucas ? ' ⚠' : '  '}`, poucas ? T.aviso : conta ? T.texto : T.secundario))];
         }),
         ...(cortadas ? [linha('mais', t(`… mais ${cortadas}`, T.secundario))] : []),
@@ -60,11 +62,11 @@ export function desdeAHoraH(em, horaH) {
     return ms < 60_000 ? `+${(ms / 1000).toFixed(1).replace('.', ',')} s` : `+${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
 }
 
-/** O caminho de uma cadeira numa linha: onde começou e onde acabou, na escala de todas. */
-function caminho(seus, inicio, total, largura, cor) {
+/** O caminho de uma cadeira numa linha: onde começou e onde acabou, na escala de todas. `avanca` (R583): a etapa acabada de chegar, a que a barra ainda está a caminho. */
+function caminho(seus, inicio, total, largura, cor, avanca) {
     const ms = Object.values(seus).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
     if (!ms.length || !(total > 0)) return [t('─'.repeat(largura), T.linha)];
-    const em = x => Math.max(0, Math.min(largura, Math.round((x - inicio) / total * largura))), de = Math.min(largura - 1, em(Math.min(...ms))), ate = Math.max(de + 1, em(Math.max(...ms)));
+    const em = x => Math.max(0, Math.min(largura, Math.round((x - inicio) / total * largura))), de = Math.min(largura - 1, em(Math.min(...ms))), fim = em(Math.max(...ms)), ate = Math.max(de + 1, avanca ? Math.round(aMeio(em(avanca.de ?? Math.min(...ms)), fim, avanca.parte)) : fim);
     return [t('─'.repeat(de), T.linha), t('━'.repeat(ate - de), cor), t('─'.repeat(largura - ate), T.linha)];
 }
 
@@ -78,13 +80,13 @@ export function Sequencia({ estado, largura, altura, ...moldura }) {
     const aTentar = alvos.find(a => a.etapa), factos = (!comTempos ? [['Primeira a inscrever', alvos[0]?.nome ?? '–'], ['Turmas no plano B', String(alvos.reduce((s, a) => s + (a.cadeira.escolhas ?? []).reduce((x, e) => x + e.alternativas.length, 0), 0))]] : [...(acabou ? [['Da abertura à última confirmação', desde(prontas.at(-1))], ['Da abertura à primeira', desde(prontas[0])]] : [['Concluídas', `${prontas.length} de ${alvos.length}`], ...(aTentar ? [['Em curso', aTentar.nome]] : []), ['Desde a abertura', prontas.length ? desde(prontas.at(-1)) : '–']])]).slice(0, Math.max(0, lugares - n - 1)), doFim = factos.length ? factos.length + 1 : 0, emDuas = n === alvos.length && lugares - doFim >= 2 * n, momentos = [...tempos.values()].flatMap(x => Object.values(x)).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
     const inicio = Math.min(Date.parse(horaH ?? '') || Infinity, ...momentos), total = Math.max(...momentos) - inicio, comAr = lugares - doFim - n * (emDuas ? 2 : 1) >= n - 1 && n > 1;
     const daCadeira = a => (a.cadeira.escolhas ?? []).map(e => [e.turma, ...e.alternativas].join(' → ')).join('   ');
-    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla)) : [t(caber((a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario)]);
+    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla), estado.animacao?.sequencia.get(a.nome)) : [t(caber((a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario)]);
     return h(Painel, { ...moldura, nome: 'Sequência', nota: comTempos ? 'desde a hora H' : 'ordem das turmas', largura, altura },
         ...(alvos.length ? [linha('nomes', t(caber('cadeira', sigla), T.secundario), ...(comTempos ? colunas.map(([, nome]) => t(caber(nome, solto), T.secundario)) : [t('primeira escolha → plano B', T.secundario)]))] : [linha('vazia', t('sem dados', T.secundario))]),
         ...alvos.slice(0, n).flatMap((a, k) => {
             const seus = tempos.get(a.nome) ?? {}, seguinte = colunas.findIndex(([e]) => !seus[e]);
             return [...(comAr && k ? [linha(`ar${k}`, ' ')] : []), linha(`s${k}`, t(caber(a.cadeira.sigla, sigla), corDe(a.cadeira.sigla), { bold: true }), ...(comTempos
-                ? colunas.map(([e], j) => t(caber(seus[e] ? desdeAHoraH(seus[e], horaH) : a.etapa && j === seguinte ? '▸' : '·', solto), e === 'pronta' && seus[e] ? T.sucesso : seus[e] ? T.texto : a.etapa && j === seguinte ? T.marca : T.linha))
+                ? colunas.map(([e], j) => t(caber(seus[e] ? desdeAHoraH(seus[e], horaH) : a.etapa && j === seguinte ? estado.animacao?.roda ?? SINAL_PARADO : '·', solto), e === 'pronta' && seus[e] ? T.sucesso : seus[e] ? T.texto : a.etapa && j === seguinte ? T.marca : T.linha))
                 : [t(caber(daCadeira(a), i - sigla))])), ...(emDuas ? [linha(`c${k}`, ' '.repeat(sigla), ...segunda(a))] : [])];
         }),
         ...(n < alvos.length ? [linha('mais', t(`… mais ${alvos.length - n}`, T.secundario))] : []),

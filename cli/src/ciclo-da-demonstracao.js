@@ -2,7 +2,8 @@
 // dia inteiro, da espera ao resultado, sempre a recomeçar. Puro: uma lista de quadros com a duração de cada um. Os dados são os da demonstração do site (`demonstracao.js`), que mostra
 // este mesmo ciclo; nada se lê, grava ou envia. O selo «DEMONSTRAÇÃO» está em todos os quadros.
 import { PREFERENCIAS_INICIAIS } from './preferencias-do-ia.js';
-import { DIA_H, HORA_H, UCS, depois, estadoDaCli, guiao, propor, segundos } from './demonstracao.js';
+import { DURACAO_MS, acontecimentos, animacaoEm, retratoDe } from './animacoes.js';
+import { DIA_H, HORA_H, PONTOS, UCS, depois, estadoDaCli, guiao, propor, segundos } from './demonstracao.js';
 import { juntarPainel } from './dados-dos-paineis.js';
 
 /** Ao fim deste tempo sem teclas, a demonstração recomeça. */
@@ -12,9 +13,11 @@ const TODOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], NENHUM = new Set();
 const ETAPAS = [null, 'abrir', 'marcar', 'gravar', 'confirmar'];
 const DIA = { real: true, instante: 0, proposta: { escolhas: propor(UCS.map(u => u.codigo), PREFERENCIAS_INICIAIS).escolhas } };
 const GUIAO = guiao(DIA);
+/** As verificações que abrem o browser, pela ordem em que o agendador as corre. */
+const NO_BROWSER = ['Sessão', 'Horários', 'Página'];
 
 /**
- * @typedef {{ dura: number, cena: string, foto: any, teste: { passo: number } | null, foco: number, zoom: boolean, apagados: Set<number> }} Quadro
+ * @typedef {{ dura: number, cena: string, foto: any, teste: { passo: number } | null, foco: number, zoom: boolean, apagados: Set<number>, aVerificar?: string }} Quadro
  */
 /** O teste: dez passos a acender os painéis e vinte a percorrer as escalas. */
 const ACENDER = 10, PERCORRER = 20, IMAGEM_MS = 34;
@@ -48,11 +51,15 @@ function montar(semMovimento) {
     segundoASegundo('espera', espera, 4);
     segundoASegundo('espera', { ...espera, agora: depois(espera.agora, 4) }, 4, { foco: 4, zoom: true }); // a semana, em grande
     segundoASegundo('espera', { ...espera, agora: depois(espera.agora, 8) }, 2);
-    ate('espera', { ...espera, agora: depois(espera.agora, 10) }, depois(t60.agora, -1), 2400);
-    segundoASegundo('verificacoes', t60, 4, { foco: 2 });
-    ate('verificacoes', { ...t60, agora: depois(t60.agora, 4) }, depois(t10.agora, -1), 1800);
-    segundoASegundo('verificacoes', t10, 4, { foco: 5 });
-    ate('verificacoes', { ...t10, agora: depois(t10.agora, 4) }, depois(t2.agora, -1), 1400);
+    // R583 (D518): no ponto de controlo as verificações correm uma a uma, à hora a que o registo as dá por feitas
+    const verificar = (foto, hora, segundosDeCada) => segundosDeCada.forEach((s, i) => por('verificacoes', 700, { ...foto, agora: depois(hora, s) }, { foco: 2, aVerificar: NO_BROWSER[i] }));
+    ate('espera', { ...espera, agora: depois(espera.agora, 10) }, depois(PONTOS[0][1], -1), 2400);
+    verificar(espera, PONTOS[0][1], [8, 27, 40]);
+    segundoASegundo('verificacoes', t60, 3, { foco: 2 });
+    ate('verificacoes', { ...t60, agora: depois(t60.agora, 3) }, depois(PONTOS[1][1], -1), 1800);
+    verificar(t60, PONTOS[1][1], [5, 19, 32]);
+    segundoASegundo('verificacoes', t10, 3, { foco: 5 });
+    ate('verificacoes', { ...t10, agora: depois(t10.agora, 3) }, depois(t2.agora, -1), 1400);
     segundoASegundo('verificacoes', t2, 4, { foco: 3 });
     ate('contagem', { ...t2, agora: depois(t2.agora, 4) }, '16:45:49', 1400);
     for (let s = 10; s >= 1; s--) por('contagem', 1000, { ...GUIAO[6], agora: depois('16:46:00', -s), pedidos: 23 - s }, { foco: 1, zoom: true });
@@ -145,7 +152,13 @@ function vagasEm(vagas, ms, k) {
 
 /** De quanto em quanto tempo a cadeira escolhida passa à seguinte e um interruptor muda. */
 const CADEIRA_MS = 1700, INTERRUPTOR_MS = 1300;
-/** R581 (D516): muda os dados, e só eles: os painéis desenham-nos como no uso real, sem brilhos. Tudo o que aqui muda sai só do instante `ms` do ciclo, e por isso é igual no sniper e no site. */
+/** As verificações a meio de um ponto de controlo: as anteriores já feitas, a de agora a correr. */
+function aVerificar(estado, nome) {
+    const n = NO_BROWSER.indexOf(nome), ponto = estado.pontos.find(p => !p.feito);
+    return { ...estado, situacao: [`A verificar o ponto ${ponto.nome.trim()}`, estado.situacao[1]], prontidao: estado.prontidao.map(p => { const i = NO_BROWSER.indexOf(p.nome); return i < 0 || i > n ? p : i < n ? { ...p, ok: true } : { ...p, aVerificar: true }; }) };
+}
+
+/** R581 (D516): muda os dados, e só eles: os painéis desenham-nos como no uso real. Tudo o que aqui muda sai só do instante `ms` do ciclo, e por isso é igual no sniper e no site. */
 function animar(estado, quadro, msDaApp) {
     const ms = msDaApp % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), ligacao = ligacaoEm(estado.painel.aoVivo.ligacao, ms); // primeiro a ligação: mede as cenas do ciclo
     const leitura = Math.floor(ms / LEITURA_MS) * LEITURA_MS;
@@ -162,9 +175,42 @@ function animar(estado, quadro, msDaApp) {
  * O que o ecrã principal desenha num quadro. `ms`: o instante do ciclo, para o gráfico e os algarismos andarem entre os quadros. `aPedido`: quem tem a conta configurada abriu-a com
  * `/demo`. `noSite`: a página não é o sniper, e a frase não promete teclas. @param {Quadro} quadro @param {{ ms?: number, aPedido?: boolean, noSite?: boolean }} [opcoes]
  */
-export function estadoDoQuadro(quadro, { ms, aPedido = false, noSite = false } = {}) {
+export function estadoDoQuadro(quadro, opcoes = {}) {
+    const estado = semAnimacao(quadro, opcoes);
+    return opcoes.ms === undefined ? estado : { ...estado, animacao: animacaoEm(vivosEm(opcoes.ms), estado, opcoes.ms) };
+}
+
+/** @type {(import('./animacoes.js').Vivo)[] | null} */
+let doCiclo = null;
+/**
+ * R583 (D518): o que acontece no ciclo, com o instante a que acontece. Descobre-se como no uso real, a comparar cada imagem com a anterior: nenhuma animação é da demonstração. As teclas
+ * que acendem são as que levariam ao que se vê: a de um painel que se escolhe, as setas na lista e a das configurações nos interruptores.
+ */
+function acontecimentosDoCiclo() {
+    if (doCiclo) return doCiclo;
+    const ciclo = cicloDaDemonstracao(), instantes = new Set([0]);
+    const total = ciclo.reduce((n, q) => (instantes.add(n), n + q.dura), 0);
+    for (const cada of [LEITURA_MS, CADEIRA_MS, INTERRUPTOR_MS]) for (let ms = 0; ms < total; ms += cada) instantes.add(ms);
+    const achados = /** @type {(import('./animacoes.js').Vivo)[]} */ ([]);
+    let antes = null, teclas = null;
+    for (const inicio of [...instantes].sort((a, b) => a - b)) {
+        const { quadro } = momentoDoCiclo(inicio), estado = semAnimacao(quadro, { ms: inicio }), agora = retratoDe(estado);
+        const daVez = { foco: quadro.foco, alvo: estado.selecionado, interruptores: `${estado.arranqueDeExemplo} ${estado.painel.verificacaoDiaria.ativa}` };
+        const tecla = !teclas ? null : quadro.foco && quadro.foco !== teclas.foco ? String(quadro.foco % 10) : daVez.interruptores !== teclas.interruptores ? 'c' : daVez.alvo !== teclas.alvo ? '↓' : null;
+        achados.push(...[...acontecimentos(antes, agora), ...(tecla ? [{ tipo: 'tecla', chave: tecla }] : [])].map(a => ({ ...a, inicio })));
+        antes = agora; teclas = daVez;
+    }
+    return (doCiclo = achados);
+}
+/** O que ainda se está a mexer no instante `ms`. */
+function vivosEm(ms) {
+    const t = ms % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0);
+    return acontecimentosDoCiclo().filter(v => v.inicio <= t && t < v.inicio + DURACAO_MS[v.tipo]).map(v => ({ ...v, inicio: v.inicio + ms - t }));
+}
+
+function semAnimacao(quadro, { ms, aPedido = false, noSite = false }) {
     const base = { ...estadoDaCli(DIA, quadro.foto), demonstracao: true, emCiclo: true, janela: false, subtitulo: noSite ? NO_SITE : aPedido ? PARA_VOLTAR : PARA_CONFIGURAR }; // sem `janela`: as teclas respondem todas, porque a hora H é inventada
-    const estado = { ...(quadro.teste ? doTeste(base, quadro.teste.passo, ms) : base), consola: LINHAS_PARADAS };
+    const estado = { ...(quadro.teste ? doTeste(base, quadro.teste.passo, ms) : quadro.aVerificar ? aVerificar(base, quadro.aVerificar) : base), consola: LINHAS_PARADAS };
     return ms === undefined ? estado : animar(estado, quadro, ms);
 }
 

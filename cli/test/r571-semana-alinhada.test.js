@@ -35,7 +35,7 @@ for (const [nome, aulas, dias] of [['cinco dias', SEMANA, 5], ['com sábado', SE
                 const margem = xs[0] - 3 - resto, bloco = cs.slice(x - margem, x - margem + passo).filter(c => c.bloco !== undefined);
                 const celula = cs.slice(x, x - margem + passo).map(c => c.c).join(''), sinal = celula.search(/[✓◇]/u);
                 if (sinal >= 0) selos.add(sinal);
-                if (bloco.length) assert.ok(cs[x].c === ' ' ? !celula.replace(/[✓◇▸]/u, '').trim() : true, `${onde}: o texto do bloco começa por baixo do dia: «${celula}»`);
+                if (bloco.length) assert.ok(cs[x].c === ' ' ? !celula.replace(/[✓◇◌]/u, '').trim() : true, `${onde}: o texto do bloco começa por baixo do dia: «${celula}»`);
                 else assert.match(celula.trimEnd(), /^·$/u, `${onde}: a hora livre leva o ponto por baixo do dia: «${celula}»`);
             });
         }

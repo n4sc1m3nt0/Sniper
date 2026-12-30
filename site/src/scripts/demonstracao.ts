@@ -14,11 +14,13 @@ const peca = (nome: string) => raiz?.querySelector<HTMLElement>(`[data-${nome}]`
 const DESENHADOS: Record<string, string> = { '─': 'h', '│': 'v', '╭': 'se', '╮': 'so', '╰': 'ne', '╯': 'no', '━': 'hh', '▌': 'meio', '█': 'b8', '▇': 'b7', '▆': 'b6', '▅': 'b5', '▄': 'b4', '▃': 'b3', '▂': 'b2', '▁': 'b1', '▏': 'cursor', '●': 'cheio', '○': 'vazio', '◉': 'alvo', '▰': 'passo', '▱': 'passo d-oco' };
 
 async function comecar(raiz: HTMLElement) {
-    const { IMAGEM_MS, momentoDoCiclo, quadroDoCiclo, quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
+    const { IMAGEM_MS, criarAnimacao, momentoDoCiclo, quadroDoCiclo, quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
     const terminal = peca('terminal'), ecra = peca('ecra'), guia = peca('guia'), botoes = peca('botoes'), aviso = peca('aviso');
     const etapas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-etapa]')];
     let estado = inicio(), faseVista = '', relogio: number | undefined, celula = 8, alto = 18, vistas: string[] = [], tamanho: Tamanho = { colunas: 120, linhas: 36 };
-    let ciclo: number | null = null, antesDoCiclo = 0, cenaVista = '', descanso: number | undefined, aVista = true; // R577 (D511): sem ninguém a mexer, o terminal mostra o ciclo do sniper; um toque volta ao mesmo ponto
+    let ciclo: number | null = null, antesDoCiclo = 0, cenaVista = '', descanso: number | undefined, aVista = true, animar: number | undefined; // R577 (D511): sem ninguém a mexer, o terminal mostra o ciclo do sniper; um toque volta ao mesmo ponto
+    // R583 (D518): as animações do sniper, com os mesmos acontecimentos
+    const animador = criarAnimacao();
     const calmo = matchMedia('(prefers-reduced-motion: reduce)');
 
     const criar = (tag: string, classe = '', texto = '') => { const n = document.createElement(tag); if (classe) n.className = classe; if (texto) n.textContent = texto; return n; };
@@ -59,7 +61,10 @@ async function comecar(raiz: HTMLElement) {
         if (antes !== `${celula} ${tamanho.colunas}`) vistas = [];
         ecra.style.fontSize = `${celula / 0.6}px`; ecra.style.lineHeight = `${alto}px`;
         ecra.style.setProperty('--celula', `${celula}px`); ecra.style.setProperty('--alto', `${alto}px`); ecra.style.setProperty('--largura', `${tamanho.colunas * celula}px`);
-        const linhas = (ciclo === null ? quadroDe(estado, tamanho) : quadroDoCiclo(momentoDoCiclo(ciclo).quadro, tamanho, ciclo)).split('\n');
+        clearTimeout(animar);
+        const animacao = ciclo === null && !calmo.matches ? animador.em(estado, performance.now()) : undefined;
+        if (animacao && animacao.espera !== null && aVista) animar = window.setTimeout(pintar, Math.max(IMAGEM_MS, animacao.espera));
+        const linhas = (ciclo === null ? quadroDe(estado, tamanho, undefined, animacao) : quadroDoCiclo(momentoDoCiclo(ciclo).quadro, tamanho, ciclo)).split('\n');
         while (linhas.length < tamanho.linhas) linhas.push('');
         const pedacos = linhasDoQuadro(linhas.join('\n')) as Pedaco[][];
         while (ecra.children.length > linhas.length) ecra.lastElementChild?.remove();
@@ -125,7 +130,7 @@ async function comecar(raiz: HTMLElement) {
         const ms = espera(estado);
         if (ms !== null) relogio = window.setTimeout(() => { estado = passar(estado); mostrar(); }, ms);
     };
-    const premir = (t: string) => { if (ciclo !== null) { voltar(); return; } estado = premirNoEcra(estado, t, tamanho); mostrar(); };
+    const premir = (t: string) => { if (ciclo !== null) { voltar(); return; } animador.premir(t, performance.now()); estado = premirNoEcra(estado, t, tamanho); mostrar(); };
 
     raiz.addEventListener('click', evento => {
         if (!(evento.target instanceof Element)) return;
@@ -151,7 +156,7 @@ async function comecar(raiz: HTMLElement) {
     let largura = 0;
     new ResizeObserver(() => { if (ecra.clientWidth !== largura) { largura = ecra.clientWidth; pintar(); } }).observe(ecra);
 
-    new IntersectionObserver(([e]) => { aVista = e.isIntersecting; }).observe(terminal);
+    new IntersectionObserver(([e]) => { const antes = aVista; aVista = e.isIntersecting; if (aVista && !antes && ciclo === null) pintar(); }).observe(terminal);
     window.addEventListener('keydown', evento => { if (ciclo === null || evento.ctrlKey || evento.metaKey || evento.altKey || ['Tab', 'Shift', 'Enter', ' '].includes(evento.key)) return; evento.preventDefault(); voltar(); }); // R578: também sem o terminal selecionado; o Enter e o espaço são do botão que tiver o foco
     for (const nome of ['pointermove', 'keydown', 'wheel'] as const) window.addEventListener(nome, () => { if (ciclo === null) descansar(); }, { passive: true }); // quem está a ler a página não é interrompido
     ecra.replaceChildren();

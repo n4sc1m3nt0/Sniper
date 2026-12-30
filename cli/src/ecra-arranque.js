@@ -3,6 +3,7 @@
 // Só recebem «sim ou não» sobre as credenciais, nunca valores do `.env` (D106). Os passos e a regra de quando aparecem são os de `onboarding.js`.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
+import { LetraDaTecla } from './tecla-acesa.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, comIA as realcarIA, PequenoDemais, cabeNoMinimo, raizDoEcra, quebrarEmLinhas, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { passosDoOnboarding, tituloDosPassos } from './onboarding.js';
@@ -66,7 +67,7 @@ export function BarraDePassos({ passos, atual }) {
 }
 
 export function Rodape({ teclas }) {
-    return h(Box, { paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`)))));
+    return h(Box, { paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(LetraDaTecla, { tecla: t }), h(Text, { color: T.secundario }, ` ${nome}`)))));
 }
 
 export const branco = chave => h(Box, { key: chave, paddingX: 1 }, h(Text, null, ' '));

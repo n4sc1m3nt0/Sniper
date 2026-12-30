@@ -257,6 +257,15 @@ test('contrato com o núcleo: do arranque ao fim, o que o escritor real grava é
     assert.equal(falhou.selo.texto, 'NÃO PRONTO');
     assert.match(falhou.titulo, /Monitor e avisos/);
     assert.deepEqual(falhou.prontidao.map(p => p.ok), [true, true, null, null, null, false]);
+    // R583 (D518): a verificação que está a correr vê-se em curso, só durante os pontos de controlo e com o agendador vivo
+    const emCurso = lido => lido.prontidao.filter(p => p.aVerificar).map(p => p.nome);
+    escritor.atualizar({ aVerificar: ['Horários'] });
+    assert.deepEqual(emCurso(ler(ANTES)), ['Horários']);
+    assert.deepEqual(emCurso(lerDadosReais({ caminhoAgendador: caminho, caminhoEstado, caminhoRegisto, agora: ANTES, fuso: 'UTC', pidVivo: () => false })), []);
+    escritor.atualizar({ fase: 'espera' });
+    assert.deepEqual(emCurso(ler(ANTES)), []);
+    escritor.atualizar({ aVerificar: [], fase: 'pontos' });
+    assert.deepEqual(emCurso(ler(ANTES)), []);
     escritor.atualizar({ prontidao: TRES_OK, pontos: PONTOS(true) });
     const espera = ler(ANTES);
     assert.equal(espera.selo.texto, 'A AGUARDAR');

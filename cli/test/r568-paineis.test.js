@@ -56,7 +56,7 @@ test('568: uma ligação que já acabou não passa por estar em direto', () => {
     assert.match(q, /3 Ligação ─+ às 14:05 ─╮/);
     assert.match(q, /Ritmo +sem corrida/);
     assert.doesNotMatch(q, /3 Ligação ─+ em direto|máximo/);
-    assert.match(desenhar(comPainel('espera', { aoVivo: { ...p.aoVivo, ensaio: true } })), /3 Ligação ─+ ensaio/);
+    assert.match(desenhar(comPainel('espera', { aoVivo: { ...p.aoVivo, ensaio: true } })), /3 Ligação ─+ ● ensaio/);
 });
 
 test('568: as cadeiras da configuração veem-se antes de o agendador ter estado delas, pela ordem da configuração, e a escolhida não muda', () => {
@@ -75,7 +75,7 @@ test('568: as cadeiras da configuração veem-se antes de o agendador ter estado
 test('568: a etapa em curso vê-se na linha da cadeira, e só com a corrida viva', () => {
     const p = painelDeDemonstracao(porId('espera'));
     p.cadeiras[1].etapa = 'gravar';
-    assert.match(desenhar(juntarPainel(porId('espera'), p)), /▸ CB .*a gravar/);
+    assert.match(desenhar(juntarPainel(porId('espera'), p)), /◌ CB .*a gravar/);
     assert.match(desenhar(juntarPainel(porId('espera'), { ...p, aoVivo: { ...p.aoVivo, ativo: false } })), /○ CB .*em mira/);
 });
 

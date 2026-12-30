@@ -146,7 +146,7 @@ Português de Portugal, frases curtas, verbos de ação. Um erro diz o que acont
 
 > Revisto na R119 (ver «Direção visual revista»): o código ainda segue este texto (a ordem está no ROADMAP, D120 e D127).
 
-Um indicador de progresso e a contagem. Nada pisca. Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176); desde a R578 (D512), o gráfico da ligação e a demonstração vão até 30. Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (na R128 o arco `◜◝◞◟`, hoje o spinner de pontos, e o brilho em negrito, para se ver sem cor); só o ensaio a correr tem «a trabalhar». **R160 (D177):** o arco dá lugar ao spinner de pontos, o brilho fica. **R159 (D176):** o ritmo é de 10 por segundo em qualquer modo (a D131, 1 por segundo no dia D, caiu).
+Desde a R583 (D518), o ecrã principal tem sete animações, cada uma ligada a um acontecimento e com menos de um segundo (`cli/src/animacoes.js`): contagem, semana, sequência, vagas, verificações, teclas e ligação (o ponto do título, a única coisa que pisca). Sem reflexos nos painéis. O que está em curso mostra o spinner, ou `◌` com `--no-motion`. Antes disso: Atualização ao vivo no máximo 10 vezes por segundo, em qualquer modo (D176); desde a R578 (D512), o gráfico da ligação e a demonstração vão até 30. Sem movimento fora de um terminal interativo ou com `--no-motion`. **Feito na R128:** `cli/src/movimento.js` (na R128 o arco `◜◝◞◟`, hoje o spinner de pontos, e o brilho em negrito, para se ver sem cor); só o ensaio a correr tem «a trabalhar». **R160 (D177):** o arco dá lugar ao spinner de pontos, o brilho fica. **R159 (D176):** o ritmo é de 10 por segundo em qualquer modo (a D131, 1 por segundo no dia D, caiu).
 
 ## Como se verifica
 

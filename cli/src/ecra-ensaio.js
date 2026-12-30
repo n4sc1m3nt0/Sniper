@@ -6,7 +6,8 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, usePaste } from 'ink';
 import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { ASPETO as T } from './aspeto.js';
+import { LetraDaTecla } from './tecla-acesa.js';
+import { ASPETO as T, REFLEXO } from './aspeto.js';
 import { Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { resumoDoEnsaio, ucAEnsaiar, semHora } from './ensaio.js';
 import { fotogramaDosPontos, segmentosDoBrilho, useFotograma, intervaloDeMovimento } from './movimento.js';
@@ -17,7 +18,7 @@ const PEDIDO_DO_SIM = 'sim';
 const LINHAS_FIXAS = 6; // cabeçalho (2), linha em branco, título, rodapé e uma de folga
 const SIMBOLO = { ok: ['✓', T.sucesso], 'ja-inscrito': ['○', T.secundario], falhou: ['✗', T.vermelho] };
 
-export const Tecla = ({ tecla, texto }) => h(Text, null, h(Text, { color: T.marca }, tecla), h(Text, { color: T.secundario }, ` ${texto}   `));
+export const Tecla = ({ tecla, texto }) => h(Text, null, h(LetraDaTecla, { tecla }), h(Text, { color: T.secundario }, ` ${texto}   `));
 export const linha = (chave, cor, texto) => h(Box, { key: chave, paddingX: 1 }, h(Text, { color: cor, wrap: 'wrap' }, texto));
 export const titulo = (nome, interior) => h(Box, { key: 'titulo', paddingX: 1 }, h(Titulo, { nome, largura: interior }));
 const registoEm = (registo, n, chave = 'registo') => registo.slice(-n).map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: 1 }, h(Text, { color: T.secundario, wrap: 'truncate-end' }, semHora(l))));
@@ -41,7 +42,7 @@ function ACorrer({ registo, fotograma, semMovimento, interior, espaco }) {
         titulo('Ensaio · a correr', interior),
         h(Box, { key: 'spinner', paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
             h(Text, { color: T.vermelho }, `${fotogramaDosPontos(n)} `),
-            ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? T.texto : T.dados, bold: s.brilho }, s.texto)))),
+            ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? REFLEXO : T.dados, bold: s.brilho }, s.texto)))),
         h(Box, { key: 'tr', paddingX: 1 }, h(Titulo, { nome: 'Registo', largura: interior })),
         ...registoEm(registo, Math.max(1, espaco - 2))
     ];

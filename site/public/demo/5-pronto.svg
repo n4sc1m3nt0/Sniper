@@ -420,7 +420,7 @@
 <rect x="23.7" y="414" width="1" height="18" fill="#3c3c44"/>
 <text x="95.6" y="427" fill="#e6e6e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
 <text x="112.4" y="427" fill="#9a9aa2" textLength="84.0" lengthAdjust="spacingAndGlyphs">confirmada</text>
-<text x="221.6" y="427" fill="#e6e6e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">▸</text>
+<path d="M223.7 416.25h0M223.7 420.75h0M227.9 416.25h0" fill="none" stroke="#e6e6e8" stroke-width="3.1" stroke-linecap="round"/>
 <text x="238.4" y="427" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
 <text x="263.6" y="427" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">curso</text>
 <rect x="544.5" y="414" width="1" height="18" fill="#3c3c44"/>

@@ -250,7 +250,8 @@ async function correrCiclo({ config, ciclo, indice, total, proximoAlvoMs = null,
             const devo = volta === 1 || credenciaisNovas || (loginRecusadoCom === null && falhadas.length > 0 && agora() - ultimaVezNoBrowser >= TEMPOS.repetirNoBrowserMs);
             if (devo && restaMs < TEMPOS.minimoParaOBrowserMs) log('Sem tempo para verificar a sessão e as páginas antes do aquecimento; o próprio aquecimento entra na conta.');
             else if (devo) {
-                const detalhe = await executarVerificacoesDetalhe({ log, linha: texto => log(`  ${texto}`), node: caminhoDoNode(), env, prazoMs: restaMs, ...(volta === 1 || credenciaisNovas ? {} : { so: falhadas }) });
+                const detalhe = await executarVerificacoesDetalhe({ log, linha: texto => log(`  ${texto}`), node: caminhoDoNode(), env, prazoMs: restaMs, aoComecar: nome => { estadoAgendador.atualizar({ aVerificar: [nome] }); }, aoAcabar: v => marcarProntidao(v.nome, v.ok), ...(volta === 1 || credenciaisNovas ? {} : { so: falhadas }) });
+                estadoAgendador.atualizar({ aVerificar: [] });
                 for (const v of detalhe.verificacoes) { noBrowser.set(v.nome, v.ok); marcarProntidao(v.nome, v.ok); }
                 marcarVerificacoes(detalhe.verificacoes.map(({ nome, ok }) => ({ nome, ok })));
                 loginRecusadoCom = detalhe.loginRecusado ? chaveDoLogin(env) : null;

@@ -2,6 +2,8 @@
 import { createElement as h, useContext, useEffect, useRef } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
+import { useAnimacao } from './animacoes.js';
+import { LetraDaTecla, TeclaAcesaContext } from './tecla-acesa.js';
 import { Paineis, disporPaineis, lugaresDosAlvos, pedidoDosPaineis } from './paineis.js';
 import { Cabecalho, SinalDoIAContext, quebrarEmLinhas, raizDoEcra, nomeDaTecla, TextoIA, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { alvosVisiveis } from './ecra-detalhes.js';
@@ -53,7 +55,7 @@ export function versaoNoRodape({ teclas, escondidas, largura, versao, versaoNova
 function Rodape({ janela, vivas, compacto = false, comAlvos = false, largura = Infinity, noPainel = [], versao = '', versaoNova = null, comDez = false }) {
     const { teclas, escondidas, entre } = teclasDoRodape({ janela, vivas, compacto, comAlvos, largura, noPainel });
     const marca = versaoNoRodape({ entre, teclas, escondidas, largura, versao, versaoNova });
-    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(Text, { color: T.marca }, comDez && t === '1-7' ? '0-9' : t), ' ', nomeDaTecla(t, nome))),
+    const linha = h(Text, { wrap: 'truncate-end' }, teclas.map(([t, nome], i) => h(Text, { key: t }, i ? ' '.repeat(entre) : '', h(LetraDaTecla, { tecla: comDez && t === '1-7' ? '0-9' : t }), ' ', nomeDaTecla(t, nome))),
         escondidas.length ? h(Text, { key: 'porque', color: T.secundario }, `  ${escondidas.join(' ')}${AVISO_DAS_ESCONDIDAS}`) : null);
     return marca ? h(Box, { flexGrow: 1 }, h(Box, { flexGrow: 1 }, linha), h(Text, { color: marca.nova ? T.aviso : T.secundario }, `  ${marca.texto}`)) : linha;
 }
@@ -183,7 +185,9 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
 
 /** R577: `apagados`, os painéis que o teste da demonstração ainda não acendeu.
  * O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
-export function EcraEstado({ estado, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, apagados = undefined, semMovimento = true }) {
+export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, apagados = undefined, semMovimento = true }) {
+    // R583 (D518): a demonstração traz a animação do instante dela; no uso real sai do que mudou desde a imagem anterior
+    const animacao = useAnimacao(recebido, !semMovimento && !recebido.animacao), estado = recebido.animacao ? recebido : { ...recebido, animacao }, daApp = useContext(TeclaAcesaContext);
     const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
     const automacao = useContext(SinalDoIAContext) === true, consola = estado.consola ?? consolaReal; // R580: na demonstração a consola também é de exemplo
     const { compacto, filas } = medidasDoEstado({ estado, colunas, linhas, comConsola: Boolean(consola), foco, zoom });
@@ -194,12 +198,12 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola: consolaRea
     if (pequeno) return h(EcraMinimo, { estado, colunas, linhas });
     const comFoco = foco && !estado.emCiclo; // R577: no ciclo da demonstração, o painel em destaque não está escolhido: valem as teclas de sempre
     const sozinho = filas.length === 1 && filas[0].length === 1, { nota, linhas: mensagens } = mensagensDoEstado({ estado, colunas, linhas });
-    return h(Box, raizDoEcra({ colunas, linhas }),
+    return h(TeclaAcesaContext.Provider, { value: recebido.animacao?.tecla ?? daApp }, h(Box, raizDoEcra({ colunas, linhas }),
         ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
         ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, apagados }),
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco
-            ? h(Text, { wrap: 'truncate-end' }, ...teclasDoFoco(sozinho, colunas - 2).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(Text, { color: T.marca }, k), ' ', h(Text, { color: T.secundario }, nome))))
-            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova, comDez: filas.flat().some(p => p.n === 10) }))));
+            ? h(Text, { wrap: 'truncate-end' }, ...teclasDoFoco(sozinho, colunas - 2).map(([k, nome], i) => h(Text, { key: k }, i ? '   ' : '', h(LetraDaTecla, { tecla: k }), ' ', h(Text, { color: T.secundario }, nome))))
+            : h(Rodape, { janela: estado.janela, vivas, compacto, comAlvos: estado.alvos.length > 0, largura: colunas - 2, noPainel: controlosAVista(controlos, filas).map(c => c.tecla), versao, versaoNova, comDez: filas.flat().some(p => p.n === 10) })))));
 }
 

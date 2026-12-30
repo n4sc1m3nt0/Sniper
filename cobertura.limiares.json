@@ -6,6 +6,11 @@
       "ramos": 100,
       "ramosCobertos": 16
     },
+    "cli/src/animacoes.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 85
+    },
     "cli/src/ao-vivo.js": {
       "linhas": 100,
       "ramos": 100,
@@ -365,6 +370,11 @@
       "linhas": 100,
       "ramos": 100,
       "ramosCobertos": 27
+    },
+    "cli/src/tecla-acesa.js": {
+      "linhas": 100,
+      "ramos": 100,
+      "ramosCobertos": 36
     },
     "cli/src/tema.js": {
       "linhas": 100,

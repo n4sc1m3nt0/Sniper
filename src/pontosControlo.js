@@ -95,11 +95,12 @@ const VERIFICACOES = [
  * R154 (D135): corre as verificações (Sessão, Horários, Página) todas, sem parar à primeira falha, e guarda o resultado de cada uma, para o ecrã
  * poder dizer quais falharam. R545: a exceção é o login recusado: as outras duas só repetiam a mesma palavra-passe errada.
  * @param {{ correr?: (comando: string, args: string[], opcoes: { env?: Record<string, string | undefined>, prazoMs?: number, linha?: ((texto: string) => void) | null }) => Promise<{ status: number | null, error?: Error | null }>,
- *   log?: (texto: string) => void, node?: string, env?: Record<string, string | undefined>, prazoMs?: number, agora?: () => number, linha?: ((texto: string) => void) | null, so?: string[] }} [opcoes]
+ *   log?: (texto: string) => void, node?: string, env?: Record<string, string | undefined>, prazoMs?: number, agora?: () => number, linha?: ((texto: string) => void) | null, so?: string[], aoComecar?: (nome: string) => void, aoAcabar?: (v: { nome: string, ok: boolean }) => void }} [opcoes]
+ *   `aoComecar`, `aoAcabar` (R583): para o ecrã mostrar qual está a correr; se rebentarem, a verificação segue
  *   `so`: só estas verificações (as que faltam); `prazoMs`: o tempo para todas juntas
  * @returns {Promise<{ ok: boolean, verificacoes: Array<{ nome: string, ok: boolean }>, loginRecusado: boolean }>}
  */
-async function executarVerificacoesDetalhe({ correr = correrComando, log = console.log, node = process.execPath, env, prazoMs, agora = () => performance.now(), linha = null, so } = {}) {
+async function executarVerificacoesDetalhe({ correr = correrComando, log = console.log, node = process.execPath, env, prazoMs, agora = () => performance.now(), linha = null, so, aoComecar = () => {}, aoAcabar = () => {} } = {}) {
     const fim = Number.isFinite(prazoMs) ? agora() + Number(prazoMs) : null;
     const verificacoes = [];
     let loginRecusado = false;
@@ -107,6 +108,7 @@ async function executarVerificacoesDetalhe({ correr = correrComando, log = conso
         if (so && !so.includes(rotulo)) continue;
         if (loginRecusado) { log(`FALHA: ${nome} (não correu: o login foi recusado)`); verificacoes.push({ nome: rotulo, ok: false }); continue; }
         let resultado;
+        try { aoComecar(rotulo); } catch (_) { /* só informa */ }
         try { resultado = await correr(node, args, { env, linha, ...(fim === null ? {} : { prazoMs: Math.max(0, fim - agora()) }) }); }
         catch (error) { resultado = { status: null, error: /** @type {Error} */ (error) }; }
         const ok = !resultado.error && resultado.status === 0;
@@ -114,6 +116,7 @@ async function executarVerificacoesDetalhe({ correr = correrComando, log = conso
         if (ok) log(`OK: ${nome}`);
         else log(`FALHA: ${nome}${resultado.error ? ` (${resultado.error.message})` : loginRecusado ? ' (o site recusou o login)' : ` (código ${resultado.status})`}`);
         verificacoes.push({ nome: rotulo, ok });
+        try { aoAcabar({ nome: rotulo, ok }); } catch (_) { /* só informa */ }
     }
     return { ok: verificacoes.every(v => v.ok), verificacoes, loginRecusado };
 }

@@ -8,7 +8,7 @@ import { createElement as h, Fragment, useEffect, useReducer, useRef } from 'rea
 import { Box, Text, usePaste } from 'ink';
 import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
+import { ASPETO as T, CORES_DAS_UCS, REFLEXO } from './aspeto.js';
 import { caber } from './paineis.js';
 import { FaixaContext, Titulo, Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, comIA, quebrarEmLinhas, pintar, Corpo, Painel, Interruptor, Medidor, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { semHora } from './ensaio.js';
@@ -97,7 +97,7 @@ function ALer({ registo, fotograma, semMovimento, interior, nome = 'iA · a ler 
         titulo(nome, interior),
         h(Box, { key: 'spinner', paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
             h(Text, { color: T.vermelho }, `${fotogramaDosPontos(n)} `),
-            ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? T.texto : T.dados, bold: s.brilho }, s.texto))))
+            ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? REFLEXO : T.dados, bold: s.brilho }, s.texto))))
     ];
 }
 

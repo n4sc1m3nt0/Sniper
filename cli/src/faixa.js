@@ -3,6 +3,7 @@
 import { createElement as h, useLayoutEffect, useRef, useState } from 'react';
 import { Box, measureElement } from 'ink';
 import { MIN_COLUNAS, FaixaContext, definirGaveta } from './pecas.js';
+import { useAnimacao } from './animacoes.js';
 import { Paineis, disporPaineis, pedidoDosPaineis } from './paineis.js';
 
 const JANELA_GRANDE = 46, FAIXA_MINIMA = 12, ECRA_NO_MAXIMO = 34;
@@ -37,13 +38,14 @@ export function filasDaFaixa({ estado, colunas, altura, comConsola = false }) {
     });
 }
 
-function FaixaAoVivo({ estado, consola, colunas, altura }) {
+function FaixaAoVivo({ estado: recebido, consola, colunas, altura, semMovimento }) {
+    const animacao = useAnimacao(recebido, !semMovimento), estado = { ...recebido, animacao };
     const refs = useRef({ alvos: { current: null }, controlos: { current: null }, paineis: new Map() });
-    return h(Box, { flexDirection: 'column', height: altura, flexShrink: 0 }, h(Paineis, { filas: filasDaFaixa({ estado, colunas, altura, comConsola: Boolean(consola) }), refs: refs.current, estado, consola, semMovimento: true, semNumeros: true }));
+    return h(Box, { flexDirection: 'column', height: altura, flexShrink: 0 }, h(Paineis, { filas: filasDaFaixa({ estado, colunas, altura, comConsola: Boolean(consola) }), refs: refs.current, estado, consola, semMovimento, semNumeros: true }));
 }
 
 /** O ecrã aberto e, numa janela grande, os painéis ao vivo com as linhas que ele não usa. `desenhar` recebe o tamanho que o ecrã pode ocupar. */
-export function ComFaixa({ ecra, estado, consola, colunas, linhas, desenhar }) {
+export function ComFaixa({ ecra, estado, consola, colunas, linhas, semMovimento = true, desenhar }) {
     const maximo = maximoDoEcra({ ecra, estado, colunas, linhas }), no = useRef(null);
     const [medida, definirMedida] = useState(/** @type {{ ecra: any, altura: number | null }} */ ({ ecra, altura: null }));
     const altura = medida.ecra === ecra ? medida.altura : null, daFaixa = maximo === null ? 0 : linhas - Math.min(maximo, altura ?? 24);
@@ -55,6 +57,6 @@ export function ComFaixa({ ecra, estado, consola, colunas, linhas, desenhar }) {
     });
     useLayoutEffect(() => () => definirGaveta(null), []);
     if (maximo === null) return desenhar({ colunas, linhas });
-    return h(FaixaContext.Provider, { value: h(FaixaAoVivo, { estado, consola, colunas, altura: daFaixa }) }, h(Box, { flexDirection: 'column', height: linhas, width: colunas, overflow: 'hidden' },
+    return h(FaixaContext.Provider, { value: h(FaixaAoVivo, { estado, consola, colunas, altura: daFaixa, semMovimento }) }, h(Box, { flexDirection: 'column', height: linhas, width: colunas, overflow: 'hidden' },
         h(Box, { ref: no, flexDirection: 'column', flexShrink: 0 }, desenhar({ colunas, linhas: maximo }))));
 }

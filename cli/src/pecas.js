@@ -4,6 +4,7 @@ import { createElement as h, cloneElement, createContext, useContext } from 'rea
 import { Box, Text } from 'ink';
 import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS, FUNDOS_EM_CURSO, FUNDO_DA_CHAVE, FUNDO_DA_CHAVE_DO_IA } from './aspeto.js';
 import { NOMES_DO_IA } from './trilho.js';
+import { LetraDaTecla, TeclaAcesaContext, estaAcesa } from './tecla-acesa.js';
 
 /** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
 export const COR_DO_ESTADO = { assegurado: T.sucesso, incerto: T.aviso, falhado: T.vermelho, simulado: T.dados, 'em mira': T.secundario };
@@ -37,20 +38,20 @@ const aCaber = (s, n) => (comprimento(s) > n ? `${[...String(s)].slice(0, Math.m
 
 /**
  * R568 (D502): um painel, com o título na borda de cima. O Ink não escreve nas bordas: a linha de cima é um `Text` e a caixa dispensa a dela. Sem `altura` tem a do
- * conteúdo; com `cresce` fica com o lugar que sobrar. `folga`: as colunas entre a borda e o texto (0 quando cada linha já traz a sua).
+ * conteúdo; `ponto` (R583): antes da nota, aceso ou apagado, enquanto há uma ligação em curso; com `cresce` fica com o lugar que sobrar. `folga`: as colunas entre a borda e o texto (0 quando cada linha já traz a sua).
  */
-export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cresce = false, folga = 1, foco = false, tom = undefined, ia = false, apagado = false, children = undefined }) {
+export function Painel({ n = 0, nome, nota = '', largura, altura = undefined, cresce = false, folga = 1, foco = false, tom = undefined, ia = false, apagado = false, ponto = undefined, children = undefined }) {
     const cor = foco ? T.marca : tom === 'ia' ? T.ia : tom ?? T.linha;
     const escrito = aCaber(nome, Math.max(1, largura - (n ? 2 : 0) - 7));
     const cabeca = (n ? 2 : 0) + comprimento(escrito);
-    const espaco = Math.max(0, largura - cabeca - 9);
+    const comPonto = ponto !== undefined && largura - cabeca - 11 >= comprimento(nota) && nota ? 2 : 0, espaco = Math.max(0, largura - cabeca - 9 - comPonto);
     const anotada = nota && espaco > 3 ? aCaber(nota, espaco) : '';
-    const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 : 0) - 6);
+    const traco = Math.max(0, largura - cabeca - (anotada ? comprimento(anotada) + 2 + comPonto : 0) - 6);
     const tamanho = cresce ? { flexGrow: 1, flexShrink: 1, flexBasis: doQuePrecisa(), minHeight: 3 } : { height: altura, flexShrink: 0 };
     return h(Box, { flexDirection: 'column', width: largura, ...tamanho },
-        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(Text, { color: foco ? T.marca : apagado ? T.linha : T.secundario }, `${n % 10} `) : '',
+        h(Text, { wrap: 'truncate-end' }, h(Text, { color: cor }, '╭─ '), n ? h(LetraDaTecla, { tecla: String(n % 10), color: foco ? T.marca : apagado ? T.linha : T.secundario }) : '', n ? ' ' : '',
             ia ? h(TextoIA, { negrito: true }, escrito) : h(Text, { color: apagado ? T.linha : T.marca, bold: !apagado }, escrito), h(Text, { color: cor }, ` ${'─'.repeat(traco)}`),
-            anotada ? h(Text, { color: /^\d+\/\d+/.test(anotada) ? T.texto : T.secundario }, ` ${anotada} `) : '', h(Text, { color: cor }, '─╮')),
+            anotada && comPonto ? h(Text, { color: ponto ? T.sucesso : T.linha }, ' ●') : '', anotada ? h(Text, { color: /^\d+\/\d+/.test(anotada) ? T.texto : T.secundario }, ` ${anotada} `) : '', h(Text, { color: cor }, '─╮')),
         h(Box, { flexDirection: 'column', width: largura, ...(altura === undefined ? { flexGrow: 1, flexShrink: 1 } : { height: altura - 1 }), borderStyle: 'round', borderTop: false, borderColor: cor, borderBackgroundColor: T.fundo, paddingX: folga, overflow: 'hidden' },
             h(Box, { flexDirection: 'column', flexShrink: 0 }, children)));
 }
@@ -213,7 +214,7 @@ export function RodapeDeLeitura({ vivas = new Set(['?', 'd', '/', 'Ctrl+C']), ja
     const abrem = [['?', 'ajuda'], ['d', 'detalhes'], ['/', 'comandos'], ['e', 'ensaio'], ['i', 'iA']]
         .filter(([t]) => t !== atual && vivas.has(t) && !(janela && (t === 'e' || t === 'i')));
     const pares = [['Esc', 'fechar'], ...abrem, ['Ctrl+C', 'sair']];
-    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(Text, { color: T.marca }, t), ' ', nomeDaTecla(t, nome))));
+    return h(Text, { wrap: 'truncate-end' }, pares.map(([t, nome], i) => h(Text, { key: t }, i ? '  ' : '', h(LetraDaTecla, { tecla: t }), ' ', nomeDaTecla(t, nome))));
 }
 
 /** R571 (D505): o tamanho a partir do qual um ecrã se desenha. No terminal são 80×24; a demonstração do site, num telemóvel, desenha os mesmos ecrãs mais estreitos. */
@@ -237,7 +238,10 @@ export function Medidor({ valor, maximo, largura, cor }) {
 export const Interruptor = ({ ligado }) => h(Text, { color: ligado ? T.sucesso : T.secundario }, ligado ? '━● ligado' : '●━ desligado');
 
 /** R570 (D504): uma tecla em destaque, com o fundo da marca esbatido. */
-export const Chave = ({ tecla }) => (tecla === 'i' ? h(TextoIA, { negrito: true, backgroundColor: FUNDO_DA_CHAVE_DO_IA }, ' i ') : h(Text, { color: T.marca, backgroundColor: FUNDO_DA_CHAVE, bold: true }, ` ${tecla} `));
+export function Chave({ tecla }) {
+    const acesa = estaAcesa(tecla, useContext(TeclaAcesaContext));
+    return tecla === 'i' && !acesa ? h(TextoIA, { negrito: true, backgroundColor: FUNDO_DA_CHAVE_DO_IA }, ' i ') : h(LetraDaTecla, { tecla, backgroundColor: FUNDO_DA_CHAVE, bold: true }, ` ${tecla} `);
+}
 
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
 /** Um pedaço de uma linha do `grelha.js`: os blocos cheios escrevem-se a escuro, os que estão em curso a claro. */

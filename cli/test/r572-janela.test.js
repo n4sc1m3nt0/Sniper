@@ -80,14 +80,16 @@ test('572: enquanto uma resposta entra, a curva desliza até ela', () => {
 test('572: no ecrã a curva move-se com a corrida viva, para quando acaba de entrar, e fica quieta com o movimento reduzido', async () => {
     const com = (n, ativo = true) => { const e = structuredClone(estadoDe('incerta')); e.painel.aoVivo.ativo = ativo; e.painel.aoVivo.ligacao.amostras = Array.from({ length: n }, (_, i) => ({ em: `2026-02-10T16:46:${String(i).padStart(2, '0')}.000Z`, ms: 80 + 30 * Math.sin(i / 2), estado: 200 })); return e; };
     const no = (n, semMovimento, ativo) => h(EcraEstado, { estado: com(n, ativo), colunas: 140, linhas: 45, vivas: VIVAS, semMovimento });
+    const curvaDe = q => painelDe(semCor(q), 'Ligação').linhas.slice(1, -3).join('\n');
     for (const [semMovimento, ativo, mexe] of [[false, true, true], [true, true, false], [false, false, false]]) {
         const a = render(no(40, semMovimento, ativo));
         try {
             await esperar(30); a.frames.length = 0; a.rerender(no(41, semMovimento, ativo)); await esperar(1300);
-            const curvas = new Set(a.frames.map(q => painelDe(semCor(q), 'Ligação').linhas.slice(1, -3).join('\n')));
+            const curvas = new Set(a.frames.map(curvaDe));
             assert.ok(mexe ? curvas.size >= 4 : curvas.size === 1, `${semMovimento} ${ativo}: ${curvas.size}`);
-            assert.equal(a.lastFrame(), cru(com(41, ativo), 140, 45), 'acaba no desenho certo');
-            const quietos = a.frames.length; await esperar(350); assert.equal(a.frames.length, quietos, 'parada, não redesenha');
+            assert.equal(semCor(a.lastFrame()).replace(/[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] em curso/, '◌ em curso'), semCor(cru(com(41, ativo), 140, 45)), 'acaba no desenho certo');
+            const quietos = a.frames.length, acabada = curvaDe(a.lastFrame()); await esperar(350); // R583: com a ligação em curso só o ponto do título pisca
+            assert.ok(a.frames.length - quietos <= (ativo && !semMovimento ? 2 : 0) && a.frames.slice(quietos).every(q => curvaDe(q) === acabada), 'parada, não redesenha');
         } finally { a.unmount(); }
     }
 });
@@ -106,7 +108,7 @@ test('572: a sequência: antes da abertura, a ordem das turmas; depois, o tempo 
     assert.ok(antes.linhas.some(l => /^CA +T2 → T1 → T4$/.test(l)), antes.texto);
     const dia = motor.irPara('hora'), g = motor.guiao(dia), no = i => painelDe(semCor(cru(motor.estadoDaCli({ ...dia, instante: i }), 216, 62)), 'Sequência');
     const meio = no(g.findIndex(f => f.emCurso?.etapa === 'gravar'));
-    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^CA +\+0,0 s +\+0,0 s +\+1,0 s +▸ +·$/); assert.match(meio.linhas[2], /^CB +· +· +· +· +·$/);
+    assert.match(meio.linhas[0], /^cadeira +abrir +marcar +gravar +confirmar +pronta$/); assert.match(meio.linhas[1], /^CA +\+0,0 s +\+0,0 s +\+1,0 s +◌ +·$/); assert.match(meio.linhas[2], /^CB +· +· +· +· +·$/);
     assert.match(no(g.length - 1).texto, /Da abertura à última confirmação \d+,\d s/);
 });
 

@@ -41,7 +41,8 @@
 <rect x="792.8" y="98.5" width="8.4" height="1" fill="#3c3c44"/>
 <text x="809.6" y="103" fill="#9a9aa2" textLength="8.4" lengthAdjust="spacingAndGlyphs">3</text>
 <text x="826.4" y="103" fill="#f0386b" font-weight="700" textLength="58.8" lengthAdjust="spacingAndGlyphs">Ligação</text>
-<rect x="893.6" y="98.5" width="25.2" height="1" fill="#3c3c44"/>
+<rect x="893.6" y="98.5" width="8.4" height="1" fill="#3c3c44"/>
+<circle cx="914.6" cy="99" r="3.6" fill="#5fd38a"/>
 <text x="927.2" y="103" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
 <text x="952.4" y="103" fill="#9a9aa2" textLength="50.4" lengthAdjust="spacingAndGlyphs">direto</text>
 <rect x="1011.2" y="98.5" width="8.4" height="1" fill="#3c3c44"/>
@@ -433,7 +434,7 @@
 <rect x="23.7" y="414" width="1" height="18" fill="#3c3c44"/>
 <text x="95.6" y="427" fill="#e6e6e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">✓</text>
 <text x="112.4" y="427" fill="#9a9aa2" textLength="84.0" lengthAdjust="spacingAndGlyphs">confirmada</text>
-<text x="221.6" y="427" fill="#e6e6e8" textLength="8.4" lengthAdjust="spacingAndGlyphs">▸</text>
+<path d="M223.7 416.25h0M223.7 420.75h0M227.9 416.25h0" fill="none" stroke="#e6e6e8" stroke-width="3.1" stroke-linecap="round"/>
 <text x="238.4" y="427" fill="#9a9aa2" textLength="16.8" lengthAdjust="spacingAndGlyphs">em</text>
 <text x="263.6" y="427" fill="#9a9aa2" textLength="42.0" lengthAdjust="spacingAndGlyphs">curso</text>
 <rect x="544.5" y="414" width="1" height="18" fill="#3c3c44"/>

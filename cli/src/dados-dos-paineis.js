@@ -79,6 +79,11 @@ export function painelDeDemonstracao(estado) {
     };
 }
 
+/** R583 (D518): o sinal de «em curso» com o movimento desligado; com ele é o spinner. */
+export const SINAL_PARADO = '◌';
+/** O nome de uma turma no painel das vagas, para a barra dela saber de onde vem. */
+export const chaveDasVagas = (/** @type {string} */ cadeira, /** @type {string} */ turma) => `${cadeira}|${turma}`;
+
 export const POUCAS_VAGAS = 5;
 /** Quantos dos quatro passos (abrir, marcar, gravar, confirmar) a cadeira já deu. */
 export const passoFeito = a => (a.estado === 'assegurado' || a.estado === 'simulado' ? 4 : a.passo ?? 0);
@@ -101,6 +106,7 @@ export function semanaDoEstado(estado) {
     const siglas = nome => new Set(estado.alvos.filter(a => a.estado === nome).map(a => a.cadeira?.sigla));
     const confirmadas = siglas('assegurado'), simuladas = siglas('simulado'), simula = simuladas.size > 0 && !confirmadas.size;
     const emCurso = new Map(estado.alvos.filter(a => a.passo && !FEITO.has(a.estado)).map(a => [a.cadeira?.sigla, a.etapa]));
-    return { marcas: { confirmadas, simuladas, emCurso }, nota: `${(simula ? simuladas : confirmadas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
-        legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], ['▸', 'em curso']] };
+    const roda = estado.animacao?.roda ?? SINAL_PARADO, enche = estado.animacao?.enche;
+    return { marcas: { confirmadas, simuladas, emCurso, roda, ...(enche ? { enche } : {}) }, nota: `${(simula ? simuladas : confirmadas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
+        legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], [roda === SINAL_PARADO ? roda : '⠋', 'em curso']] };
 }

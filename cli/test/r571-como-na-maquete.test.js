@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 import { painelDe } from './ajudas/paineis.js';
 
-// R571 (D505): o que faltava para o ecrã principal ser o da maquete: o ponto de partida na linha até à hora H, a cadeira em curso com `▸`, o plano B a âmbar, os controlos e o rodapé pela
+// R571 (D505): o que faltava para o ecrã principal ser o da maquete: o ponto de partida na linha até à hora H, a cadeira em curso com `◌`, o plano B a âmbar, os controlos e o rodapé pela
 // mesma ordem, e nenhuma linha gasta por cima dos painéis quando está tudo em ordem.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
@@ -30,14 +30,14 @@ test('571: a linha até à hora H começa quando o agendador arrancou, e vai-se 
     assert.match(painelDe(semCor(cru(estado('espera', x => { delete x.agendador.iniciadoEm; }))), 'Hora H').linhas.at(-1), /^T-60 /);
 });
 
-test('571: a cadeira em curso leva ▸ e, com o plano B, a turma a âmbar; o pormenor diz a sala e a turma em uso', () => {
+test('571: a cadeira em curso leva ◌ e, com o plano B, a turma a âmbar; o pormenor diz a sala e a turma em uso', () => {
     const e = estado('espera', p => { const c = p.cadeiras[3]; c.etapa = 'marcar'; c.escolhas[0] = { ...c.escolhas[0], turma: 'T2', alternativas: ['T1'], planoB: true }; });
     const q = cru({ ...e, selecionado: 3 }, 140, 45), a = painelDe(semCor(q), 'Alvos');
-    assert.match(a.linhas[4], /^▌▸ CD .*T2 +▰▰▱▱ +a marcar/);
-    assert.equal(a.linhas.filter(l => l.includes('▸')).length, 1);
+    assert.match(a.linhas[4], /^▌◌ CD .*T2 +▰▰▱▱ +a marcar/);
+    assert.equal(a.linhas.filter(l => l.includes('◌')).length, 1);
     assert.ok(q.includes(`\u001B[38;2;${rgb(T.aviso)}mT2`), 'a turma do plano B a âmbar');
     assert.match(a.texto, /Turma T2 .*Sala 4/); assert.match(a.texto, /Plano B em uso: T2/);
-    assert.doesNotMatch(painelDe(semCor(cru(estado('espera'), 140, 45)), 'Alvos').texto, /em uso|▸/);
+    assert.doesNotMatch(painelDe(semCor(cru(estado('espera'), 140, 45)), 'Alvos').texto, /em uso|◌/);
 });
 
 test('571: a prontidão diz o que se sabe de cada verificação, com o mesmo alinhamento à direita', () => {

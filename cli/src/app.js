@@ -5,6 +5,7 @@
 import { createElement as h, useState, useEffect, useMemo, useRef, useContext } from 'react';
 import { useApp, usePaste, useStdout } from 'ink';
 import { ComSaida, useTeclas } from './saida.js';
+import { ComTeclas } from './tecla-acesa.js';
 import { ESTADOS_DEMO } from './dados-demo.js';
 import { horasDoRelogio } from './dados-reais.js';
 import { useDadosAoVivo } from './ao-vivo.js';
@@ -294,6 +295,7 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         }
         rodaDoEcra.current?.(passo);
     };
+    const acender = useRef(/** @type {any} */ (null)); // R583 (D518): um clique numa tecla também a acende
     const agirNoClique = (evento, regioes) => { // R319 (U12d-1, D268): um clique no Estado faz o que faz a tecla, e só se a tecla o deixa fazer
         tocar();
         if (evento?.tipo === 'roda') { agirNaRoda(evento); return; }
@@ -301,8 +303,9 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
         if (!pedido) return;
         if (pedido.tipo === 'turma') { cliqueDoEcra.current?.(pedido.indice); return; } // R322 (U12d-4): a turma do grupo aberto; o ecrã é que sabe mover o cursor
         if (pedido.tipo === 'linha') { cliqueDoEcra.current?.(pedido.indice); return; } // R320 (U12d-2): a linha das Configurações; o ecrã é que sabe mover o cursor
-        if (pedido.tipo === 'painel') { aplicar(`painel-${pedido.indice}`, '', {}); return; } // R568: um clique escolhe, o segundo amplia
+        if (pedido.tipo === 'painel') { acender.current?.(String(pedido.indice % 10)); aplicar(`painel-${pedido.indice}`, '', {}); return; } // R568: um clique escolhe, o segundo amplia
         if (pedido.tipo === 'alvo') { const alvo = estadoVisto.alvos[pedido.indice]; if (alvo) definirAlvoNome(alvo.nome); return; } // a lista pode ter mudado desde a medida: fora dela, nada
+        acender.current?.(pedido.tecla);
         const acao = acaoDeTecla(pedido.tecla, {});
         if (ACOES_DO_CLIQUE.has(acao)) aplicar(acao, pedido.tecla, {});
     };
@@ -374,5 +377,5 @@ export function App({ lerPainel, lerVerificacao, versao = '', procurarVersaoNova
     if (quadro) return h(EcraEstado, { estado: estadoDoQuadro(quadro, { aPedido: !emDemonstracao, ...(semMovimento ? {} : { ms: msDoCiclo }) }), foco: quadro.foco, zoom: quadro.zoom, apagados: quadro.apagados, versao, versaoNova, vivas, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     return h(EcraEstado, { estado: estadoVisto, foco: painelEscolhido.n, zoom: painelEscolhido.zoom, versao, versaoNova, vivas, consola, semMovimento, aoMedirRegioes: regioes => { regioesRef.current = regioes; }, ...tamanho });
     };
-    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, ...tamanho, desenhar: vista }))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
+    return h(ComSaida, { ...tamanho, nota: botACorrerDe(estado) ? 'o bot continua' : '' }, h(ComTeclas, { ativo: !semMovimento, acender }, h(SinalDoIAContext.Provider, { value: sinal.ligada }, h(TrilhoContext.Provider, { value: trilhoDoEcra({ ecra, anterior, veioDoIA }) }, h(SituacaoContext.Provider, { value: { selo: estado.selo, titulo: estado.titulo, contador: estado.contador, agora: estado.agora } }, h(ComFaixa, { ecra, estado: { ...estadoVisto, painel: emDemonstracao ? null : estadoVisto.painel }, consola, semMovimento, ...tamanho, desenhar: vista })))))); // R208 (U5c): o cabeçalho de cada ecrã lê o trilho daqui
 }

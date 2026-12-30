@@ -24,8 +24,8 @@ export const ASPETO = Object.freeze({
  * coisa (marca, vermelho, aviso, iA); a sigla está sempre escrita, por isso a cor nunca é a única pista.
  */
 export const CORES_DAS_UCS = Object.freeze(['#7CC4FF', '#B9A2FF', '#5FDCC4', '#F7A1C8', '#C6DB70', '#DDB892', '#8FB8D9', '#E39BF5']);
-/** Uma cor misturada com o fundo do ecrã. @param {string} cor @param {number} parte de 0 a 1 */
-export const misturar = (cor, parte) => `#${[1, 3, 5].map(i => Math.round(parseInt(cor.slice(i, i + 2), 16) * parte + parseInt(ASPETO.fundo.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
+/** Uma cor misturada com outra, que por omissão é o fundo do ecrã. @param {string} cor @param {number} parte de 0 a 1 @param {string} [com] */
+export const misturar = (cor, parte, com = ASPETO.fundo) => `#${[1, 3, 5].map(i => Math.round(parseInt(cor.slice(i, i + 2), 16) * parte + parseInt(com.slice(i, i + 2), 16) * (1 - parte)).toString(16).padStart(2, '0')).join('')}`;
 export const FUNDOS_DAS_UCS = Object.freeze(CORES_DAS_UCS.map(cor => misturar(cor, 0.2)));
 export const FUNDOS_EM_CURSO = Object.freeze(CORES_DAS_UCS.map(cor => misturar(cor, 0.42)));
 
@@ -33,6 +33,9 @@ export const FUNDOS_EM_CURSO = Object.freeze(CORES_DAS_UCS.map(cor => misturar(c
 export function terminalDe24Bits({ env = {}, cores } = {}) {
     return profundidadeDeCor({ env, cores }) === 24;
 }
+
+/** R583 (D518): o reflexo que atravessa o texto «a trabalhar»: um azul mais claro do que o do texto (`dados`). */
+export const REFLEXO = '#C4E0FF';
 
 /** R570 (D504): o fundo de uma tecla em destaque, na cor da marca e na do iA, esbatidas. */
 export const FUNDO_DA_CHAVE = misturar(ASPETO.marca, 0.16);

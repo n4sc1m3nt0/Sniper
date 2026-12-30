@@ -54,6 +54,7 @@ const CAMPOS = {
     incertezaRelogioMs: numero,
     relogioEm: texto,
     verificacoes,
+    aVerificar: (/** @type {unknown} */ v) => (Array.isArray(v) ? v.filter(n => typeof n === 'string').slice(0, 20).map(n => n.slice(0, MAX_TEXTO)) : undefined), // R583: as verificações que estão a correr
     aquecimentoEm: texto,
     fimEm: texto,
     tentativa: numero,

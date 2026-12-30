@@ -6,7 +6,7 @@ import { createElement as h, useEffect, useReducer, useRef } from 'react';
 import { Box, Text, usePaste } from 'ink';
 import { useAvisoDeSaida, useTeclas } from './saida.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
-import { ASPETO as T } from './aspeto.js';
+import { ASPETO as T, REFLEXO } from './aspeto.js';
 import { Cabecalho, PequenoDemais, cabeNoMinimo, raizDoEcra, Corpo, MIN_COLUNAS, MIN_LINHAS } from './pecas.js';
 import { semHora } from './ensaio.js';
 import { resumoDoConfigurar } from './configurar.js';
@@ -38,7 +38,7 @@ function ACorrer({ registo, fotograma, semMovimento, interior, espaco }) {
         titulo('Configurar · a correr', interior),
         h(Box, { key: 'spinner', paddingX: 1 }, h(Text, { wrap: 'truncate-end' },
             h(Text, { color: T.vermelho }, `${fotogramaDosPontos(n)} `),
-            ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? T.texto : T.dados, bold: s.brilho }, s.texto)))),
+            ...segmentosDoBrilho(frase, n).map((s, i) => h(Text, { key: i, color: s.brilho ? REFLEXO : T.dados, bold: s.brilho }, s.texto)))),
         h(Box, { key: 'tr', paddingX: 1 }, h(Titulo, { nome: 'Registo', largura: interior })),
         ...registoEm(registo, Math.max(1, espaco - 2))
     ];

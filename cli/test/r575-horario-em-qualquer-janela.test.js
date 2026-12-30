@@ -50,7 +50,7 @@ for (const [nome, aulas] of Object.entries(HORARIOS)) {
             assert.ok(xs.every((x, i) => x === xs[0] + i * passo), `${onde}: dias a passo certo`);
             for (const l of cs.slice(1)) for (const x of xs) {
                 const celula = l.slice(x, x + passo - 1).map(y => y.c).join('').split('▌')[0];
-                if (celula.replace(/[✓◇▸]/gu, '').trim()) assert.notEqual(celula[0], ' ', `${onde}: «${celula}» não começa por baixo do dia (margem ${margem})`);
+                if (celula.replace(/[✓◇◌]/gu, '').trim()) assert.notEqual(celula[0], ' ', `${onde}: «${celula}» não começa por baixo do dia (margem ${margem})`);
             }
             const larguras = new Set(cs.slice(1).flatMap(l => l.map((y, i) => ({ ...y, i })).filter((y, i) => y.bloco !== undefined && y.c === '▌' && (i === 0 || l[i - 1].c !== '▌')).map(y => { let n = y.i + 1; while (l[n]?.bloco !== undefined && l[n].c !== '▌') n++; return n - y.i; })));
             assert.ok(larguras.size <= 1, `${onde}: blocos com larguras diferentes (${[...larguras]})`);

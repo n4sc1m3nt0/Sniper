@@ -91,6 +91,7 @@ function validarAgendador(a) {
             motivo: typeof a.motivo === 'string' ? limpo(a.motivo) : null,
             pontos: itensDe(a.pontos, 'feito'),
             prontidao: itensDe(a.prontidao, 'ok'),
+            aVerificar: Array.isArray(a.aVerificar) ? a.aVerificar.filter(n => typeof n === 'string') : [], // R583
             versaoApp: typeof a.versaoApp === 'string' ? limpo(a.versaoApp) : null,
             cadeiras: Array.isArray(a.cadeiras) ? a.cadeiras.filter(c => typeof c === 'string' && limpo(c)).map(c => limpo(c)) : []
         }
@@ -220,7 +221,8 @@ export function estadoReal({ agendador: bruto, alvos = [], registo = [], agora, 
     const parado = fase === 'parado' || morto;
     const terminado = fase === 'terminado' && !parado;
     const lidas = new Map(agendador.prontidao.map(p => [p.nome, p.ok]));
-    const prontidao = lidas.size ? VERIFICACOES.map(nome => ({ nome, ok: lidas.has(nome) ? lidas.get(nome) : null })) : [];
+    const aVerificar = new Set(fase === 'pontos' && !parado ? agendador.aVerificar : []); // R583 (D518): as que estão a correr agora
+    const prontidao = lidas.size ? VERIFICACOES.map(nome => ({ nome, ok: lidas.has(nome) ? lidas.get(nome) : null, ...(aVerificar.has(nome) ? { aVerificar: true } : {}) })) : [];
     const pontos = (agendador.pontos.length ? agendador.pontos : PONTOS.map(([nome]) => ({ nome, feito: false }))).map(p => {
         const antes = PONTOS.find(([nome]) => nome === p.nome)?.[1];
         return { nome: p.nome.padEnd(4), hora: horaH && antes !== undefined ? hms(new Date(horaH.getTime() - antes), fuso) : '--:--:--', feito: p.feito };

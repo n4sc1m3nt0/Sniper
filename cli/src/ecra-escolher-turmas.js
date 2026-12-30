@@ -4,6 +4,7 @@
 import { createElement as h, useReducer, useRef, useEffect } from 'react';
 import { Box, Text } from 'ink';
 import { useAvisoDeSaida, useTeclas } from './saida.js';
+import { LetraDaTecla } from './tecla-acesa.js';
 import { ASPETO as T } from './aspeto.js';
 import { Titulo, Cabecalho, comIA, PequenoDemais, cabeNoMinimo, raizDoEcra, realce, MIN_COLUNAS, MIN_LINHAS, Corpo, Painel, PAINEL_DA_DIREITA } from './pecas.js';
 import { posicaoAbsoluta, regioesDosAlvos } from './regioes.js';
@@ -42,7 +43,7 @@ export function janelaEmTorno(total, cursor, max) {
     return { inicio, fim: inicio + lugares, acima: inicio, abaixo: total - inicio - lugares };
 }
 
-const Tecla = ({ tecla, texto, folga = 3 }) => h(Text, null, h(Text, { color: T.marca }, tecla), h(Text, { color: T.secundario }, ` ${texto}${' '.repeat(folga)}`));
+const Tecla = ({ tecla, texto, folga = 3 }) => h(Text, null, h(LetraDaTecla, { tecla }), h(Text, { color: T.secundario }, ` ${texto}${' '.repeat(folga)}`));
 const larguraDe = (teclas, folga) => teclas.reduce((n, [t, x]) => n + t.length + 1 + x.length + folga, 0) - folga;
 /** R206 (U5a): o rodapé cabe sempre inteiro (a saída incluída): folga de três espaços, senão de dois, senão «Enter ok». */
 export function ajustarRodape(teclas, largura) {

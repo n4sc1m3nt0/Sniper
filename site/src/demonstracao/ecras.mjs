@@ -7,6 +7,8 @@ import { EcraAutopiloto, fundoDosDetalhes } from '../../../cli/src/ecra-autopilo
 import { EcraCredenciais } from '../../../cli/src/ecra-credenciais.js';
 import { EcraEstado, TECLAS_VIVAS, painelSeguinte, paineisAVista } from '../../../cli/src/ecra-estado.js';
 import { resumoDaProposta, resumoDoAplicar } from '../../../cli/src/autopiloto.js';
+import { criarAnimador } from '../../../cli/src/animacoes.js';
+import { TeclaAcesaContext } from '../../../cli/src/tecla-acesa.js';
 import { definirMinimo } from '../../../cli/src/pecas.js';
 import { alturaEstreita } from '../../../cli/src/paineis.js';
 import { cicloDaDemonstracao, estadoDoQuadro, momentoDoCiclo } from '../../../cli/src/ciclo-da-demonstracao.js';
@@ -41,21 +43,32 @@ function doIA(e, { colunas, linhas }) {
 }
 
 /** O elemento da CLI para este estado do motor, no tamanho dado. */
-export function elementoDe(e, tamanho, aoMedirRegioes) {
+export function elementoDe(e, tamanho, aoMedirRegioes, animacao) {
     const comum = { ...tamanho, modo: 'simulacao', hora: '09:41' };
     if (e.fase === 'boas-vindas') return h(EcraBoasVindas, { ...comum, credenciais: NADA, turmasPorEscolher: 0, comAutomacao: true, comIA: true, pagina: e.pagina });
     if (e.fase === 'arranque') return h(EcraArranque, { ...comum, credenciais: NADA, comFluxo: true });
     if (e.fase === 'utilizador') return h(EcraCredenciais, { ...comum, passo: 'utilizador', texto: e.texto });
     if (e.fase === 'palavra') return h(EcraCredenciais, { ...comum, passo: 'palavra', quantos: e.texto.length });
     if (e.fase === 'guardadas') return h(EcraCredenciais, { ...comum, passo: 'feito' });
-    if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: estadoDe(e), vivas: VIVAS, foco: e.foco, zoom: e.zoom, aoMedirRegioes });
-    return h(EcraAutopiloto, { ...comum, ...doIA(e, tamanho) });
+    if (e.fase === 'estado') return h(EcraEstado, { ...tamanho, estado: { ...estadoDe(e), ...(animacao ? { animacao } : {}) }, vivas: VIVAS, foco: e.foco, zoom: e.zoom, aoMedirRegioes });
+    return h(EcraAutopiloto, { ...comum, ...doIA(e, tamanho), fotograma: animacao?.fotograma ?? 0 });
 }
 
-/** O ecrã, como o terminal o recebe. `aoMedirRegioes`: o que no ecrã principal se pode carregar, com o lugar de cada coisa. */
-export function quadroDe(e, tamanho, aoMedirRegioes) {
+/** O ecrã, como o terminal o recebe. `aoMedirRegioes`: o que no ecrã principal se pode carregar, com o lugar de cada coisa. `animacao`: a do instante (`criarAnimacao`); sem ela nada se mexe. */
+export function quadroDe(e, tamanho, aoMedirRegioes, animacao) {
     definirMinimo(tamanho.colunas < 80 ? { colunas: 40, linhas: 20 } : { colunas: 80, linhas: 24 });
-    try { return renderToString(elementoDe(e, tamanho, aoMedirRegioes), { columns: tamanho.colunas }); } finally { definirMinimo({ colunas: 80, linhas: 24 }); }
+    try { return renderToString(h(TeclaAcesaContext.Provider, { value: animacao?.tecla ?? null }, elementoDe(e, tamanho, aoMedirRegioes, animacao)), { columns: tamanho.colunas }); } finally { definirMinimo({ colunas: 80, linhas: 24 }); }
+}
+
+const SEM_CADEIRAS = { alvos: [], prontidao: [] }, A_TRABALHAR = new Set(['a-ler', 'a-propor', 'a-aplicar']);
+const NOMES_DAS_TECLAS = { cima: '↑', baixo: '↓', esquerda: '←', direita: '→', espaco: 'Espaço', tab: 'Tab' };
+/** R583 (D518): as animações do sniper na demonstração que se experimenta: o mesmo código compara cada ecrã com o anterior. `espera`: daqui a quantos ms é precisa outra imagem, ou `null`. */
+export function criarAnimacao() {
+    const animador = criarAnimador();
+    return {
+        em(e, ms) { const a = animador.em(e.fase === 'estado' ? estadoDe(e) : SEM_CADEIRAS, ms); return { ...a, fotograma: Math.floor(ms / 100), espera: a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) }; },
+        premir(tecla, ms) { animador.premir(NOMES_DAS_TECLAS[tecla] ?? tecla, ms); }
+    };
 }
 
 /** R577 (D511): o ciclo que o sniper mostra enquanto não tem conta, desenhado pelo mesmo código. */

@@ -3,6 +3,7 @@
 // com cuidado pedem um segundo Enter, com o aviso à vista. O que se escreve a seguir ao nome de um comando são os argumentos dele.
 import { createElement as h } from 'react';
 import { Box, Text } from 'ink';
+import { LetraDaTecla } from './tecla-acesa.js';
 import { ASPETO as T } from './aspeto.js';
 import { COMANDOS, filtrarComandos, indiceValido, lerPesquisa, GRUPOS } from './paleta.js';
 import { editarComTecla, colarVisivel } from './campo-texto.js';
@@ -96,5 +97,5 @@ export function EcraPaleta({ modo, hora = '', paleta, colunas, linhas, comDesenv
         ...Cabecalho({ estado: { modo, hora }, interior }),
         largo ? h(PaletaEmPaineis, { key: 'corpo', paleta, achados, total: filtrarComandos('', { comDesenvolvimento }).length, atual, argumentos, aConfirmar, colunas, altura: linhas - 3, pesquisa: corpo[1].props.children })
             : h(Corpo, { key: 'corpo', colunas, elementos: corpo }),
-        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...[['↑↓', 'escolhe'], ['Enter', aConfirmar ? 'confirma' : 'corre'], ['Esc', 'fechar'], ['Ctrl+C', 'sair']].map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(Text, { color: T.marca }, t), h(Text, { color: T.secundario }, ` ${nome}`))))));
+        h(Box, { key: 'rodape', paddingX: 1 }, h(Text, { wrap: 'truncate-end' }, ...[['↑↓', 'escolhe'], ['Enter', aConfirmar ? 'confirma' : 'corre'], ['Esc', 'fechar'], ['Ctrl+C', 'sair']].map(([t, nome], i) => h(Text, { key: t }, i ? '   ' : '', h(LetraDaTecla, { tecla: t }), h(Text, { color: T.secundario }, ` ${nome}`))))));
 }
