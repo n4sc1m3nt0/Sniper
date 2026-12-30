@@ -6,11 +6,6 @@
       "ramos": 100,
       "ramosCobertos": 16
     },
-    "cli/src/animacao.js": {
-      "linhas": 100,
-      "ramos": 100,
-      "ramosCobertos": 1
-    },
     "cli/src/ao-vivo.js": {
       "linhas": 100,
       "ramos": 100,

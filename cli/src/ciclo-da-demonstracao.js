@@ -98,8 +98,8 @@ function ligacaoEm(ligacao, ms) {
     return { ...ligacao, amostras, chegada: { novas: 1, parte: onde - Math.floor(onde) }, pedidos: ultima + ANTES_DO_CICLO + 1, ultimaMs: amostras.at(-1).ms, medianaMs: ordem[Math.floor(ordem.length / 2)], minimaMs: ordem[0], maximaMs: ordem.at(-1) };
 }
 
-/** R580 (D514): de quanto em quanto tempo o registo recebe uma linha, quanto leva uma letra a escrever-se e o espaço entre as linhas que chegam juntas. */
-const LINHA_A_CADA_MS = 620, LETRA_MS = 11, SEGUIDAS_MS = 90, LINHAS_NO_REGISTO = 40;
+/** R580 (D514): de quanto em quanto tempo o registo recebe uma linha, o espaço entre as linhas que chegam juntas. */
+const LINHA_A_CADA_MS = 620, SEGUIDAS_MS = 90, LINHAS_NO_REGISTO = 40;
 /** As frases de quem espera, das que o núcleo escreve. */
 const emFalta = f => segundos(`${HORA_H}:00`) - segundos(f.agora), FRASES = [f => (emFalta(f) > 300 ? `Faltam ${(emFalta(f) / 60).toFixed(1)} minutos. A verificar de novo em 30s...` : 'Sessão aquecida; a aguardar abertura durante até 5 min.'), () => '[OK] Host — Rede: relógio do servidor acessível', () => 'OK: login, UCs e turmas',
     () => 'Relógio alinhado pelo cabeçalho Date do servidor (offset 12 ms ± 8 ms).', () => 'OK: verificar horários', () => '[OK] Host — Corrente: ligado à corrente', () => 'OK: o bot entende as páginas', () => 'Keep-alive concluído; sessão ativa.'];
@@ -125,34 +125,36 @@ function linhasDoCiclo() {
     });
     return linhas;
 }
-/** O registo no instante `ms`: as últimas linhas, e a que está a chegar escrita até onde já vai. */
+/** O registo no instante `ms`: as últimas linhas que já chegaram. */
 function registoEm(ms) {
     const ate = linhasDoCiclo().findLastIndex(l => l.ms <= ms) + 1;
-    return linhasDoCiclo().slice(Math.max(0, ate - LINHAS_NO_REGISTO), ate).map(({ hora, texto, milesimos, ms: chegou }) => ({ hora, milesimos, texto: [...texto].slice(0, 1 + Math.floor((ms - chegou) / LETRA_MS)).join('') }));
+    return linhasDoCiclo().slice(Math.max(0, ate - LINHAS_NO_REGISTO), ate);
 }
 /** A consola: as mesmas linhas como ficam no `agendador.log`. */
 const naConsola = registo => registo.map(r => `${DIA_H}T${r.hora}.${String(r.milesimos ?? 0).padStart(3, '0')}Z ${r.texto}`);
 const LINHAS_PARADAS = naConsola(GUIAO[0].registo);
 
-const MAXIMO_DE_VAGAS = Math.max(...UCS.flatMap(u => u.turmas.map(t => t.vagas)));
+/** De quanto em quanto tempo se leem outra vez as vagas e o relógio: os números mudam a cada leitura, não a cada imagem. */
+const LEITURA_MS = 900;
 /** As vagas de uma turma no instante `ms`: sobem e descem um pouco, e depois da abertura gastam-se. As esgotadas e as da turma onde já se ficou não mudam. */
 function vagasEm(vagas, ms, k) {
     if (!vagas) return vagas;
-    const desde = Math.max(0, ms - tempos.abertura), gastas = 0.45 * (1 - Math.exp(-desde / 6000)), ondula = 0.16 * (1 + Math.sin(ms / 420 + k * 1.7));
+    const desde = Math.max(0, ms - tempos.abertura), gastas = 0.45 * (1 - Math.exp(-desde / 6000)), ondula = 0.16 * (1 + Math.sin(ms / 1500 + k * 1.7));
     return Math.max(1, Math.round(vagas * (1 - gastas - ondula)));
 }
 
 /** De quanto em quanto tempo a cadeira escolhida passa à seguinte e um interruptor muda. */
 const CADEIRA_MS = 1700, INTERRUPTOR_MS = 1300;
-/** Põe os painéis a mexer: tudo o que aqui muda sai só do instante `ms` do ciclo, e por isso é igual no sniper e no site. */
+/** R581 (D516): muda os dados, e só eles: os painéis desenham-nos como no uso real, sem brilhos. Tudo o que aqui muda sai só do instante `ms` do ciclo, e por isso é igual no sniper e no site. */
 function animar(estado, quadro, msDaApp) {
     const ms = msDaApp % cicloDaDemonstracao().reduce((n, q) => n + q.dura, 0), ligacao = ligacaoEm(estado.painel.aoVivo.ligacao, ms); // primeiro a ligação: mede as cenas do ciclo
+    const leitura = Math.floor(ms / LEITURA_MS) * LEITURA_MS;
     let k = 0;
-    const comVagas = c => ({ ...c, escolhas: c.escolhas.map(e => ({ ...e, vagasEm: `${DIA_H}T${estado.agora}.000Z`, vagas: vagasEm(e.vagas, ms, k++), alternativasVagas: Object.fromEntries(Object.entries(e.alternativasVagas).map(([t, v]) => [t, vagasEm(v, ms, k++)])) })) });
+    const comVagas = c => ({ ...c, escolhas: c.escolhas.map(e => ({ ...e, vagasEm: `${DIA_H}T${estado.agora}.000Z`, vagas: vagasEm(e.vagas, leitura, k++), alternativasVagas: Object.fromEntries(Object.entries(e.alternativasVagas).map(([t, v]) => [t, vagasEm(v, leitura, k++)])) })) });
     const cadeiras = estado.painel.cadeiras.map(comVagas), emCurso = estado.alvos.findIndex(a => a.etapa), registo = quadro.cena === 'resultado' ? estado.registo : registoEm(ms), interruptores = Math.floor(ms / INTERRUPTOR_MS) % 4;
-    const desvioRelogioMs = 12 + Math.round(5 * Math.sin(ms / 310));
+    const desvioRelogioMs = 12 + Math.round(5 * Math.sin(leitura / 1100));
     return { ...estado, registo, consola: naConsola(registoEm(ms)), selecionado: emCurso >= 0 && !quadro.teste ? emCurso : Math.floor(ms / CADEIRA_MS) % estado.alvos.length,
-        alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), animacao: { ms, maximoDeVagas: MAXIMO_DE_VAGAS, arranque: interruptores < 2 },
+        alvos: estado.alvos.map((a, i) => (a.cadeira ? { ...a, cadeira: cadeiras[i] } : a)), arranqueDeExemplo: interruptores < 2,
         painel: { ...estado.painel, cadeiras, agendador: { ...estado.painel.agendador, desvioRelogioMs }, verificacaoDiaria: { ...estado.painel.verificacaoDiaria, ativa: interruptores === 0 || interruptores === 3 }, aoVivo: { ...estado.painel.aoVivo, ativo: true, ligacao } } };
 }
 

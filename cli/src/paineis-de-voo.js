@@ -5,7 +5,6 @@ import { ASPETO as T, CORES_DAS_UCS } from './aspeto.js';
 import { Medidor, Painel } from './pecas.js';
 import { coresPorSigla } from './grelha.js';
 import { POUCAS_VAGAS, passoFeito, horarioCurto } from './dados-dos-paineis.js';
-import { aVez, clarear, reflexo, roda } from './animacao.js';
 import { bocadosDoPar, caber, comprimento, horaDe, linha, t } from './escrita.js';
 
 /** A cor de cada cadeira, a mesma em todos os painéis. */
@@ -20,9 +19,9 @@ export const alturaDasVagas = alvos => { const n = turmasDasCadeiras(alvos).redu
 
 const vazias = (chave, n) => Array.from({ length: Math.max(0, n) }, (_, k) => linha(`${chave}${k}`, ' '));
 export function Vagas({ estado, largura, altura, ...moldura }) {
-    const ms = estado.animacao?.ms, i = largura - 4, lugares = altura - 2, corDe = coresDasCadeiras(estado), todas = turmasDasCadeiras(estado.alvos), total = todas.reduce((s, x) => s + x.turmas.length, 0);
+    const i = largura - 4, lugares = altura - 2, corDe = coresDasCadeiras(estado), todas = turmasDasCadeiras(estado.alvos), total = todas.reduce((s, x) => s + x.turmas.length, 0);
     const soAsQueContam = total > lugares, cadeiras = soAsQueContam ? todas.map(x => ({ ...x, turmas: x.turmas.filter(y => y.conta) })) : todas;
-    const maximo = estado.animacao?.maximoDeVagas ?? Math.max(1, ...todas.flatMap(x => x.turmas.map(y => y.vagas ?? 0))), sigla = maiorDe(todas.map(x => x.alvo.cadeira.sigla), 3, 7) + 1, turma = maiorDe(todas.flatMap(x => x.turmas.map(y => y.turma)), 3, 10) + 1;
+    const maximo = Math.max(1, ...todas.flatMap(x => x.turmas.map(y => y.vagas ?? 0))), sigla = maiorDe(todas.map(x => x.alvo.cadeira.sigla), 3, 7) + 1, turma = maiorDe(todas.flatMap(x => x.turmas.map(y => y.turma)), 3, 10) + 1;
     const barra = i - sigla - turma - 7, linhas = cadeiras.flatMap(({ alvo, turmas }) => turmas.map((y, k) => ({ ...y, alvo, primeira: k === 0 })));
     const cortadas = linhas.length > lugares ? linhas.length - lugares + 1 : 0, comAr = cadeiras.length > 1 && linhas.length + cadeiras.length - 1 + 2 <= lugares, comLegenda = !soAsQueContam && !cortadas && linhas.length + (comAr ? cadeiras.length - 1 : 0) + 2 <= lugares;
     // R573 (D507): com linhas de sobra, os totais; e num painel muito alto, uma linha de ar entre as turmas
@@ -37,7 +36,7 @@ export function Vagas({ estado, largura, altura, ...moldura }) {
         ...linhas.slice(0, linhas.length - cortadas).flatMap(({ alvo, turma: codigo, vagas, conta, primeira }, k) => {
             const cor = corDe(alvo.cadeira.sigla), sabe = Number.isFinite(vagas), poucas = sabe && vagas <= POUCAS_VAGAS && !(conta && passoFeito(alvo) === 4);
             return [...((comAr && primeira && k) || (duplo && k) ? [linha(`ar${k}`, ' ')] : []), ...(primeira && k ? Array.from({ length: Math.max(0, porAbrir) }, (_, j) => linha(`mais${k}.${j}`, ' ')) : []), linha(`v${k}`, t(caber(primeira ? alvo.cadeira.sigla : '', sigla), cor, { bold: true }), t(caber(codigo, turma), conta ? T.texto : T.secundario, { bold: conta }),
-                barra >= 4 ? h(Medidor, { valor: vagas ?? 0, maximo, largura: barra, cor: poucas ? T.aviso : conta ? cor : T.secundario, ms, atraso: k * 3 }) : ' '.repeat(Math.max(0, barra)),
+                barra >= 4 ? h(Medidor, { valor: vagas ?? 0, maximo, largura: barra, cor: poucas ? T.aviso : conta ? cor : T.secundario }) : ' '.repeat(Math.max(0, barra)),
                 t(`${(sabe ? String(vagas) : '–').padStart(5)}${poucas ? ' ⚠' : '  '}`, poucas ? T.aviso : conta ? T.texto : T.secundario))];
         }),
         ...(cortadas ? [linha('mais', t(`… mais ${cortadas}`, T.secundario))] : []),
@@ -62,16 +61,15 @@ export function desdeAHoraH(em, horaH) {
 }
 
 /** O caminho de uma cadeira numa linha: onde começou e onde acabou, na escala de todas. */
-function caminho(seus, inicio, total, largura, cor, ms, atraso) {
-    const luz = { total: largura, atraso };
-    const horas = Object.values(seus).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
-    if (!horas.length || !(total > 0)) return reflexo('─'.repeat(largura), T.linha, ms, luz);
-    const em = x => Math.max(0, Math.min(largura, Math.round((x - inicio) / total * largura))), de = Math.min(largura - 1, em(Math.min(...horas))), ate = Math.max(de + 1, em(Math.max(...horas)));
-    return [t('─'.repeat(de), T.linha), ...reflexo('━'.repeat(ate - de), cor, ms, { ...luz, desde: de }), t('─'.repeat(largura - ate), T.linha)];
+function caminho(seus, inicio, total, largura, cor) {
+    const ms = Object.values(seus).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
+    if (!ms.length || !(total > 0)) return [t('─'.repeat(largura), T.linha)];
+    const em = x => Math.max(0, Math.min(largura, Math.round((x - inicio) / total * largura))), de = Math.min(largura - 1, em(Math.min(...ms))), ate = Math.max(de + 1, em(Math.max(...ms)));
+    return [t('─'.repeat(de), T.linha), t('━'.repeat(ate - de), cor), t('─'.repeat(largura - ate), T.linha)];
 }
 
 export function Sequencia({ estado, largura, altura, ...moldura }) {
-    const ms = estado.animacao?.ms, i = largura - 4, corDe = coresDasCadeiras(estado), alvos = estado.alvos.filter(a => a.cadeira), tempos = temposDaCorrida(estado.painel), comTempos = tempos.size > 0;
+    const i = largura - 4, corDe = coresDasCadeiras(estado), alvos = estado.alvos.filter(a => a.cadeira), tempos = temposDaCorrida(estado.painel), comTempos = tempos.size > 0;
     const sigla = maiorDe(alvos.map(a => a.cadeira.sigla), 7, 7) + 2, horaH = estado.painel?.agendador?.horaH, COLUNA = 11, colunas = ETAPAS.slice(-Math.max(1, Math.min(ETAPAS.length, Math.floor((i - sigla) / COLUNA)))), solto = Math.floor((i - sigla) / colunas.length);
     const lugares = altura - 3, n = alvos.length > lugares ? Math.max(0, lugares - 1) : alvos.length;
     const acabou = alvos.length > 0 && alvos.every(a => tempos.get(a.nome)?.pronta);
@@ -80,17 +78,14 @@ export function Sequencia({ estado, largura, altura, ...moldura }) {
     const aTentar = alvos.find(a => a.etapa), factos = (!comTempos ? [['Primeira a inscrever', alvos[0]?.nome ?? '–'], ['Turmas no plano B', String(alvos.reduce((s, a) => s + (a.cadeira.escolhas ?? []).reduce((x, e) => x + e.alternativas.length, 0), 0))]] : [...(acabou ? [['Da abertura à última confirmação', desde(prontas.at(-1))], ['Da abertura à primeira', desde(prontas[0])]] : [['Concluídas', `${prontas.length} de ${alvos.length}`], ...(aTentar ? [['Em curso', aTentar.nome]] : []), ['Desde a abertura', prontas.length ? desde(prontas.at(-1)) : '–']])]).slice(0, Math.max(0, lugares - n - 1)), doFim = factos.length ? factos.length + 1 : 0, emDuas = n === alvos.length && lugares - doFim >= 2 * n, momentos = [...tempos.values()].flatMap(x => Object.values(x)).map(x => Date.parse(x ?? '')).filter(Number.isFinite);
     const inicio = Math.min(Date.parse(horaH ?? '') || Infinity, ...momentos), total = Math.max(...momentos) - inicio, comAr = lugares - doFim - n * (emDuas ? 2 : 1) >= n - 1 && n > 1;
     const daCadeira = a => (a.cadeira.escolhas ?? []).map(e => [e.turma, ...e.alternativas].join(' → ')).join('   ');
-    // R580: na demonstração, uma luz percorre as etapas e, antes da abertura, a ordem das turmas, da primeira escolha à última do plano B
-    const acender = (cor, k, j) => (ms !== undefined && aVez(ms, colunas.length + 2, 140) === (j + k) % (colunas.length + 2) ? clarear(cor, cor === T.texto ? 1 : 0.6) : cor);
-    const porOrdem = (a, k) => { const partes = caber(daCadeira(a), i - sigla).split(/( → )/u), n = (partes.length + 1) / 2, vez = aVez(ms + k * 260, n + 1, 260); return partes.map((x, j) => t(x, j === vez * 2 ? corDe(a.cadeira.sigla) : j % 2 ? T.secundario : T.texto, { bold: j === vez * 2 })); };
-    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla), ms, alvos.indexOf(a) * 4) : reflexo(caber((a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario, ms, { atraso: alvos.indexOf(a) * 4 }));
+    const segunda = a => (comTempos ? caminho(tempos.get(a.nome) ?? {}, inicio, total, i - sigla, corDe(a.cadeira.sigla)) : [t(caber((a.cadeira.escolhas ?? []).map(e => [horarioCurto(e.horario), e.sala].filter(Boolean).join('   ')).join('   '), i - sigla), T.secundario)]);
     return h(Painel, { ...moldura, nome: 'Sequência', nota: comTempos ? 'desde a hora H' : 'ordem das turmas', largura, altura },
         ...(alvos.length ? [linha('nomes', t(caber('cadeira', sigla), T.secundario), ...(comTempos ? colunas.map(([, nome]) => t(caber(nome, solto), T.secundario)) : [t('primeira escolha → plano B', T.secundario)]))] : [linha('vazia', t('sem dados', T.secundario))]),
         ...alvos.slice(0, n).flatMap((a, k) => {
             const seus = tempos.get(a.nome) ?? {}, seguinte = colunas.findIndex(([e]) => !seus[e]);
             return [...(comAr && k ? [linha(`ar${k}`, ' ')] : []), linha(`s${k}`, t(caber(a.cadeira.sigla, sigla), corDe(a.cadeira.sigla), { bold: true }), ...(comTempos
-                ? colunas.map(([e], j) => t(caber(seus[e] ? desdeAHoraH(seus[e], horaH) : a.etapa && j === seguinte ? (ms === undefined ? '▸' : roda(ms)) : '·', solto), seus[e] ? acender(e === 'pronta' ? T.sucesso : T.texto, k, j) : a.etapa && j === seguinte ? T.marca : T.linha))
-                : ms === undefined ? [t(caber(daCadeira(a), i - sigla))] : porOrdem(a, k))), ...(emDuas ? [linha(`c${k}`, ' '.repeat(sigla), ...segunda(a))] : [])];
+                ? colunas.map(([e], j) => t(caber(seus[e] ? desdeAHoraH(seus[e], horaH) : a.etapa && j === seguinte ? '▸' : '·', solto), e === 'pronta' && seus[e] ? T.sucesso : seus[e] ? T.texto : a.etapa && j === seguinte ? T.marca : T.linha))
+                : [t(caber(daCadeira(a), i - sigla))])), ...(emDuas ? [linha(`c${k}`, ' '.repeat(sigla), ...segunda(a))] : [])];
         }),
         ...(n < alvos.length ? [linha('mais', t(`… mais ${alvos.length - n}`, T.secundario))] : []),
         ...(doFim ? [linha('ar', ' '), ...factos.map(([nome, valor]) => linha(nome, t(`${nome}  `, T.secundario), t(valor, acabou ? T.sucesso : T.texto, { bold: true })))] : []));

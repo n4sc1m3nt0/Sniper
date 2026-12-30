@@ -1,9 +1,8 @@
 // Peças comuns a todos os ecrãs do aspeto da CLI (R162, T1): título de secção, selo, etiqueta do modo e cabeçalho.
 // Saíram do `app.js` para que a ajuda e os ecrãs seguintes da migração (D178) as usem sem importar o ecrã de estado.
-import { createElement as h, Fragment, cloneElement, createContext, useContext } from 'react';
+import { createElement as h, cloneElement, createContext, useContext } from 'react';
 import { Box, Text } from 'ink';
-import { ASPETO as T, misturar, CORES_DAS_UCS, FUNDOS_DAS_UCS, FUNDOS_EM_CURSO, FUNDO_DA_CHAVE, FUNDO_DA_CHAVE_DO_IA } from './aspeto.js';
-import { clarear, onda, reflexo } from './animacao.js';
+import { ASPETO as T, CORES_DAS_UCS, FUNDOS_DAS_UCS, FUNDOS_EM_CURSO, FUNDO_DA_CHAVE, FUNDO_DA_CHAVE_DO_IA } from './aspeto.js';
 import { NOMES_DO_IA } from './trilho.js';
 
 /** A cor do estado de um alvo (as do modelo): só o erro se distingue também pela forma (D159). */
@@ -229,25 +228,23 @@ export const cabeNoMinimo = ({ colunas, linhas }) => colunas >= minimo.colunas &
 export const celulas = (n, cor, semCor = '█', key = undefined) => (['1', '2', '3'].includes(process.env.FORCE_COLOR ?? '') ? h(Text, { key, backgroundColor: cor }, ' '.repeat(n)) : h(Text, { key, color: cor }, semCor.repeat(n)));
 
 /** R570 (D504): uma medida em relação a um máximo, numa linha: `━━━━───`. */
-export function Medidor({ valor, maximo, largura, cor, ms = undefined, atraso = 0 }) {
+export function Medidor({ valor, maximo, largura, cor }) {
     const cheias = valor > 0 ? Math.max(1, Math.min(largura, Math.round(valor / Math.max(1, maximo) * largura))) : 0;
-    return h(Text, null, ...reflexo('━'.repeat(cheias), cor, ms, { total: largura, atraso }).map((no, k) => h(Fragment, { key: k }, no)), h(Text, { color: T.linha }, '─'.repeat(largura - cheias)));
+    return h(Text, null, h(Text, { color: cor }, '━'.repeat(cheias)), h(Text, { color: T.linha }, '─'.repeat(largura - cheias)));
 }
 
 /** R570 (D504): ligado ou desligado, em texto e em cor. */
 export const Interruptor = ({ ligado }) => h(Text, { color: ligado ? T.sucesso : T.secundario }, ligado ? '━● ligado' : '●━ desligado');
 
 /** R570 (D504): uma tecla em destaque, com o fundo da marca esbatido. */
-export const Chave = ({ tecla, luz = 0 }) => (luz ? h(Text, { color: luz > 0.5 ? T.fundo : tecla === 'i' ? T.ia : T.marca, backgroundColor: misturar(tecla === 'i' ? T.ia : T.marca, 0.16 + 0.84 * Math.round(luz * 10) / 10), bold: true }, ` ${tecla} `) : tecla === 'i' ? h(TextoIA, { negrito: true, backgroundColor: FUNDO_DA_CHAVE_DO_IA }, ' i ') : h(Text, { color: T.marca, backgroundColor: FUNDO_DA_CHAVE, bold: true }, ` ${tecla} `));
+export const Chave = ({ tecla }) => (tecla === 'i' ? h(TextoIA, { negrito: true, backgroundColor: FUNDO_DA_CHAVE_DO_IA }, ' i ') : h(Text, { color: T.marca, backgroundColor: FUNDO_DA_CHAVE, bold: true }, ` ${tecla} `));
 
 const corDoPapel = papel => (/^uc\d$/.test(papel) ? CORES_DAS_UCS[Number(papel[2])] : T[papel]);
 /** Um pedaço de uma linha do `grelha.js`: os blocos cheios escrevem-se a escuro, os que estão em curso a claro. */
-const pedaco = ([texto, papel, forte = false, bloco, modo], j, luz = 0) => {
-    if (bloco === undefined) return h(Text, { key: j, color: luz && texto.startsWith('·') ? clarear(corDoPapel(papel), luz * 0.6) : corDoPapel(papel), bold: forte }, texto);
-    if (texto === '▌') return celulas(1, clarear(modo === 'curso' ? T.texto : CORES_DAS_UCS[bloco], luz * 0.6), '▌', j);
-    return h(Text, { key: j, color: modo === true ? T.fundo : modo === 'curso' ? T.texto : corDoPapel(papel), bold: forte, backgroundColor: modo === true ? clarear(CORES_DAS_UCS[bloco], luz * 0.5) : luz ? misturar(CORES_DAS_UCS[bloco], (modo === 'curso' ? 0.42 : 0.2) + 0.16 * Math.round(luz * 8) / 8) : modo === 'curso' ? FUNDOS_EM_CURSO[bloco] : FUNDOS_DAS_UCS[bloco] }, texto);
+const pedaco = ([texto, papel, forte = false, bloco, modo], j) => {
+    if (bloco === undefined) return h(Text, { key: j, color: corDoPapel(papel), bold: forte }, texto);
+    if (texto === '▌') return celulas(1, modo === 'curso' ? T.texto : CORES_DAS_UCS[bloco], '▌', j);
+    return h(Text, { key: j, color: modo === true ? T.fundo : modo === 'curso' ? T.texto : corDoPapel(papel), bold: forte, backgroundColor: modo === true ? CORES_DAS_UCS[bloco] : modo === 'curso' ? FUNDOS_EM_CURSO[bloco] : FUNDOS_DAS_UCS[bloco] }, texto);
 };
-/** R580: a luz de cada pedaço de uma linha, numa onda que atravessa a semana na diagonal. */
-const luzesDaLinha = (partes, i, ms) => { let x = 0; return partes.map(([texto]) => { const onde = x + (texto === '▌' ? 1 : 0); x += texto.length; return onda(ms, onde / 4 + i, { periodo: 26, largura: 6, msPorPasso: 60 }); }); };
-/** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. `folga`: as colunas de cada lado (0 dentro de um painel que já a tem). `ms`: o relógio da demonstração (R580). */
-export const pintar = (linhas, chave, folga = 1, ms = undefined) => linhas.map((l, i) => { const luzes = ms === undefined ? [] : luzesDaLinha(l.partes, i, ms); return h(Box, { key: `${chave}${i}`, paddingX: folga }, h(Text, { wrap: 'truncate-end' }, ...(l.partes.some(p => p[0]) ? l.partes.map((p, j) => pedaco(p, j, luzes[j])) : [' ']))); });
+/** R560 (D488): as linhas do `grelha.js`, com as cores do ecrã. `folga`: as colunas de cada lado (0 dentro de um painel que já a tem). */
+export const pintar = (linhas, chave, folga = 1) => linhas.map((l, i) => h(Box, { key: `${chave}${i}`, paddingX: folga }, h(Text, { wrap: 'truncate-end' }, ...(l.partes.some(p => p[0]) ? l.partes.map(pedaco) : [' ']))));

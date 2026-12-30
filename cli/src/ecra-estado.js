@@ -187,7 +187,7 @@ export function EcraEstado({ estado, colunas, linhas, vivas, consola: consolaRea
     const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
     const automacao = useContext(SinalDoIAContext) === true, consola = estado.consola ?? consolaReal; // R580: na demonstração a consola também é de exemplo
     const { compacto, filas } = medidasDoEstado({ estado, colunas, linhas, comConsola: Boolean(consola), foco, zoom });
-    const controlos = controlosDoEstado({ estado, vivas, automacao: estado.animacao?.arranque ?? automacao });
+    const controlos = controlosDoEstado({ estado, vivas, automacao: estado.arranqueDeExemplo ?? automacao });
     const pequeno = semPaineis({ colunas, linhas });
     useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco: estado.emCiclo ? 0 : foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
