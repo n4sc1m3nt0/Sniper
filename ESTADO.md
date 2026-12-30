@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.586 (round 586)
+**Current version:** v2.1.0-beta.587 (round 587)
+
+**Last updated (round 587):** **A sequência de arranque percorre tudo**, a pedido do dono (D522): `estadoNoArranque`, em `cli/src/arranque-dos-paineis.js`, dá o estado de teste de cada instante, e só `EcraEstado` o usa; o lugar dos painéis e as mensagens saem do estado verdadeiro. A mesma na demonstração e no site. **Open decisions (R587): 1.** A da R582 sobre `scripts/cobertura.js` continua em aberto e reprovou o CI da R585 e da R586, com todos os testes a passar. **Por confirmar:** o aspeto no Terminal.app. **Por publicar**, com a 577 a 586, e o site. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 586):** **Sequência de arranque dos painéis**, a pedido do dono (D521): `cli/src/arranque-dos-paineis.js` diz que painéis estão por ligar em cada instante, e `EcraEstado` recebe-o em `arranque`. A `entrada.js` pede-a sempre (`comArranque`). A mesma no ciclo da demonstração e no site. **Open decisions (R586): 1.** A da R582 sobre `scripts/cobertura.js` continua em aberto e já reprovou o CI da R585, com todos os testes a passar. **Por confirmar:** o aspeto no Terminal.app. **Por publicar**, com a 577 a 585, e o site. **Próxima tarefa:** o que o dono pedir.
 

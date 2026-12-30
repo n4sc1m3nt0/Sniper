@@ -2,7 +2,7 @@
 import { createElement as h, useContext, useEffect, useRef } from 'react';
 import { Box, Text } from 'ink';
 import { ASPETO as T } from './aspeto.js';
-import { luzesEm } from './arranque-dos-paineis.js';
+import { ARRANQUE_MS, controlosNoArranque, estadoNoArranque, luzesEm } from './arranque-dos-paineis.js';
 import { useAnimacao } from './animacoes.js';
 import { LetraDaTecla, TeclaAcesaContext } from './tecla-acesa.js';
 import { NOMES_DOS_PAINEIS, Paineis, disporPaineis, lugaresDosAlvos, pedidoDosPaineis } from './paineis.js';
@@ -213,29 +213,31 @@ export function medirRegioes({ estado, vivas, colunas, linhas, filas, foco = 0, 
     ];
 }
 
-/** R577: `apagados`, os painéis que o teste da demonstração ainda não acendeu.
- * O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos. */
+/**
+ * O ecrã puro: o tamanho vem de fora (colunas e linhas), como nos outros ecrãs. `foco`: o painel escolhido (0 nenhum); `zoom`: ocupa o lugar de todos.
+ * `arranque` (R586, R587): o instante da sequência de arranque, ou nada. O lugar dos painéis e as mensagens saem sempre do estado verdadeiro, para nada mudar de sítio no fim.
+ */
 export function EcraEstado({ estado: recebido, colunas, linhas, vivas, consola: consolaReal, aoMedirRegioes, versao = '', versaoNova = null, foco = 0, zoom = false, arranque = undefined, semMovimento = true }) {
     // R583 (D518): a demonstração traz a animação do instante dela; no uso real sai do que mudou desde a imagem anterior
     const comConsola = Boolean(recebido.consola ?? consolaReal), pedido = { estado: recebido, colunas, linhas, comConsola };
     const escolhido = recebido.emCiclo && !zoom ? 0 : foco; // no ciclo, um painel que não cabe só aparece quando se amplia
     const ampliado = painelAmpliado({ ...pedido, foco: escolhido, zoom });
-    const animacao = useAnimacao(recebido, !semMovimento && !recebido.animacao, ampliado), estado = recebido.animacao ? recebido : { ...recebido, animacao }, daApp = useContext(TeclaAcesaContext);
+    const animacao = useAnimacao(recebido, !semMovimento && !recebido.animacao, ampliado), pequeno = semPaineis({ colunas, linhas }), aLigar = arranque !== undefined && arranque < ARRANQUE_MS && !pequeno, daApp = useContext(TeclaAcesaContext);
+    const verdadeiro = recebido.animacao ? recebido : { ...recebido, animacao }, estado = aLigar ? estadoNoArranque({ ...verdadeiro, consola: recebido.consola ?? consolaReal }, arranque) : verdadeiro;
     const refs = { alvos: useRef(null), rodape: useRef(null), controlos: useRef(null), paineis: useRef(new Map()).current };
     const automacao = useContext(SinalDoIAContext) === true, consola = estado.consola ?? consolaReal; // R580: na demonstração a consola também é de exemplo
     const aCaminho = estado.animacao.painel, explicacao = ampliado && !aCaminho ? linhasDaExplicacao({ estado, colunas, linhas }) : [];
     const { compacto, filas } = medidasDoEstado({ ...pedido, daExplicacao: explicacao.length, ...(aCaminho ? { foco: 0, zoom: false } : { foco: escolhido, zoom }) }); // a caminho, por baixo da moldura estão os painéis todos
-    const controlos = controlosDoEstado({ estado, vivas, automacao: estado.arranqueDeExemplo ?? automacao });
-    const pequeno = semPaineis({ colunas, linhas });
+    const osControlos = controlosDoEstado({ estado: verdadeiro, vivas, automacao: estado.arranqueDeExemplo ?? automacao }), controlos = aLigar ? controlosNoArranque(osControlos, arranque) : osControlos;
     useEffect(() => { aoMedirRegioes?.(pequeno ? [] : medirRegioes({ estado, vivas, colunas, linhas, filas, foco: estado.emCiclo ? 0 : foco, controlos, refs })); }); // depois de cada desenho: as regiões são as do que está no ecrã
     useEffect(() => () => { aoMedirRegioes?.([]); }, []); // fechado o estado (outro ecrã por cima), nada nele é clicável
     if (pequeno) return h(EcraMinimo, { estado, colunas, linhas });
     const comFoco = foco && !estado.emCiclo; // R577: no ciclo da demonstração, o painel em destaque não está escolhido: valem as teclas de sempre
-    const sozinho = ampliado > 0, { nota, linhas: mensagens } = mensagensDoEstado({ estado, colunas, linhas });
-    return h(TeclaAcesaContext.Provider, { value: recebido.animacao?.tecla ?? daApp }, h(Box, raizDoEcra({ colunas, linhas }),
-        ...Cabecalho({ estado: { ...estado, nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
+    const sozinho = ampliado > 0, { nota, linhas: mensagens } = mensagensDoEstado({ estado: verdadeiro, colunas, linhas });
+    return h(TeclaAcesaContext.Provider, { value: (aLigar ? estado : recebido).animacao?.tecla ?? daApp }, h(Box, raizDoEcra({ colunas, linhas }),
+        ...Cabecalho({ estado: { ...estado, nota: aLigar ? '' : nota, contadorAVista: filas.flat().some(p => p.n === 1) }, interior: colunas - 2 }),
         ...mensagens,
-        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, luzes: arranque === undefined ? undefined : luzesEm(arranque, filas.flat().map(p => p.n)) }),
+        h(Box, { key: 'paineis', flexDirection: 'column', flexShrink: 0 }, ...Paineis({ filas, foco, refs, estado, consola, controlos, semMovimento, luzes: aLigar ? luzesEm(arranque, filas.flat().map(p => p.n)) : undefined }),
             aCaminho ? h(Moldura, { key: 'moldura', ...aCaminho, filas, colunas, altura: filas.reduce((n, f) => n + f[0].altura, 0) }) : null),
         ...explicacao,
         h(Box, { key: 'rodape', paddingX: 1, flexGrow: 1, alignItems: 'flex-end' }, h(Box, { ref: refs.rodape, flexGrow: 1 }, comFoco

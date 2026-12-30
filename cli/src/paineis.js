@@ -42,7 +42,7 @@ function inicioDaCorrida(estado) {
 
 /** A linha dos pontos de controlo até à hora H, cheia até onde já se passou. */
 function linhaDosPontos(estado, largura) {
-    const passou = /^(?:H\+|encerrado)/.test(estado.contador), arranque = inicioDaCorrida(estado);
+    const passou = /^(?:H\+|encerrado)/.test(estado.contador) || Boolean(estado.tudoNoMaximo), arranque = inicioDaCorrida(estado);
     const pontos = [...(arranque ? [{ nome: arranque, hora: arranque, feito: true, arranque: true }] : []), ...estado.pontos.map(p => ({ nome: p.nome.trim(), hora: p.hora, feito: p.feito || passou })), { nome: 'H', hora: estado.horaH, feito: passou }];
     const agora = estado.contador.includes('d ') ? null : segundosDe(estado.agora);
     const lugar = k => Math.round(k / (pontos.length - 1) * (largura - 1));

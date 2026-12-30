@@ -36,7 +36,7 @@ test('585: dez closeups contam a corrida por ordem, cada um com uma explicação
         assert.ok(titulo.length <= 50 && !titulo.endsWith('.') && texto.endsWith('.'), titulo);
         assert.doesNotMatch(`${titulo} ${texto}`, /\b(?:tu|teu|tua|teus|tuas|podes|vais|eu)\b/i, 'tom impessoal');
     }
-    assert.ok(CICLO.filter(q => q.cena === 'arranque').reduce((n, q) => n + q.dura, 0) <= 2500);
+    assert.ok(CICLO.filter(q => q.cena === 'arranque').reduce((n, q) => n + q.dura, 0) <= 3200);
 });
 
 test('585: a explicação aparece inteira, por baixo do painel ampliado, em todas as janelas', () => {

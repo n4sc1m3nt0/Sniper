@@ -95,7 +95,7 @@ export function contagemDaHoraH(estado) {
     const porFazer = estado.alvos.filter(a => a.estado === 'em mira').length, mira = estado.alvos.length ? `${porFazer} em mira` : '';
     const [feitas, total] = estado.contagem.split('/').map(Number), feito = estado.modo === 'simulacao' ? 'simuladas' : 'inscritas';
     if (comDias) return { valor: comDias[1], rotulo: comDias[1] === '1' ? 'dia' : 'dias', sub: [`e ${comDias[2]}`, quando] }; // a mais de um dia, o que conta são os dias
-    if (conta?.[1] === 'T-') return { valor: conta[2], rotulo: 'até à abertura', sub: [quando, mira], cor: /^0:00:0\d$/.test(conta[2]) ? 'aviso' : 'texto' };
+    if (conta?.[1] === 'T-') return { valor: conta[2], rotulo: 'até à abertura', sub: [quando, mira], cor: /^0:00:0\d$/.test(conta[2]) && !estado.emTeste ? 'aviso' : 'texto' };
     if (!estado.contador) return { valor: '', rotulo: 'sem hora H', sub: ['', ''] };
     if (!total) return { valor: conta?.[2] ?? '', rotulo: conta ? 'desde a abertura' : 'terminado', sub: [conta ? quando : estado.contador, ''] };
     return { valor: estado.contagem, rotulo: feito, sub: [estado.contador, porFazer ? mira : ''], cor: feitas === total ? 'sucesso' : 'texto' };
@@ -104,9 +104,9 @@ export function contagemDaHoraH(estado) {
 /** O que a semana assinala em cada cadeira. Numa simulação nada fica confirmado: as que chegaram ao fim dizem-se simuladas, e o bloco delas não se enche. */
 export function semanaDoEstado(estado) {
     const siglas = nome => new Set(estado.alvos.filter(a => a.estado === nome).map(a => a.cadeira?.sigla));
-    const confirmadas = siglas('assegurado'), simuladas = siglas('simulado'), simula = simuladas.size > 0 && !confirmadas.size;
-    const emCurso = new Map(estado.alvos.filter(a => a.passo && !FEITO.has(a.estado)).map(a => [a.cadeira?.sigla, a.etapa]));
+    const confirmadas = estado.cheias ?? siglas('assegurado') /* R587: na sequência de arranque enchem-se todos */, simuladas = siglas('simulado'), simula = simuladas.size > 0 && !confirmadas.size;
+    const emCurso = new Map((estado.cheias ? [] /* os blocos só se enchem: o texto deles não sai do lugar */ : estado.alvos).filter(a => a.passo && !FEITO.has(a.estado)).map(a => [a.cadeira?.sigla, a.etapa]));
     const roda = estado.animacao?.roda ?? SINAL_PARADO, enche = estado.animacao?.enche;
-    return { marcas: { confirmadas, simuladas, emCurso, roda, ...(enche ? { enche } : {}) }, nota: `${(simula ? simuladas : confirmadas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
+    return { marcas: { confirmadas, simuladas, emCurso, roda, ...(enche ? { enche } : {}) }, nota: `${estado.cheias ? estado.contagem.split('/')[0] : (simula ? simuladas : confirmadas).size} de ${estado.alvos.length} ${simula ? 'simuladas' : 'confirmadas'}`,
         legenda: [estado.modo === 'simulacao' ? ['◇', 'simulada'] : ['✓', 'confirmada'], [roda === SINAL_PARADO ? roda : '⠋', 'em curso']] };
 }

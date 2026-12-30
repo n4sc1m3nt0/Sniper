@@ -22,7 +22,7 @@ const vazias = (chave, n) => Array.from({ length: Math.max(0, n) }, (_, k) => li
 export function Vagas({ estado, largura, altura, ...moldura }) {
     const i = largura - 4, lugares = altura - 2, corDe = coresDasCadeiras(estado), todas = turmasDasCadeiras(estado.alvos), total = todas.reduce((s, x) => s + x.turmas.length, 0);
     const soAsQueContam = total > lugares, cadeiras = soAsQueContam ? todas.map(x => ({ ...x, turmas: x.turmas.filter(y => y.conta) })) : todas;
-    const maximo = Math.max(1, ...todas.flatMap(x => x.turmas.map(y => y.vagas ?? 0))), sigla = maiorDe(todas.map(x => x.alvo.cadeira.sigla), 3, 7) + 1, turma = maiorDe(todas.flatMap(x => x.turmas.map(y => y.turma)), 3, 10) + 1;
+    const maximo = estado.maximoDasVagas ?? Math.max(1, ...todas.flatMap(x => x.turmas.map(y => y.vagas ?? 0))), sigla = maiorDe(todas.map(x => x.alvo.cadeira.sigla), 3, 7) + 1, turma = maiorDe(todas.flatMap(x => x.turmas.map(y => y.turma)), 3, 10) + 1;
     const barra = i - sigla - turma - 7, linhas = cadeiras.flatMap(({ alvo, turmas }) => turmas.map((y, k) => ({ ...y, alvo, primeira: k === 0 })));
     const cortadas = linhas.length > lugares ? linhas.length - lugares + 1 : 0, comAr = cadeiras.length > 1 && linhas.length + cadeiras.length - 1 + 2 <= lugares, comLegenda = !soAsQueContam && !cortadas && linhas.length + (comAr ? cadeiras.length - 1 : 0) + 2 <= lugares;
     // R573 (D507): com linhas de sobra, os totais; e num painel muito alto, uma linha de ar entre as turmas
@@ -71,7 +71,7 @@ function caminho(seus, inicio, total, largura, cor, avanca) {
 }
 
 export function Sequencia({ estado, largura, altura, ...moldura }) {
-    const i = largura - 4, corDe = coresDasCadeiras(estado), alvos = estado.alvos.filter(a => a.cadeira), tempos = temposDaCorrida(estado.painel), comTempos = tempos.size > 0;
+    const i = largura - 4, corDe = coresDasCadeiras(estado), alvos = estado.alvos.filter(a => a.cadeira), tempos = estado.tempos ?? temposDaCorrida(estado.painel), comTempos = tempos.size > 0;
     const sigla = maiorDe(alvos.map(a => a.cadeira.sigla), 7, 7) + 2, horaH = estado.painel?.agendador?.horaH, COLUNA = 11, colunas = ETAPAS.slice(-Math.max(1, Math.min(ETAPAS.length, Math.floor((i - sigla) / COLUNA)))), solto = Math.floor((i - sigla) / colunas.length);
     const lugares = altura - 3, n = alvos.length > lugares ? Math.max(0, lugares - 1) : alvos.length;
     const acabou = alvos.length > 0 && alvos.every(a => tempos.get(a.nome)?.pronta);
