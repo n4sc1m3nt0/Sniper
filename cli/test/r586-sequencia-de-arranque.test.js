@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createElement as h } from 'react';
 
 // R586 (D521), R587 (D522): ao abrir, os painéis ligam-se um a um (o título, depois o conteúdo) com os algarismos a correr; a seguir tudo percorre a escala, e no fim fica o ecrã verdadeiro.
-// Enquanto dura, o cabeçalho diz «TESTE». Nada espera por ela, e a demonstração começa da mesma maneira.
+// Enquanto dura, o cabeçalho diz «AQUECIMENTO». Nada espera por ela, e a demonstração começa da mesma maneira.
 process.env.FORCE_COLOR = '3';
 const { render } = await import('ink-testing-library');
 const { renderToString } = await import('ink');
@@ -55,7 +55,7 @@ test('586: no ecrã, os painéis acendem no lugar deles e acabam no ecrã de sem
     assert.deepEqual([acesos(desenhar(220)), /até à abertura/i.test(semCor(desenhar(220))), /até à abertura/i.test(semCor(desenhar(310)))], [1, false, true], 'o título acende antes do conteúdo');
     const escuro = semCor(desenhar(0)).split('\n').filter(x => /[│╭╰]/.test(x)).join('\n');
     assert.doesNotMatch(escuro, /[✓○◌]|em mira/, 'apagado não mostra nada');
-    assert.match(semCor(desenhar(0)), /TESTE/);
+    assert.match(semCor(desenhar(0)), /AQUECIMENTO/);
 });
 
 const COM_PAINEL = juntarPainel(ESPERA, painelDeDemonstracao(ESPERA));
@@ -93,11 +93,11 @@ test('587: cada painel percorre a escala toda', () => {
     assert.ok(new Set(ESTADOS.map(e => e.animacao.tecla)).size >= 18, 'as teclas acendem à vez');
 });
 
-test('587: no ecrã vê-se tudo a percorrer, com «TESTE» no cabeçalho, sem nada mudar de lugar', () => {
+test('587: no ecrã vê-se tudo a percorrer, com «AQUECIMENTO» no cabeçalho, sem nada mudar de lugar', () => {
     for (const [c, l] of [[216, 62], [120, 36], [80, 24]]) {
         const q = [0, 0.2, 0.4, 0.6, 0.8, 0.95].map(p => semCor(desenhar(LIGAR_MS + p * (ARRANQUE_MS - LIGAR_MS), c, l, COM_PAINEL)));
         assert.equal(new Set(q).size, q.length);
-        for (const x of q) { assert.match(x, /TESTE/); assert.match(x, /Teste dos painéis|TESTE/); assert.ok(x.split('\n').length <= l && x.split('\n').every(y => [...y].length <= c)); }
+        for (const x of q) { assert.match(x, /AQUECIMENTO/); assert.doesNotMatch(x, /teste/i); if (c >= 100) assert.match(x, /A ligar os painéis/); assert.ok(x.split('\n').length <= l && x.split('\n').every(y => [...y].length <= c)); }
     }
     const so = (foco, ms) => renderToString(h(EcraEstado, { estado: COM_PAINEL, colunas: 120, linhas: 36, vivas: new Set(['?', 'c']), foco, zoom: true, arranque: ms }), { columns: 120 });
     const cores = ms => [...new Set(so(4, ms).match(/48;2;\d+;\d+;\d+/g))], antes = cores(LIGAR_MS), cheio = ARRANQUE_MS - 60;
@@ -116,7 +116,7 @@ test('587: no ecrã vê-se tudo a percorrer, com «TESTE» no cabeçalho, sem na
     assert.ok(so(7, 12.5 / 19 * ARRANQUE_MS).includes(daTecla) && !so(7, ARRANQUE_MS).includes(daTecla), 'a tecla acende no ecrã');
     const comNota = { ...COM_PAINEL, selo: { tom: 'aviso', texto: 'AVISO' }, titulo: 'Um título', subtitulo: 'A explicação dele.' };
     assert.match(semCor(desenhar(undefined, 216, 62, comNota)), /A explicação dele/);
-    assert.doesNotMatch(semCor(desenhar(1500, 216, 62, comNota)), /A explicação dele/, 'a explicação de um aviso não fica ao lado de «TESTE»');
+    assert.doesNotMatch(semCor(desenhar(1500, 216, 62, comNota)), /A explicação dele/, 'a explicação de um aviso não fica ao lado de «AQUECIMENTO»');
     assert.match(semCor(so(1, LIGAR_MS)), /─○/);
     assert.doesNotMatch(semCor(so(1, cheio)).split('\n').find(x => /●━/.test(x)), /○/, 'todos os pontos de controlo acesos, até ao H');
     assert.deepEqual([LIGAR_MS, cheio].map(ms => (semCor(so(7, ms)).match(/━● ligado/g) ?? []).length), [0, 1], 'os interruptores ligam-se');
@@ -150,7 +150,7 @@ function montar(props = {}, estado = {}) {
     const a = render(h(App, { comArranque: true, ler: () => ({ ...ESPERA, botACorrer: true, ...estado }), intervaloMs: 1000, escreverCredenciais: () => ({}), relerCredenciais: () => ({ existe: true, utilizador: true, palavraPasse: true }), ...props }));
     return { a, q: () => semCor(a.lastFrame()), premir: async (t, ms = 60) => { a.stdin.write(t); await esperar(ms); } };
 }
-const comDados = { test: q => /em mira|EM MIRA/.test(q) && !/TESTE/.test(q) };
+const comDados = { test: q => /em mira|EM MIRA/.test(q) && !/AQUECIMENTO/.test(q) };
 
 test('586: ao abrir o sniper a sequência corre uma vez e acaba no ecrã de sempre', async () => {
     const m = montar();

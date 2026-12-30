@@ -170,3 +170,12 @@ test('D395: todos os ficheiros de `cobertura.limiares.json` têm `ramosCobertos`
     const j = JSON.parse(fs.readFileSync(path.join(RAIZ, 'cobertura.limiares.json'), 'utf8')).ficheiros;
     for (const [nome, l] of Object.entries(j)) assert.ok(Number.isInteger(l.ramosCobertos) && l.ramosCobertos >= 0, `${nome}: ramosCobertos`);
 });
+
+test('R588 (D523): um ficheiro com todos os ramos cobertos cumpre o limiar, mesmo quando o V8 conta menos ramos do que da outra vez; com um por cobrir, ou sem ramos medidos, conta o número', () => {
+    const { avaliar } = require('../scripts/cobertura');
+    const lim = { 'src/p.js': { linhas: 90, ramos: 100, ramosCobertos: 26 } }, com = (cobertos, total, linhas = 9) => avaliar(lerLcov(`SF:src/p.js\nLF:10\nLH:${linhas}\nBRF:${total}\nBRH:${cobertos}\nend_of_record`), lim);
+    assert.deepEqual(com(24, 24), []);
+    assert.equal(com(24, 25).length, 1);
+    assert.equal(com(0, 0).length, 1);
+    assert.equal(com(24, 24, 8).length, 1, 'as linhas continuam exatas');
+});

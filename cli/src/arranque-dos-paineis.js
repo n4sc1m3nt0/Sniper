@@ -1,6 +1,6 @@
 // R586 (D521), R587 (D522): a sequência de arranque, como a de um painel de instrumentos. Ao abrir o sniper, os painéis ligam-se um a um, pela ordem do ecrã, com os algarismos já a
 // correr; depois tudo percorre a escala (o gráfico, as barras, os blocos, as etapas, as verificações e as teclas) e no fim fica o ecrã verdadeiro. Enquanto dura, o cabeçalho diz
-// «TESTE»: o que se vê não é o estado da conta. Não atrasa nada: o sniper já está a ler por baixo, e qualquer tecla acaba a sequência. A demonstração e o site começam da mesma maneira. Puro.
+// «AQUECIMENTO»: o que se vê não é o estado da conta. Não atrasa nada: o sniper já está a ler por baixo, e qualquer tecla acaba a sequência. A demonstração e o site começam da mesma maneira. Puro.
 import { animacaoEm } from './animacoes.js';
 
 /** Quanto demoram os painéis a ligar-se, e quanto dura a sequência inteira. */
@@ -49,7 +49,7 @@ export function estadoNoArranque(estado, ms) {
         return { ...a, simbolo: '○', estado: 'em mira', detalhe: '', passo, etapa: passo ? ETAPAS[passo - 1] : null, ...(cadeira ? { cadeira: { ...cadeira, escolhas: (cadeira.escolhas ?? []).map(e => ({ ...e, vagas: naEscala(e.vagas), alternativasVagas: Object.fromEntries(Object.entries(e.alternativasVagas ?? {}).map(([t, v]) => [t, naEscala(v)])) })) } } : {}) };
     });
     const teste = {
-        ...estado, emTeste: true, selo: { tom: 'dados', texto: 'TESTE' }, titulo: 'Teste dos painéis', contador: `T-${d}:${d}${d}:${d}${d}`, contagem: `${quantos(n)}/${n}`, situacao: ['A aguardar a abertura', ''],
+        ...estado, emTeste: true, selo: { tom: 'dados', texto: 'AQUECIMENTO' }, titulo: 'A ligar os painéis', contador: `T-${d}:${d}${d}:${d}${d}`, contagem: `${quantos(n)}/${n}`, situacao: ['A aguardar a abertura', ''],
         pontos: estado.pontos.map((p, i, l) => ({ ...p, feito: i < quantos(l.length + 1) })), alvos, selecionado: n ? Math.min(n - 1, quantos(n)) : estado.selecionado, cheias, tudoNoMaximo: q === 1, maximoDasVagas: VAGAS_ATE,
         tempos: new Map(estado.alvos.map((a, i) => /** @type {[string, Record<string, string>]} */ ([a.nome, Object.fromEntries(TEMPOS.slice(0, Math.max(0, etapas - i)).map((e, j) => [e, em(i + j)]))])).filter(([, seus]) => Object.keys(seus).length)),
         prontidao: estado.prontidao.map((p, i, l) => ({ ...p, ok: i < quantos(l.length) ? true : null, aVerificar: i === quantos(l.length) })),

@@ -61,7 +61,9 @@ function avaliar(medido, limiares) {
         // a folga é a da D393 (1 ramo ou 1 %), mas nos cobertos: há ramos que dependem da temporização e só aparecem em parte das corridas da suite inteira
         if (typeof minimo.ramosCobertos === 'number') {
             const folga = Math.max(1, Math.floor(minimo.ramosCobertos / 100));
-            if (m.ramos[0] + folga < minimo.ramosCobertos) falhas.push(`${ficheiro}: ramos cobertos ${m.ramos[0]} < ${minimo.ramosCobertos} (tolerância ${folga})`);
+            // R588 (D523): o V8 também conta menos ramos numa corrida do que noutra; com todos cobertos não há teste que falte. As linhas continuam exatas
+            const todos = m.ramos[1] > 0 && m.ramos[0] === m.ramos[1];
+            if (!todos && m.ramos[0] + folga < minimo.ramosCobertos) falhas.push(`${ficheiro}: ramos cobertos ${m.ramos[0]} < ${minimo.ramosCobertos} (tolerância ${folga})`);
         }
         for (const tipo of /** @type {Array<'linhas' | 'ramos'>} */ (typeof minimo.ramosCobertos === 'number' ? ['linhas'] : ['linhas', 'ramos'])) {
             const p = percentagem(m[tipo]);
