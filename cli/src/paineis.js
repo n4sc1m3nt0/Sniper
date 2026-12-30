@@ -106,7 +106,7 @@ function HoraH({ estado, largura, altura, ...moldura }) {
     return h(Painel, { ...moldura, nome: 'Hora H', nota, largura, altura },
         ...vazias('cima', porCima), ...contagem, ...vazias('ar', ar - porCima), ...(d || linhas >= 4 ? desenho : []),
         ...(comPontos ? [linha('v', ' '), ...pontos.map(p => linha(`h${p.nome}`, ...doPonto(p))),
-            ...(estado.painel?.aberturas ?? []).slice(0, Math.max(0, sobra - 2 - pontos.length)).map((a, k) => linha(`a${k}`, t('Abertura marcada  ', T.secundario), t(`${new Date(a.em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}  `), t(a.cadeiras?.join(', ') ?? 'todas as cadeiras', T.secundario)))] : []));
+            ...(estado.painel?.aberturas ?? []).slice(0, Math.max(0, sobra - 2 - pontos.length)).map((a, k) => linha(`a${k}`, t('Abertura marcada  ', T.secundario), t(`${new Date(a.em).toLocaleString('pt-PT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}  `), t((a.cadeiras ? [a.cadeiras.join(', '), `${a.cadeiras.length} ${a.cadeiras.length === 1 ? 'cadeira' : 'cadeiras'}`] : ['todas as cadeiras', 'todas']).find(x => comprimento(x) <= i - 32) ?? '' /* R589: inteiro ou nada */, T.secundario)))] : []));
 }
 
 const vazias = (chave, n) => Array.from({ length: Math.max(0, n) }, (_, k) => linha(`${chave}${k}`, ' '));

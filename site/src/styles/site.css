@@ -155,7 +155,7 @@ ul.pontos li::before { content: ""; position: absolute; left: .3rem; top: .62em;
 .filme img { position: absolute; top: 0; left: 0; width: 100%; height: auto; visibility: hidden; }
 .filme img.visivel { visibility: visible; }
 .filme-vivo { position: absolute; inset: 0; z-index: 1; background: #191A1C; } .filme-vivo[hidden] { display: none; } .filme-vivo svg { display: block; width: 100%; height: auto; }
-@media (max-width: 40rem) { .filme { aspect-ratio: 1; } .filme img { width: 190%; max-width: none; } .filme-vivo { display: none; } }
+@media (max-width: 40rem) { .filme { aspect-ratio: 418 / 686; } .filme img { width: 239%; max-width: none; } } /* a forma do terminal estreito (CICLO_ESTREITO); até ele começar, a parte esquerda da imagem */
 @keyframes pisca { 50% { opacity: 0; } }
 
 /* A roleta de claims (R540): quatro rolos. Sem JavaScript ou com menos movimento, cada coluna mostra as suas três claims. */

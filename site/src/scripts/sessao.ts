@@ -1,9 +1,10 @@
 // R571 (D505): a abertura do Início mostra o dia da hora H com os ecrãs verdadeiros da CLI (`scripts/ecras-do-inicio.mjs`), um a seguir ao outro. R577 (D511): com a página pronta, passa a
-// mostrar o ciclo que o sniper mostra enquanto não tem conta, ao vivo e desenhado pelo mesmo código. Sem JavaScript, ou com o movimento reduzido, fica o primeiro ecrã; num telemóvel, ou
-// com a poupança de dados ligada, ficam as imagens.
+// mostrar o ciclo que o sniper mostra enquanto não tem conta, ao vivo e desenhado pelo mesmo código. Sem JavaScript, ou com o movimento reduzido, fica o primeiro ecrã; com a
+// poupança de dados ligada, ficam as imagens. R589 (D524): num telemóvel na vertical é o mesmo filme, num terminal estreito.
 const filme = document.querySelector<HTMLElement>('[data-sessao]');
 const vivo = filme?.querySelector<HTMLElement>('[data-vivo]');
 const esperar = (ms: number) => new Promise(r => setTimeout(r, ms));
+const estreito = matchMedia('(max-width: 40rem)');
 let aVista = true, aoVivo = false;
 
 async function correrImagens(quadros: HTMLImageElement[]) {
@@ -17,14 +18,20 @@ async function correrImagens(quadros: HTMLImageElement[]) {
 
 async function correrAoVivo(vivo: HTMLElement) {
     await import('../demonstracao/ambiente.mjs');
-    const [{ IMAGEM_MS, momentoDoCiclo, quadroDoCiclo }, { svg, svgDaLinha, COLUNAS, LINHAS }] = await Promise.all([import('../demonstracao/ecras.mjs'), import('../../scripts/terminal-svg.mjs')]);
-    const desenhar = (ms: number) => (quadroDoCiclo(momentoDoCiclo(ms).quadro, { colunas: COLUNAS, linhas: LINHAS }, ms) as string).split('\n').slice(0, LINHAS);
-    vivo.innerHTML = svg('', 'O sniper em demonstração');
-    const grupo = vivo.querySelector('svg > g[font-family]') as SVGGElement, vistas: string[] = []; // o grupo que dá a letra de largura fixa
-    const linhas = Array.from({ length: LINHAS }, () => grupo.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')));
+    const [{ CICLO_ESTREITO, IMAGEM_MS, momentoDoCiclo, quadroDoCiclo }, { svg, svgDaLinha, COLUNAS, LINHAS }] = await Promise.all([import('../demonstracao/ecras.mjs'), import('../../scripts/terminal-svg.mjs')]);
+    const desenhar = (ms: number) => (quadroDoCiclo(momentoDoCiclo(ms).quadro, tamanho, ms) as string).split('\n').slice(0, tamanho.linhas);
+    let tamanho = { colunas: COLUNAS, linhas: LINHAS }, vistas: string[] = [], linhas: SVGGElement[] = [];
+    const preparar = () => {
+        tamanho = estreito.matches ? CICLO_ESTREITO : { colunas: COLUNAS, linhas: LINHAS };
+        vivo.innerHTML = svg('', 'O sniper em demonstração', tamanho);
+        const grupo = vivo.querySelector('svg > g[font-family]') as SVGGElement; // o grupo que dá a letra de largura fixa
+        vistas = []; linhas = Array.from({ length: tamanho.linhas }, () => grupo.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'g')));
+    };
+    preparar();
     const pintar = (ms: number) => desenhar(ms).forEach((texto, y) => { if (vistas[y] !== texto) { vistas[y] = texto; linhas[y].innerHTML = svgDaLinha(texto, y); } }); // só as linhas que mudaram
     pintar(0);
     aoVivo = true; vivo.hidden = false;
+    estreito.addEventListener('change', () => { preparar(); pintar(andou); }); // o telemóvel rodou
     let andou = 0, antes = performance.now(), espera = IMAGEM_MS;
     const imagem = (agora: number) => {
         requestAnimationFrame(imagem);
@@ -42,7 +49,7 @@ if (filme && vivo && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     new IntersectionObserver(([e]) => { aVista = e.isIntersecting; }).observe(filme);
     const poupar = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     const comImagens = () => { aoVivo = false; vivo.hidden = true; correrImagens([...filme.querySelectorAll<HTMLImageElement>('img')]).catch(() => { /* uma imagem que não chegou: fica o primeiro ecrã */ }); };
-    if (matchMedia('(max-width: 40rem)').matches || poupar) comImagens();
+    if (poupar) comImagens();
     else {
         const comecar = () => { correrAoVivo(vivo).catch(comImagens); };
         if (document.readyState === 'complete') comecar(); else window.addEventListener('load', comecar, { once: true });

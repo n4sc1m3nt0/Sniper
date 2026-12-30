@@ -82,6 +82,8 @@ export function criarAnimacao() {
 
 /** R577 (D511): o ciclo que o sniper mostra enquanto não tem conta, desenhado pelo mesmo código. */
 export const CICLO = cicloDaDemonstracao();
+/** R589 (D524): o terminal do ciclo num telemóvel na vertical: uma coluna de painéis que se lê sem ampliar, com a altura do ecrã das boas-vindas. */
+export const CICLO_ESTREITO = Object.freeze({ colunas: 45, linhas: 34 });
 export { momentoDoCiclo };
 /** R578: 30 imagens por segundo, como no sniper. */
 export const IMAGEM_MS = 1000 / 30;

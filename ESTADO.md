@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.588 (round 588)
+**Current version:** v2.1.0-beta.589 (round 589)
+
+**Last updated (round 589):** **O filme também no telemóvel na vertical**, a pedido do dono (D524): `sessao.ts` e `demonstracao.ts` deixam de o excluir abaixo de 40rem e de 80 colunas, e usam `CICLO_ESTREITO` (`site/src/demonstracao/ecras.mjs`). Na CLI, o título de uma explicação e as cadeiras de uma abertura marcada deixam de se cortar numa janela estreita. A 577 a 588 já estão publicadas no beta, e o site com elas. **Open decisions (R589): nenhuma.** **Por publicar:** esta ronda e o site. **Por confirmar:** o aspeto no Terminal.app. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 588):** **«AQUECIMENTO» no lugar de «TESTE», e a regra da cobertura**, a pedido do dono (D523): `avaliar`, em `scripts/cobertura.js`, aceita um ficheiro com todos os ramos cobertos, mesmo que o V8 conte menos ramos do que o limiar guardado. Publica-se no canal beta, com a 577 a 587, e o site. **Open decisions (R588): nenhuma.** **Por confirmar:** o aspeto no Terminal.app. **Próxima tarefa:** o que o dono pedir.
 

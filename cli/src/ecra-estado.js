@@ -130,7 +130,7 @@ export const painelAmpliado = pedido => (!pedido.foco || semPaineis(pedido) || s
 function linhasDaExplicacao({ estado, colunas, linhas }) {
     if (!estado.explicacao || linhas < 20) return [];
     const { titulo, texto } = estado.explicacao, linha = (chave, ...filhos) => h(Box, { key: chave, paddingX: 3, flexShrink: 0 }, h(Text, { wrap: 'truncate-end' }, ...filhos));
-    return [linha('ar', ' '), linha('titulo', h(Text, { bold: true, color: T.marca }, titulo)), ...quebrarEmLinhas(texto, Math.min(110, colunas - 6)).map((l, i) => linha(`texto${i}`, h(Text, { color: T.texto }, l))), linha('fim', ' ')];
+    return [linha('ar', ' '), ...quebrarEmLinhas(titulo, colunas - 6).map((l, i) => linha(`titulo${i}`, h(Text, { bold: true, color: T.marca }, l))), ...quebrarEmLinhas(texto, Math.min(110, colunas - 6)).map((l, i) => linha(`texto${i}`, h(Text, { color: T.texto }, l))), linha('fim', ' ')];
 }
 
 /** Onde está um painel dentro da zona deles; um que não cabe na disposição sai do meio. */

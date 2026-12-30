@@ -14,11 +14,11 @@ const peca = (nome: string) => raiz?.querySelector<HTMLElement>(`[data-${nome}]`
 const DESENHADOS: Record<string, string> = { '─': 'h', '│': 'v', '╭': 'se', '╮': 'so', '╰': 'ne', '╯': 'no', '━': 'hh', '▌': 'meio', '█': 'b8', '▇': 'b7', '▆': 'b6', '▅': 'b5', '▄': 'b4', '▃': 'b3', '▂': 'b2', '▁': 'b1', '▏': 'cursor', '●': 'cheio', '○': 'vazio', '◉': 'alvo', '▰': 'passo', '▱': 'passo d-oco' };
 
 async function comecar(raiz: HTMLElement) {
-    const { IMAGEM_MS, criarAnimacao, momentoDoCiclo, quadroDoCiclo, quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
+    const { CICLO_ESTREITO, IMAGEM_MS, criarAnimacao, momentoDoCiclo, quadroDoCiclo, quadroDe, linhasDoQuadro, tamanhoPara, premir: premirNoEcra, toqueEm } = await import('../demonstracao/ecras.mjs');
     const terminal = peca('terminal'), ecra = peca('ecra'), guia = peca('guia'), botoes = peca('botoes'), aviso = peca('aviso');
     const etapas = [...raiz.querySelectorAll<HTMLButtonElement>('[data-etapa]')];
     let estado = inicio(), faseVista = '', relogio: number | undefined, celula = 8, alto = 18, vistas: string[] = [], tamanho: Tamanho = { colunas: 120, linhas: 36 };
-    let ciclo: number | null = null, antesDoCiclo = 0, cenaVista = '', descanso: number | undefined, aVista = true, animar: number | undefined; // R577 (D511): sem ninguém a mexer, o terminal mostra o ciclo do sniper; um toque volta ao mesmo ponto
+    let alturaGuardada = '', ciclo: number | null = null, antesDoCiclo = 0, cenaVista = '', descanso: number | undefined, aVista = true, animar: number | undefined; // R577 (D511): sem ninguém a mexer, o terminal mostra o ciclo do sniper; um toque volta ao mesmo ponto
     // R583 (D518): as animações do sniper, com os mesmos acontecimentos
     const animador = criarAnimacao();
     const calmo = matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,6 +57,9 @@ async function comecar(raiz: HTMLElement) {
         const antes = `${celula} ${tamanho.colunas}`;
         celula = livre >= 840 ? Math.min(9, Math.floor(livre / 120)) : livre >= 320 ? (livre >= 640 ? 8 : livre >= 560 ? 7 : 8) : 7;
         tamanho = tamanhoPara(estado, Math.floor(livre / celula));
+        const maisBaixo = ciclo !== null && tamanho.colunas < 80; // R589 (D524): num telemóvel o ciclo tem uma altura só, e a caixa guarda a que tinha: a página não salta
+        ecra.style.minHeight = maisBaixo ? alturaGuardada : '';
+        if (maisBaixo) tamanho = { colunas: tamanho.colunas, linhas: CICLO_ESTREITO.linhas };
         alto = Math.round(celula * 2.2);
         if (antes !== `${celula} ${tamanho.colunas}`) vistas = [];
         ecra.style.fontSize = `${celula / 0.6}px`; ecra.style.lineHeight = `${alto}px`;
@@ -80,15 +83,18 @@ async function comecar(raiz: HTMLElement) {
     };
 
     const voltar = () => { ciclo = null; mostrar(); (botoes.querySelector<HTMLElement>('button, a') ?? terminal).focus({ preventScroll: true }); };
-    /** O instante `ms` do ciclo. R578: 30 imagens por segundo, menos se o computador não acompanhar. Num telemóvel não corre: o terminal mudava de altura e a página saltava. */
+    /** R589: num telemóvel o ciclo pode ser mais baixo do que a caixa; quem está mais abaixo na página ficava com ela vazia. */
+    const filmeAVista = () => tamanho.colunas >= 80 || ecra.getBoundingClientRect().top + CICLO_ESTREITO.linhas * alto > window.innerHeight / 3;
+    /** O instante `ms` do ciclo. R578: 30 imagens por segundo, menos se o computador não acompanhar. */
     const mostrarCiclo = (ms: number) => {
-        if (!aVista || document.hidden || tamanho.colunas < 80) { ciclo = null; mostrar(); return; }
+        if (!aVista || document.hidden || !filmeAVista()) { ciclo = null; mostrar(); return; }
         const comecou = ciclo === null;
         const inicio = performance.now();
+        if (comecou) alturaGuardada = `${ecra.offsetHeight}px`;
         ciclo = ms; antesDoCiclo = inicio;
         pintar();
         if (comecou) {
-            peca('guia-texto').textContent = 'O sniper em demonstração automática. Qualquer tecla volta ao ponto anterior.';
+            peca('guia-texto').textContent = 'O sniper em demonstração automática. Uma tecla ou um toque volta ao ponto anterior.';
             botoes.replaceChildren(botao('botao', 'voltar', 'Voltar'));
         }
         const { cena, foco } = momentoDoCiclo(ms).quadro, vista = `${cena} ${foco}`;
@@ -158,7 +164,7 @@ async function comecar(raiz: HTMLElement) {
 
     new IntersectionObserver(([e]) => { const antes = aVista; aVista = e.isIntersecting; if (aVista && !antes && ciclo === null) pintar(); }).observe(terminal);
     window.addEventListener('keydown', evento => { if (ciclo === null || evento.ctrlKey || evento.metaKey || evento.altKey || ['Tab', 'Shift', 'Enter', ' '].includes(evento.key)) return; evento.preventDefault(); voltar(); }); // R578: também sem o terminal selecionado; o Enter e o espaço são do botão que tiver o foco
-    for (const nome of ['pointermove', 'keydown', 'wheel'] as const) window.addEventListener(nome, () => { if (ciclo === null) descansar(); }, { passive: true }); // quem está a ler a página não é interrompido
+    for (const nome of ['pointermove', 'touchmove', 'keydown', 'wheel'] as const) window.addEventListener(nome, () => { if (ciclo === null) descansar(); }, { passive: true }); // quem está a ler a página não é interrompido
     ecra.replaceChildren();
     terminal.tabIndex = 0;
     guia.hidden = false;
