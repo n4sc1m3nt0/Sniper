@@ -121,7 +121,8 @@ function disporContagem({ valor, rotulo, sub, porDizer, i, linhas, curta, dentro
     return null;
 }
 
-export function HoraH({ estado, largura, altura, ...moldura }) {
+/** `semLista` (R595): ampliado, as horas dos pontos de controlo estão na linha do tempo, por baixo, e não se repetem ao lado dos algarismos. */
+export function HoraH({ estado, largura, altura, semLista = false, ...moldura }) {
     const i = largura - 4, { valor, rotulo, sub, dentro, cor: nomeDaCor = 'texto' } = contagemDaHoraH(estado), cor = T[nomeDaCor], daPassagem = estado.animacao?.contagem, dosAlgarismos = daPassagem === undefined ? cor : corDaContagem(daPassagem, cor), linhas = altura - 2, curta = largura - 17;
     const [situacao, seguinte] = estado.situacao;
     const porDizer = situacao === 'A aguardar a abertura' && estado.contador.startsWith('T-') ? '' : situacao; // o rótulo já o diz
@@ -129,14 +130,14 @@ export function HoraH({ estado, largura, altura, ...moldura }) {
     const nota = d?.naBorda ?? [seguinte.replace('ponto: ', 'ponto '), seguinte.replace(/^próximo ponto: /, '')].find(n => comprimento(n) <= curta) ?? '';
     const topo = d?.lado ? Math.max(0, Math.floor((d.g.length - d.lado.length) / 2)) : 0;
     // R573 (D507): com largura, os pontos de controlo e as horas deles ocupam o lado direito, em linhas seguidas a partir da primeira da legenda
-    const LISTA = 10 + Math.max(...pontos.map(p => comprimento(p.hora))) /* R592: «15:46:00» não cabia em 16 */, ocupado = d ? comprimento(d.g[0]) + (d.lado ? d.separa + Math.max(...d.lado.map(comprimento)) : 0) : 0, aoLado = Boolean(d) && i - ocupado >= LISTA + 4 && d.g.length >= pontos.length, aPartir = d ? Math.floor((d.g.length - pontos.length) / 2) : 0;
+    const LISTA = 10 + Math.max(...pontos.map(p => comprimento(p.hora))) /* R592: «15:46:00» não cabia em 16 */, ocupado = d ? comprimento(d.g[0]) + (d.lado ? d.separa + Math.max(...d.lado.map(comprimento)) : 0) : 0, aoLado = Boolean(d) && !semLista && i - ocupado >= LISTA + 4 && d.g.length >= pontos.length, aPartir = d ? Math.floor((d.g.length - pontos.length) / 2) : 0;
     const doPonto = p => [t(p.feito ? '✓ ' : '○ ', p.feito ? T.sucesso : T.secundario), t(caber(p.nome === 'H' ? 'Hora H' : p.arranque ? 'Início' : p.nome, 8)), t(p.hora, T.secundario)];
     const daLista = (k, usado) => { const p = aoLado ? pontos[k - aPartir] : null; return p ? [' '.repeat(Math.max(1, i - usado - LISTA)), ...doPonto(p)] : []; };
     const contagem = d ? [
         ...(estado.animacao?.algarismos?.(d.v, d.tamanho) ?? d.g /* R592: no screensaver e no arranque os algarismos rolam, no mesmo lugar */).map((l, k) => { const x = d.lado?.[k - (d.g.length > 5 ? topo : 0)]; return linha(`g${k}`, ...pintada(l, dosAlgarismos), ...(x ? [' '.repeat(d.separa), t(x, x === d.lado[0] ? cor : d.lado.indexOf(x) >= d.lado.length - d.destaque ? T.texto : T.secundario, { bold: x === d.lado[0] })] : []), ...daLista(k, comprimento(l) + (x ? d.separa + comprimento(x) : 0))); }),
         ...(d.porBaixo ? [linha('legenda', t(rotulo === d.porBaixo.slice(0, rotulo.length) ? rotulo : '', cor, { bold: true }), t(rotulo === d.porBaixo.slice(0, rotulo.length) ? d.porBaixo.slice(rotulo.length) : d.porBaixo, T.secundario))] : [])
     ] : [linha('g0', t(valor || '--:--', daPassagem === undefined ? T.texto : dosAlgarismos, { bold: true }), t(`  ${rotulo}`)), ...[...(porDizer ? quebrarEmLinhas(porDizer, i).map(x => [x, T.texto]) : []), ...sub.map(x => [x, T.secundario])].filter(([x]) => x).map(([x, c], k) => linha(`g${k + 1}`, t(x, c)))].slice(0, linhas >= 4 ? linhas - 2 : linhas); // R575 (D509): num painel baixo, o que cabe, do que mais importa ao que menos
-    const sobra = linhas - contagem.length - 2, comPontos = !aoLado && sobra >= pontos.length + 2, ar = comPontos ? 1 + Math.max(0, sobra - 2 - pontos.length - (estado.painel?.aberturas ?? []).length) : sobra;
+    const sobra = linhas - contagem.length - 2, comPontos = !aoLado && !semLista && sobra >= pontos.length + 2, ar = comPontos ? 1 + Math.max(0, sobra - 2 - pontos.length - (estado.painel?.aberturas ?? []).length) : sobra;
     const porCima = ar >= 2 ? Math.floor(ar / 2) : 0;
     return h(Painel, { ...moldura, nome: 'Hora H', nota, largura, altura },
         ...vazias('cima', porCima), ...contagem, ...vazias('ar', ar - porCima), ...(d || linhas >= 4 ? desenho : []),
@@ -199,7 +200,8 @@ function legendaDaCor(largura) {
     return [t('Cor', T.secundario), t(' '.repeat(Math.max(0, folga))), t(de), ...Array.from({ length: barra }, (_, k) => t('━', corDaResposta(RESPOSTA_BOA_MS * (RESPOSTA_MA_MS / RESPOSTA_BOA_MS) ** (k / (barra - 1))))), t(ate)];
 }
 
-export function Ligacao({ estado, largura, altura, semMovimento = true, ...moldura }) {
+/** `soGrafico` (R595): ampliado, os números estão nas secções ao lado; aqui ficam o gráfico e a legenda da cor. */
+export function Ligacao({ estado, largura, altura, semMovimento = true, soGrafico = false, ...moldura }) {
     const i = largura - 4, vivo = estado.painel?.aoVivo, l = vivo?.ligacao, relogio = estado.painel?.agendador?.desvioRelogioMs;
     const amostras = (l?.amostras ?? []).filter(a => Number.isFinite(a.ms)), aChegar = useChegada(amostras, Boolean(vivo?.ativo) && !semMovimento && !l?.chegada), chegada = l?.chegada ?? aChegar; // R578: na demonstração, o ciclo diz onde vai o gráfico
     const ms = v => (Number.isFinite(v) ? `${Math.round(v)} ms` : 'sem dados');
@@ -210,7 +212,7 @@ export function Ligacao({ estado, largura, altura, semMovimento = true, ...moldu
     const factos = [doRelogio, dosPedidos, ['Ritmo', vivo.ativo ? ritmo : 'sem corrida', vivo.ativo ? corDoRitmo : T.secundario],
         ['Mediana', ms(l.medianaMs)], ['Falhados', String(l.falhados ?? 0), l.falhados ? T.aviso : T.texto], ['Entre', Number.isFinite(l.minimaMs) && Number.isFinite(l.maximaMs) ? `${Math.round(l.minimaMs)} e ${Math.round(l.maximaMs)} ms` : 'sem dados']];
     // Três linhas de números chegam (seis factos, com lugar para duas colunas); a curva fica com o resto. Num painel alto de uma coluna há lugar para os seis.
-    const dosFactos = Math.min(Math.max(0, livres - 1), lado === 1 && livres >= 13 ? 6 : 3), alto = livres - dosFactos;
+    const dosFactos = soGrafico ? 0 : Math.min(Math.max(0, livres - 1), lado === 1 && livres >= 13 ? 6 : 3), alto = livres - dosFactos;
     // R574 (D508): a escala em ms fica à esquerda, e a cor de cada coluna é a do tempo que ela mostra, com ou sem corrida; o título e o ritmo dizem se é em direto
     const tempos = amostras.map(a => a.ms), margem = MARGEM_DA_ESCALA;
     const c = curva(tempos, i - margem, alto, chegada), escala = c.maximo === null ? [] : escalaDoGrafico(c.maximo, alto), cores = c.tempos.map(v => (v === null ? T.linha : corDaResposta(v)));
@@ -218,7 +220,7 @@ export function Ligacao({ estado, largura, altura, semMovimento = true, ...moldu
     const resposta = ['Resposta', ms(l.ultimaMs), Number.isFinite(l.ultimaMs) ? corDaResposta(l.ultimaMs) : T.texto];
     const emDois = (chave, um, dois) => linha(chave, ...bocadosDoPar(meia, ...um), ' '.repeat(i - 2 * meia), ...bocadosDoPar(meia, ...dois));
     return h(Painel, { ...moldura, nome: 'Ligação', nota, ponto: vivo.ativo ? estado.animacao?.ponto ?? true : undefined, largura, altura },
-        lado === 1 ? linha('resposta', ...bocadosDoPar(i, ...resposta)) : linha('resposta', ...bocadosDoPar(meia, ...resposta), ' '.repeat(i - 2 * meia), ...legendaDaCor(meia)),
+        soGrafico ? linha('resposta', ...legendaDaCor(i)) : lado === 1 ? linha('resposta', ...bocadosDoPar(i, ...resposta)) : linha('resposta', ...bocadosDoPar(meia, ...resposta), ' '.repeat(i - 2 * meia), ...legendaDaCor(meia)),
         ...c.linhas.map((texto, k) => linhaDoGrafico(`g${k}`, texto, cores, escala[k], margem)),
         ...Array.from({ length: dosFactos }, (_, k) => (lado === 1 ? linha(`f${k}`, ...bocadosDoPar(i, ...factos[k]))
             : emDois(`f${k}`, factos[k], factos[k + 3]))));
@@ -237,15 +239,16 @@ function legendaQueCabe(legenda, largura, lugares) {
     return linhas.filter(l => l.length).slice(0, Math.max(0, lugares));
 }
 
-export function Semana({ estado, largura, altura, ...moldura }) {
+/** `porHora` (R595): as linhas de cada hora, no máximo; com `soGrelha`, as turmas não se repetem em lista por baixo. */
+export function Semana({ estado, largura, altura, porHora = undefined, soGrelha = false, ...moldura }) {
     const { alternam = [], semHorario = [] } = estado.painel?.semana ?? {}, { marcas, nota, legenda: sinais } = semanaDoEstado(estado);
     const escolhas = estado.alvos.flatMap(a => (a.cadeira?.escolhas ?? []).map(e => ({ ...e, rotulo: `${a.cadeira.sigla} ${e.turma}`, sigla: a.cadeira.sigla })));
     const aulas = (estado.painel?.semana?.aulas ?? []).map(a => ({ ...a, sala: escolhas.find(e => e.rotulo === a.rotulo)?.sala })), corDe = coresDasCadeiras(estado);
     const i = largura - 4, lugares = altura - 2 - (semHorario.length ? 1 : 0);
-    const { linhas, lista: emLista } = horarioQueCabe(aulas, i, lugares, alternam, { ...marcas, folgada: true }), sobra = lugares - linhas.length;
+    const { linhas, lista: emLista } = horarioQueCabe(aulas, i, lugares, alternam, { ...marcas, folgada: porHora ?? true }), sobra = lugares - linhas.length;
     const legenda = [...sinais, ...(alternam.length ? [['⇄', 'semanas alternadas']] : []), ...(aulas.some(a => a.fixa) ? [['*', 'já inscrito']] : [])];
     // R573 (D507): as linhas que não chegam para mais uma por hora dizem o horário e a sala de cada turma
-    const lista = linhas.length && !emLista && sobra >= 3 ? escolhas.filter(e => e.horario).slice(0, sobra - 2) : [], margem = ' '.repeat(linhas.length ? inicioDaSemana(linhas) : 0), nome = Math.max(0, ...lista.map(e => comprimento(e.rotulo))) + 3;
+    const lista = !soGrelha && linhas.length && !emLista && sobra >= 3 ? escolhas.filter(e => e.horario).slice(0, sobra - 2) : [], margem = ' '.repeat(linhas.length ? inicioDaSemana(linhas) : 0), nome = Math.max(0, ...lista.map(e => comprimento(e.rotulo))) + 3;
     return h(Painel, { ...moldura, nome: 'Semana', nota: aulas.length ? nota : '', largura, altura },
         ...(linhas.length ? [] : [linha('vazia', t('sem horário lido', T.secundario))]),
         ...pintar(linhas, 's', 0),

@@ -14,7 +14,7 @@
     "cli/src/animacoes.js": {
       "linhas": 100,
       "ramos": 98.7,
-      "ramosCobertos": 77
+      "ramosCobertos": 66
     },
     "cli/src/ao-vivo.js": {
       "linhas": 100,
@@ -74,7 +74,7 @@
     "cli/src/ciclo-da-demonstracao.js": {
       "linhas": 100,
       "ramos": 100,
-      "ramosCobertos": 159
+      "ramosCobertos": 157
     },
     "cli/src/clique.js": {
       "linhas": 100,
@@ -219,7 +219,7 @@
     "cli/src/ecra-estado.js": {
       "linhas": 100,
       "ramos": 98.4,
-      "ramosCobertos": 272
+      "ramosCobertos": 257
     },
     "cli/src/ecra-limpar.js": {
       "linhas": 100,
@@ -339,7 +339,7 @@
     "cli/src/paineis-ampliados.js": {
       "linhas": 100,
       "ramos": 90.5,
-      "ramosCobertos": 848
+      "ramosCobertos": 821
     },
     "cli/src/paineis-de-voo.js": {
       "linhas": 100,

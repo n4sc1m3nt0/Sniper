@@ -38,10 +38,10 @@ for (const [nome, estado] of Object.entries(ESTADOS)) test(`594: ${nome}: os nov
 });
 
 test('594: ampliado, cada painel mostra secções que o ecrã principal não tem', () => {
-    const SECCOES = { 1: ['Pontos de controlo', 'Aberturas marcadas'], 2: ['Verificações', 'Resultados medidos'], 3: ['Distribuição dos tempos', 'Últimas respostas'], 4: ['Horas por dia', 'Todas as aulas', 'O plano B neste horário'], 5: ['Cadeira A', 'Cadeira E'], 6: ['agendador.log', 'Avisos e falhas'], 7: ['Teclas dos painéis', 'Rato'], 9: ['Todas as turmas', 'Ritmo a que esgotam'] };
+    const SECCOES = { 1: ['Linha do tempo', 'Ordem de inscrição', 'Relógio'], 2: ['Verificações', 'Configuração', 'Este computador'], 3: ['Distribuição dos tempos', 'Evolução ao longo do tempo', 'Últimas respostas'], 4: ['Horas por dia', 'Outras turmas neste horário', 'Tempo livre', 'Docentes'], 5: ['Cadeira A', 'Cadeira E'], 6: ['agendador.log', 'Linhas por minuto', 'Avisos e falhas'], 7: ['Teclas dos painéis', 'Rato'], 8: ['Se a turma escolhida esgotar', 'Se o site responder a outro ritmo', 'Origem das medidas'], 9: ['Todas as turmas', 'Previsão para cada turma'] };
     for (const [n, titulos] of Object.entries(SECCOES)) for (const titulo of titulos) assert.ok(ver(ESTADOS.espera, Number(n), 204, 62).q.includes(titulo), `painel ${n}: ${titulo}`);
     const principal = semCor(renderToString(h(EcraEstado, { estado: ESTADOS.espera, colunas: 204, linhas: 62 }), { columns: 204 }));
-    for (const titulo of ['Horas por dia', 'Resultados medidos', 'Ritmo a que esgotam']) assert.ok(!principal.includes(titulo));
+    for (const titulo of ['Horas por dia', 'Este computador', 'Previsão para cada turma']) assert.ok(!principal.includes(titulo));
 });
 
 test('594: percorrer chega à última linha e não passa dela; o registo percorre-se a partir do fim', () => {
@@ -104,20 +104,4 @@ test('594: as contas: durações, furos, ritmo a que as vagas acabam e o que mud
     assert.equal(e.mudou, -20); assert.ok(Math.abs(e.porDia - 10) < 0.01 && Math.abs(e.esgotaEm - 2) < 0.01, JSON.stringify(e));
     assert.equal(D.evolucaoDe(leituras.slice(0, 1), 'X|T1').porDia, null, 'com uma leitura não há ritmo'); assert.equal(D.evolucaoDe(leituras, 'X|T9').esgotaEm, null);
     assert.deepEqual(D.alteracoesDasVagas(leituras).map(x => [x.de, x.para]), [[30, 20], [40, 30]]);
-});
-
-test('594: as datas dos pontos de controlo, as horas do registo e a duração por baixo de cada barra ficam alinhadas', () => {
-    const colunas = (v, r) => new Set(v.linhas.filter(l => r.test(l)).map(l => l.search(/\d+ \w{3} \d\d:\d\d +daqui a/)));
-    for (const n of [1, 2]) assert.equal(colunas(ver(ESTADOS.espera, n, 204, 62), /[○✓] T-\d+ .*daqui a/).size, 1, `painel ${n}`);
-    const cores = renderToString(h(EcraEstado, { estado: ESTADOS.espera, colunas: 204, linhas: 62, foco: 8, zoom: true }), { columns: 204 }).split('\n'), VAZIO = 49; // os algarismos do gráfico começam sempre na mesma coluna
-    /** As colunas pintadas de uma linha. */
-    const pintadas = l => { let x = 0, fundo = false; const quais = []; for (const [, sgr, c] of l.matchAll(/\x1b\[([0-9;]*)m|([^\x1b])/gu)) { if (sgr !== undefined) fundo = sgr.startsWith('48;') ? sgr !== '48;2;25;26;28' : /^(49|0?)$/.test(sgr) ? false : fundo; else { if (x > VAZIO && x < 160 && (fundo || c === '█' || c === '▒')) quais.push(x); x++; } } return quais; };
-    let vistas = 0;
-    cores.forEach((l, k) => {
-        const texto = semCor(l), de = texto.indexOf('abrir 0,'), barra = pintadas(cores[k - 1] ?? '');
-        if (de < VAZIO || !barra.length) return;
-        const ate = de + texto.slice(de).match(/^abrir.*?confirmar \d,\d s/)[0].length - 1; vistas++;
-        assert.ok(de === barra[0] || ate === barra.at(-1), `${de}–${ate} e a barra ${barra[0]}–${barra.at(-1)}`);
-    });
-    assert.equal(vistas, 5);
 });

@@ -65,7 +65,7 @@ async function comecar(raiz: HTMLElement) {
         ecra.style.fontSize = `${celula / 0.6}px`; ecra.style.lineHeight = `${alto}px`;
         ecra.style.setProperty('--celula', `${celula}px`); ecra.style.setProperty('--alto', `${alto}px`); ecra.style.setProperty('--largura', `${tamanho.colunas * celula}px`);
         clearTimeout(animar);
-        const animacao = ciclo === null && !calmo.matches ? animador.em(estado, performance.now(), tamanho) : undefined;
+        const animacao = ciclo === null && !calmo.matches ? animador.em(estado, performance.now()) : undefined;
         if (animacao && animacao.espera !== null && aVista) animar = window.setTimeout(pintar, Math.max(IMAGEM_MS, animacao.espera));
         const linhas = (ciclo === null ? quadroDe(estado, tamanho, undefined, animacao) : quadroDoCiclo(momentoDoCiclo(ciclo).quadro, tamanho, ciclo)).split('\n');
         while (linhas.length < tamanho.linhas) linhas.push('');

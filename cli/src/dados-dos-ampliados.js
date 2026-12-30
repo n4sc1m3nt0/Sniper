@@ -44,6 +44,16 @@ export function percentil(tempos, p) {
     return ordem.length ? ordem[Math.min(ordem.length - 1, Math.max(0, Math.ceil(p / 100 * ordem.length) - 1))] : null;
 }
 
+const PASSOS_S = [1, 2, 5, 10, 30, 60, 300, 900, 3600];
+/** R595: as respostas em intervalos iguais de tempo, do mais recente ao mais antigo: quantas foram e o tempo de metade delas. @param {{ ms: number, em?: string }[]} amostras @param {number} [quantos] */
+export function porIntervalo(amostras, quantos = 12) {
+    const boas = amostras.map(a => ({ ms: a.ms, em: Date.parse(a.em ?? '') })).filter(a => Number.isFinite(a.ms) && Number.isFinite(a.em));
+    if (boas.length < 2) return { passo: null, partes: [] };
+    const de = Math.min(...boas.map(a => a.em)), ate = Math.max(...boas.map(a => a.em)), passo = (PASSOS_S.find(s => (ate - de) / 1000 / s < quantos) ?? Math.ceil((ate - de) / 1000 / quantos)) * 1000, grupos = new Map();
+    for (const a of boas) { const k = Math.floor(a.em / passo); grupos.set(k, [...(grupos.get(k) ?? []), a.ms]); }
+    return { passo, partes: [...grupos].sort((a, b) => b[0] - a[0]).slice(0, quantos).map(([k, tempos]) => ({ em: k * passo, n: tempos.length, ms: percentil(tempos, 50) })) };
+}
+
 // ── A semana ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 export const minutos = hm => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5));
 const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -61,12 +71,15 @@ export function diasDaSemana(aulas) {
         return { dia, minutos: partes.reduce((n, [de, ate]) => n + ate - de, 0), de: partes.length ? hm(partes[0][0]) : null, ate: partes.length ? hm(partes.at(-1)[1]) : null, furos };
     });
 }
-/** Em quantos dias há aula em cada hora, da primeira à última. */
-export function ocupacaoPorHora(aulas) {
-    const todas = aulas.map(a => ({ dia: a.dia, de: minutos(a.inicio), ate: minutos(a.fim) }));
-    if (!todas.length) return [];
-    const de = Math.floor(Math.min(...todas.map(a => a.de)) / 60), ate = Math.ceil(Math.max(...todas.map(a => a.ate)) / 60);
-    return Array.from({ length: ate - de }, (_, k) => ({ hora: de + k, dias: new Set(todas.filter(a => a.de < (de + k + 1) * 60 && a.ate > (de + k) * 60).map(a => a.dia)).size }));
+const MEIO_DIA = 13 * 60, SEGUIDAS = 30;
+/** R595: os dias inteiros sem aulas e, nos outros, as manhãs (até às 13:00) e as tardes sem aulas. */
+export function temposLivres(aulas) {
+    const dias = diasDaSemana(aulas).map(d => d.dia), tem = (dia, quando) => aulas.some(a => mesmoDia(a.dia, dia) && quando(a)), livre = quando => dias.filter(d => tem(d, () => true) && !tem(d, quando));
+    return { dias: dias.filter(d => !tem(d, () => true)), manhas: livre(a => minutos(a.inicio) < MEIO_DIA), tardes: livre(a => minutos(a.fim) > MEIO_DIA) };
+}
+/** R595: as aulas seguidas (meia hora de intervalo, no máximo) em salas diferentes. @param {{ dia: string, inicio: string, fim: string, rotulo: string, sala?: string | null }[]} aulas */
+export function mudancasDeSala(aulas) {
+    return DIAS.flatMap(dia => { const suas = aulas.filter(a => mesmoDia(a.dia, dia)).sort((a, b) => minutos(a.inicio) - minutos(b.inicio)); return suas.slice(1).flatMap((b, k) => { const a = suas[k], folga = minutos(b.inicio) - minutos(a.fim); return a.sala && b.sala && a.sala !== b.sala && folga >= 0 && folga <= SEGUIDAS ? [{ dia, hora: a.fim, de: a.sala, para: b.sala, folga }] : []; }); });
 }
 /** A aula de outra cadeira que ocupa o lugar de uma destas; `null` quando a turma cabe no horário. */
 export function sobreposta(aulas, daSemana, sigla) {
@@ -104,7 +117,29 @@ export function evolucaoDe(leituras, chave) {
     const porDia = dias >= 0.5 ? (lidas[0].n - lidas.at(-1).n) / dias : null, resta = lidas.at(-1)?.n ?? null;
     return { valores, mudou: lidas.length > 1 ? lidas.at(-1).n - lidas[0].n : null, desde: lidas[0]?.em ?? null, porDia, esgotaEm: porDia !== null && porDia > 0 && resta ? resta / porDia : null };
 }
+/** R595: as vagas que restam daqui a `ms` se continuarem a sair ao mesmo ritmo; `null` sem ritmo medido ou com a hora já passada. */
+export const vagasDaquiA = (vagas, porDia, ms) => (Number.isFinite(vagas) && porDia !== null && ms > 0 ? Math.max(0, Math.round(vagas - Math.max(0, porDia) * ms / DIA)) : null);
 /** O que mudou entre cada duas leituras seguidas, do mais recente ao mais antigo. */
 export function alteracoesDasVagas(leituras) {
     return leituras.slice(1).flatMap((l, k) => Object.entries(l.vagas).filter(([chave, n]) => Number.isFinite(leituras[k].vagas[chave]) && leituras[k].vagas[chave] !== n).map(([chave, n]) => ({ em: Date.parse(l.em), chave, de: leituras[k].vagas[chave], para: n }))).reverse();
+}
+
+// ── O registo ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+const HORA_DA_LINHA = /^\S*?(\d{2}):(\d{2})(?::(\d{2}))?/;
+/** R595: quantas linhas do registo há em cada minuto com linhas, os mais recentes primeiro. @param {string[]} linhas */
+export function atividadeDoRegisto(linhas, quantos = 12) {
+    const minutosCom = new Map();
+    for (const l of linhas) { const m = HORA_DA_LINHA.exec(l); if (m) { const k = `${m[1]}:${m[2]}`; minutosCom.set(k, (minutosCom.get(k) ?? 0) + 1); } }
+    return [...minutosCom].map(([hora, n]) => ({ hora, n })).reverse().slice(0, quantos);
+}
+/** R595: cada verificação do registo: quando começou, quanto durou (`null` quando o registo não tem o princípio) e como acabou. @param {string[]} linhas */
+export function verificacoesDoRegisto(linhas) {
+    const abertas = new Map(), feitas = [], segundos = m => Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0);
+    for (const l of linhas) {
+        const m = HORA_DA_LINHA.exec(l), ponto = /\b(?:Host|Ponto) (T-\d+)\b/.exec(l)?.[1];
+        if (!m || !ponto) continue;
+        const fim = /\bPonto T-\d+: (tudo certo|falhou [^;.]+)/.exec(l)?.[1], de = abertas.get(ponto);
+        if (fim) { feitas.push({ ponto, inicio: `${(de ?? m)[1]}:${(de ?? m)[2]}`, segundos: de ? (segundos(m) - segundos(de) + 86_400) % 86_400 : null, resultado: fim }); abertas.delete(ponto); } else if (!de) abertas.set(ponto, m);
+    }
+    return feitas;
 }

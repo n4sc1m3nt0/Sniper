@@ -34,8 +34,19 @@ function nomesDaEscala({ marcas }, colunas) {
     return texto.padEnd(colunas);
 }
 
+/** As partes seguidas da mesma etapa numa só: uma etapa em curso tem o que já passou e o que falta. */
+const etapasDe = partes => partes.reduce((l, p) => { const u = l.at(-1); if (u?.etapa === p.etapa) u.ate = p.ate; else l.push({ etapa: p.etapa, de: p.de, ate: p.ate }); return l; }, /** @type {{ etapa: string, de: number, ate: number }[]} */ ([]));
+/** «0,5»: dentro das barras a unidade está na escala, por cima. */
+const soNumero = ms => (ms / 1000).toFixed(1).replace('.', ',');
+/** Letra escura sobre um tom claro, e clara sobre um escuro. */
+const tintaSobre = cor => { const [r, g, b] = [1, 3, 5].map(i => parseInt(cor.slice(i, i + 2), 16)); return 0.3 * r + 0.59 * g + 0.11 * b > 120 ? T.fundo : T.texto; };
+/** A duração cabe na parte da barra que é dela? */
+const cabeNaParte = (x, escala) => escala.em(x.ate) - escala.em(x.de) >= soNumero(x.ate - x.de).length;
+/** As durações escrevem-se quando cabem em quase todas as partes das barras; uma etapa muito curta fica sem a dela, e com poucas por escrever mais vale nenhuma. */
+const cabemDuracoes = (linhas, escala) => { const todas = linhas.flatMap(l => etapasDe(l.partes)), cabem = todas.filter(x => cabeNaParte(x, escala)).length; return cabem > 0 && cabem >= todas.length * 0.75; };
+
 /** Uma linha do gráfico: células cheias nas etapas, as marcas da escala por trás e, se for preciso, o traço de quando se previa acabar. */
-function doGrafico({ partes = [], previsto = null, cor = T.texto, texto = '', de: onde = 0, ate: fim = onde }, escala, colunas) {
+function doGrafico({ partes = [], previsto = null, cor = T.texto, comDuracoes = false }, escala, colunas) {
     const celula = Array.from({ length: colunas }, () => ({ cor: '', feito: false, sinal: ' ', tinta: T.linha }));
     for (const { coluna } of escala.marcas) celula[coluna].sinal = '│';
     for (const p of partes) {
@@ -43,18 +54,18 @@ function doGrafico({ partes = [], previsto = null, cor = T.texto, texto = '', de
         for (let x = de; x < Math.min(colunas, ate); x++) celula[x] = { cor: tomDe(cor, p.etapa, p.feito), feito: p.feito, sinal: ' ', tinta: T.linha };
     }
     if (previsto !== null) { const x = Math.min(colunas - 1, Math.max(0, escala.em(previsto) - 1)); celula[x] = { ...celula[x], sinal: '┃', tinta: T.texto }; }
-    // R594: o texto começa onde a barra começa ou, sem lugar, acaba onde ela acaba
-    if (texto) { const l = [...texto], inicio = escala.em(onde), x0 = inicio + l.length <= colunas ? inicio : Math.max(0, Math.min(colunas, escala.em(fim)) - l.length); l.slice(0, colunas).forEach((c, k) => { celula[x0 + k] = { cor: '', feito: false, sinal: c === ' ' ? '\u00a0' : c, tinta: T.secundario }; }); }
+    // R595: a duração de cada etapa, ao meio da parte dela
+    if (comDuracoes) for (const x of etapasDe(partes).filter(y => cabeNaParte(y, escala))) {
+        const letras = [...soNumero(x.ate - x.de)], de = escala.em(x.de), x0 = de + Math.floor((escala.em(x.ate) - de - letras.length) / 2);
+        letras.forEach((c, k) => { const onde = celula[x0 + k]; if (onde?.cor && onde.sinal === ' ') celula[x0 + k] = { ...onde, sinal: c, tinta: tintaSobre(onde.cor) }; });
+    }
     const pedacos = [];
-    for (const c of celula) { const u = pedacos.at(-1); if (u && c.tinta === T.secundario && u.tinta === T.secundario) u.sinal += c.sinal; else if (u && c.sinal === ' ' && u.sinal === ' ' && u.cor === c.cor && u.feito === c.feito) u.n++; else pedacos.push({ ...c, n: 1 }); }
-    return pedacos.map(p => (p.sinal !== ' ' ? t(p.sinal.replaceAll('\u00a0', ' '), p.tinta, p.cor ? { backgroundColor: p.cor } : {}) : p.cor ? celulas(p.n, p.cor, p.feito ? '█' : '▒') : ' '.repeat(p.n)));
+    for (const c of celula) { const u = pedacos.at(-1); if (u && c.sinal === ' ' && u.sinal === ' ' && u.cor === c.cor && u.feito === c.feito) u.n++; else pedacos.push({ ...c, n: 1 }); }
+    return pedacos.map(p => (p.sinal !== ' ' ? t(p.sinal, p.tinta, p.cor ? { backgroundColor: p.cor } : {}) : p.cor ? celulas(p.n, p.cor, p.feito ? '█' : '▒') : ' '.repeat(p.n)));
 }
 
-/** As durações numa linha, com o espaço que couber entre elas; sem lugar para todas inteiras, nenhuma. */
-const emUmaLinha = (textos, colunas) => [textos.join('   '), textos.join('  '), ''].find(x => comprimento(x) <= colunas) ?? '';
-
 /** O que se diz ao lado do gráfico, por ordem de importância. @param {ReturnType<typeof previsaoDe>} p @param {any} estado @returns {[string, string, string?][]} */
-function factosDe(p, estado) {
+export function factosDe(p, estado) {
     const { fase, medidas, linhas, fim, fimPrevisto, duracao, etapas } = p, doPlano = linhas.filter(l => l.previsto), feitas = linhas.filter(l => l.situacao === 'feita');
     const porMedir = ETAPAS_PREVISTAS.filter(e => !etapas.includes(e) && (estado.modo !== 'simulacao' || ['abrir', 'marcar'].includes(e))), diferenca = fim !== null && fimPrevisto !== null && p.completa ? fim - fimPrevisto : null;
     const daEtapa = etapas.reduce((n, e) => n + (duracao(e) ?? 0), 0), doSite = etapas.reduce((n, e) => { const m = medidas?.etapas?.[e]; return n + (duracao(e) ?? 0) - (m ? m.ms - m.respostas : 0); }, 0);
@@ -82,17 +93,18 @@ function doPlano({ cadeira }, largura, dasTurmas) {
     return [t(caber(turmas, quando ? dasTurmas : largura)), quando ? t(caber(quando, largura - dasTurmas), T.secundario) : ''];
 }
 
-export function Sequencia({ estado, largura, altura, ...moldura }) {
+/** `inteira` (R595): ampliado, o gráfico usa a largura toda; os números que estariam ao lado ficam nas secções por baixo. */
+export function Sequencia({ estado, largura, altura, inteira = false, ...moldura }) {
     const i = largura - 4, lugares = altura - 2, p = previsaoDe(estado), { fase, linhas } = p, corDe = coresDasCadeiras(estado), sabe = linhas.some(l => l.previsto || l.partes.length), comparar = fase !== 'antes';
     const siglas = linhas.map(l => l.alvo.cadeira.sigla), daSigla = maiorDe(siglas, 7, 12) + 2, turmas = linhas.map(l => turmasDe(l.alvo.cadeira)), daTurma = sabe && i >= 76 ? maiorDe(turmas, 5, 12) + 2 : 0, doNome = i >= 170 ? maiorDe(linhas.map(l => l.alvo.nome), 7, 34) + 2 : 0;
     const colunas = !sabe ? [] : comparar ? [['previsto', 10], ['real', 9], ['diferença', 11]] : [['começa', 9], ['pronta', 9]], dosNumeros = i >= 66 ? colunas : colunas.slice(-1);
-    const esquerda = 3 + daSigla + daTurma + doNome + dosNumeros.reduce((n, [, l]) => n + l, 0), doLado = i >= 116 ? factosDe(p, estado) : [], medidas = doLado.length && p.medidas && lugares >= doLado.length + ETAPAS_PREVISTAS.length + 2 ? [null, ['Duração medida', 'à espera do site', T.secundario], ...ETAPAS_PREVISTAS.filter(e => p.medidas.etapas[e]).map(e => { const { ms, respostas } = p.medidas.etapas[e]; return [`  ${e.padEnd(11)}${emSegundos(ms)}`, `${Math.round(respostas / Math.max(1, ms) * 100)}%`]; })] : [], factos = [...doLado, ...medidas], daDireita = factos.length ? 34 : 0, barra = Math.max(10, i - esquerda - (daDireita ? daDireita + 3 : 0) - 1);
+    const esquerda = 3 + daSigla + daTurma + doNome + dosNumeros.reduce((n, [, l]) => n + l, 0), doLado = i >= 116 && !inteira ? factosDe(p, estado) : [], medidas = doLado.length && p.medidas && lugares >= doLado.length + ETAPAS_PREVISTAS.length + 2 ? [null, ['Duração medida', 'à espera do site', T.secundario], ...ETAPAS_PREVISTAS.filter(e => p.medidas.etapas[e]).map(e => { const { ms, respostas } = p.medidas.etapas[e]; return [`  ${e.padEnd(11)}${emSegundos(ms)}`, `${Math.round(respostas / Math.max(1, ms) * 100)}%`]; })] : [], factos = [...doLado, ...medidas], daDireita = factos.length ? 34 : 0, barra = Math.max(10, i - esquerda - (daDireita ? daDireita + 3 : 0) - 1);
     const escala = escalaDoTempo(p.escala, barra), daBarra = estado.animacao?.previsao; // R594: na sequência de arranque e no screensaver, até onde cada barra está acesa
 
-    // o que sobra em altura: primeiro ar entre as cadeiras, depois barras mais altas e, num painel ampliado, a duração de cada etapa por baixo da barra
+    // o que sobra em altura: primeiro ar entre as cadeiras e depois barras mais altas, com a duração de cada etapa dentro delas
     const n = linhas.length > lugares - 2 ? Math.max(1, lugares - 3) : linhas.length, livres = lugares - 2 - n - (n < linhas.length ? 1 : 0), entre = Math.max(1, n - 1);
-    const ar = n > 1 && livres >= n - 1 ? 1 : 0, comPormenor = sabe && livres - ar * entre >= n, alta = sabe ? Math.min(5, 1 + Math.floor((livres - ar * entre - (comPormenor ? n : 0)) / n)) : 1;
-    const usadas = 2 + n * (alta + (comPormenor ? 1 : 0)) + ar * (n - 1) + (n < linhas.length ? 1 : 0), separa = ar + (n > 1 ? Math.min(3, Math.floor(Math.max(0, lugares - usadas) / (n - 1))) : 0);
+    const ar = n > 1 && livres >= n - 1 ? 1 : 0, alta = sabe ? Math.min(inteira ? 3 : 5, 1 + Math.floor((livres - ar * entre) / n)) : 1, comDuracoes = alta > 1 && cabemDuracoes(linhas, escala);
+    const usadas = 2 + n * alta + ar * (n - 1) + (n < linhas.length ? 1 : 0), separa = ar + (n > 1 ? Math.min(3, Math.floor(Math.max(0, lugares - usadas) / (n - 1))) : 0);
 
     /** Cada linha: a parte da esquerda, a do gráfico e, com lugar, um facto à direita. */
     const corpo = [], por = (chave, daEsquerda, doMeio) => corpo.push({ chave, daEsquerda, doMeio });
@@ -104,11 +116,10 @@ export function Sequencia({ estado, largura, altura, ...moldura }) {
         const valores = comparar ? [previsto && p.completa ? emSegundos(previsto.ate) : '–', real !== null ? emSegundos(real) : '–', real !== null && previsto && p.completa ? comSinal(real - previsto.ate) : '–'] : [previsto ? emSegundos(previsto.de) : '–', previsto && p.completa ? emSegundos(previsto.ate) : '–'];
         const atrasada = comparar && real !== null && previsto && real - previsto.ate > 50, doTraco = comparar && previsto && p.completa ? previsto.ate : null;
         for (let j = 0; k && j < separa; j++) por(`ar${k}.${j}`, [vazia], grelha());
-        const grafico = () => (sabe ? doGrafico({ partes, previsto: q === undefined ? doTraco : null, cor }, escala, barra) : doPlano(alvo, barra, dasTurmas));
+        const grafico = j => (sabe ? doGrafico({ partes, previsto: q === undefined ? doTraco : null, cor, comDuracoes: comDuracoes && j === Math.floor((alta - 1) / 2) }, escala, barra) : doPlano(alvo, barra, dasTurmas));
         por(`c${k}`, [situacao === 'curso' ? t(caber(estado.animacao?.roda ?? SINAL_PARADO, 3)) : t(caber(String(k + 1), 3), T.secundario), t(caber(alvo.cadeira.sigla, daSigla), cor, { bold: true }), daTurma ? t(caber(turmas[k], daTurma)) : '', doNome ? t(caber(alvo.nome, doNome - 2) + '  ', T.secundario) : '',
-            ...dosNumeros.map(([, l], c) => { const x = valores.slice(-dosNumeros.length)[c], ultimo = c === dosNumeros.length - 1; return numero(x, l, x === '–' ? T.linha : comparar && ultimo ? (atrasada ? T.aviso : T.sucesso) : ultimo || (comparar && c === 1) ? T.texto : T.secundario); })], grafico());
-        for (let j = 1; j < alta; j++) por(`c${k}.${j}`, [vazia], grafico());
-        if (comPormenor) por(`p${k}`, [vazia], doGrafico({ de: l.de ?? 0, ate: l.ate ?? undefined, texto: emUmaLinha(ETAPAS_PREVISTAS.flatMap(e => { const seus = l.partes.filter(x => x.etapa === e), ms = seus.reduce((s, x) => s + x.ate - x.de, 0); return seus.length ? [`${e} ${emSegundos(ms)}`] : []; }), barra) }, escala, barra));
+            ...dosNumeros.map(([, l], c) => { const x = valores.slice(-dosNumeros.length)[c], ultimo = c === dosNumeros.length - 1; return numero(x, l, x === '–' ? T.linha : comparar && ultimo ? (atrasada ? T.aviso : T.sucesso) : ultimo || (comparar && c === 1) ? T.texto : T.secundario); })], grafico(0));
+        for (let j = 1; j < alta; j++) por(`c${k}.${j}`, [vazia], grafico(j));
     });
     if (n < linhas.length) por('mais', [t(caber(`   … mais ${linhas.length - n}`, esquerda), T.secundario)], grelha());
     while (corpo.length < lugares - 1) por(`fim${corpo.length}`, [vazia], grelha());

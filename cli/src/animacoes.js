@@ -7,7 +7,7 @@ import { PONTOS, useTempo } from './movimento.js';
 import { SINAL_PARADO, chaveDasVagas } from './dados-dos-paineis.js';
 
 /** Quanto dura cada animação. */
-export const DURACAO_MS = Object.freeze({ contagem: 900, vagas: 600, tecla: 220, painel: 360 });
+export const DURACAO_MS = Object.freeze({ contagem: 900, vagas: 600, tecla: 220 });
 const RODA_MS = 100, PISCA_MS = 500;
 /** Os pontos de controlo que mudam a cor da contagem, em segundos até à hora H. Um salto maior do que este (o computador que acordou) não os assinala. */
 const PONTOS_DA_CONTAGEM = [3600, 600, 120], SALTO_S = 300;
@@ -15,22 +15,20 @@ const PONTOS_DA_CONTAGEM = [3600, 600, 120], SALTO_S = 300;
 /** @typedef {{ tipo: string, chave?: any, de?: number | null, para?: number }} Acontecimento */
 /** @typedef {Acontecimento & { inicio: number }} Vivo */
 
-/** O que se compara entre duas imagens: o tempo que falta e as vagas de cada turma. `ampliado`: o painel que ocupa o lugar de todos, ou 0 (R585). */
-export function retratoDe(estado, ampliado = 0) {
+/** O que se compara entre duas imagens: o tempo que falta e as vagas de cada turma. */
+export function retratoDe(estado) {
     const conta = /^T-(\d+):(\d{2}):(\d{2})$/.exec(estado.contador ?? ''), vagas = new Map();
     for (const { nome, cadeira } of estado.alvos) if (cadeira) {
         for (const e of cadeira.escolhas ?? []) for (const [turma, n] of [[e.turma, e.vagas], ...Object.entries(e.alternativasVagas ?? {})]) vagas.set(chaveDasVagas(nome, turma), n);
     }
-    return { ampliado, demonstracao: Boolean(estado.demonstracao), falta: conta ? Number(conta[1]) * 3600 + Number(conta[2]) * 60 + Number(conta[3]) : null, vagas };
+    return { demonstracao: Boolean(estado.demonstracao), falta: conta ? Number(conta[1]) * 3600 + Number(conta[2]) * 60 + Number(conta[3]) : null, vagas };
 }
 
 /** O que aconteceu entre dois retratos. Sem o primeiro (o ecrã acabou de abrir) nada aconteceu. @returns {Acontecimento[]} */
 export function acontecimentos(antes, agora) {
     if (!antes || antes.demonstracao !== agora.demonstracao) return [];
     const passou = antes.falta !== null && agora.falta !== null && antes.falta - agora.falta <= SALTO_S && PONTOS_DA_CONTAGEM.some(p => antes.falta > p && agora.falta <= p);
-    const n = antes.ampliado || agora.ampliado, mudou = Boolean(antes.ampliado) !== Boolean(agora.ampliado); // de um painel ampliado para outro muda-se logo
     return [
-        ...(mudou ? [{ tipo: 'painel', chave: n, de: agora.ampliado ? 0 : 1, para: agora.ampliado ? 1 : 0 }] : []),
         ...(passou ? [{ tipo: 'contagem' }] : []),
         ...[...agora.vagas].filter(([chave, n]) => Number.isFinite(n) && Number.isFinite(antes.vagas.get(chave)) && antes.vagas.get(chave) !== n).map(([chave]) => ({ tipo: 'vagas', chave, de: antes.vagas.get(chave) }))
     ];
@@ -41,9 +39,6 @@ const parteDe = (vivo, ms) => (ms - vivo.inicio) / DURACAO_MS[vivo.tipo];
 const assentar = p => 1 - (1 - p) ** 2;
 /** Onde vai uma barra que passa de `de` para `para`. */
 export const aMeio = (de, para, parte) => de + (para - de) * assentar(parte);
-
-/** Onde vai, neste instante, uma barra ou a moldura de um painel; a barra das vagas pára no `para` que o painel sabe. @param {Vivo} vivo @param {number} ms */
-const ondeVai = (vivo, ms) => aMeio(Number(vivo.de), Number(vivo.para), parteDe(vivo, ms));
 
 /** A cor dos algarismos: a da marca, e depois de volta à deles em cinco tons. */
 export function corDaContagem(parte, cor) {
@@ -61,10 +56,9 @@ export const PARADA = Object.freeze({ roda: SINAL_PARADO, vagas: new Map(), pont
  */
 export function animacaoEm(vivos, estado, ms) {
     const a = vivos.filter(v => ms >= v.inicio && parteDe(v, ms) < 1), de = tipo => a.filter(v => v.tipo === tipo).map(v => /** @type {[any, any]} */ ([v.chave, { de: v.de, parte: parteDe(v, ms) }]));
-    const contagem = de('contagem').at(-1)?.[1].parte, daMoldura = a.findLast(v => v.tipo === 'painel'), aLigar = Boolean(estado.painel?.aoVivo?.ativo && estado.painel.aoVivo.ligacao);
+    const contagem = de('contagem').at(-1)?.[1].parte, aLigar = Boolean(estado.painel?.aoVivo?.ativo && estado.painel.aoVivo.ligacao);
     return {
         roda: PONTOS[Math.floor(ms / RODA_MS) % PONTOS.length], contagem, tecla: de('tecla').at(-1)?.[0] ?? null, vagas: new Map(de('vagas')),
-        painel: daMoldura ? { n: daMoldura.chave, quanto: ondeVai(daMoldura, ms) } : undefined,
         ponto: Math.floor(ms / PISCA_MS) % 2 === 0, espera: a.length ? 0 : emCurso(estado) ? RODA_MS : aLigar ? PISCA_MS : null
     };
 }
@@ -76,11 +70,11 @@ export function criarAnimador() {
     /** @type {Vivo[]} */
     let vivos = [];
     return {
-        /** O estado de agora, animado. @param {any} estado @param {number} ms @param {number} [ampliado] */
-        em(estado, ms, ampliado = 0) {
-            const agora = retratoDe(estado, ampliado), novos = acontecimentos(antes, agora).map(n => {
-                const outro = ['vagas', 'painel'].includes(n.tipo) ? vivos.find(v => v.tipo === n.tipo && v.chave === n.chave && parteDe(v, ms) < 1) : undefined; // mudou a meio do caminho: continua de onde a barra vai
-                return { ...n, ...(outro ? { de: ondeVai({ ...outro, para: Number(n.de) }, ms) } : {}), inicio: ms };
+        /** O estado de agora, animado. @param {any} estado @param {number} ms */
+        em(estado, ms) {
+            const agora = retratoDe(estado), novos = acontecimentos(antes, agora).map(n => {
+                const outro = n.tipo === 'vagas' ? vivos.find(v => v.tipo === n.tipo && v.chave === n.chave && parteDe(v, ms) < 1) : undefined; // mudou a meio do caminho: continua de onde a barra vai
+                return { ...n, ...(outro ? { de: aMeio(Number(outro.de), Number(n.de), parteDe(outro, ms)) } : {}), inicio: ms };
             });
             antes = agora;
             vivos = [...vivos.filter(v => parteDe(v, ms) < 1 && !novos.some(n => n.tipo === v.tipo && n.chave === v.chave)), ...novos];
@@ -92,12 +86,12 @@ export function criarAnimador() {
     };
 }
 
-/** A animação do ecrã principal: pede imagens só enquanto há o que mexer. Com `ativo` falso (`--no-motion`) fica parada. @param {any} estado @param {boolean} ativo @param {number} [ampliado] */
-export function useAnimacao(estado, ativo, ampliado = 0) {
+/** A animação do ecrã principal: pede imagens só enquanto há o que mexer. Com `ativo` falso (`--no-motion`) fica parada. @param {any} estado @param {boolean} ativo */
+export function useAnimacao(estado, ativo) {
     const animador = useRef(/** @type {ReturnType<typeof criarAnimador> | null} */ (null));
     animador.current ??= criarAnimador();
     if (!ativo) animador.current.esquecer();
-    const animacao = ativo ? animador.current.em(estado, performance.now(), ampliado) : PARADA;
+    const animacao = ativo ? animador.current.em(estado, performance.now()) : PARADA;
     useTempo({ ativo: animacao.espera !== null, cadaMs: animacao.espera ?? 0 });
     return animacao;
 }

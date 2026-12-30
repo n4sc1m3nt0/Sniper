@@ -13,8 +13,10 @@ const comando = (nome, grupo, descricao, cuidado = null) => Object.freeze({ nome
 /** Os grupos, pela ordem em que aparecem; o de desenvolvimento só na cópia do git (a do dono). */
 export const GRUPOS = Object.freeze({ conta: 'Conta e versões', inscricoes: 'Inscrições', diagnostico: 'Diagnóstico', desenvolvimento: 'Desenvolvimento' });
 
-/** Todos os comandos que a paleta corre, por grupo. */
+const porNome = (a, b) => (a.nome < b.nome ? -1 : 1);
+/** Todos os comandos que a paleta corre, por ordem alfabética (R595, D537). */
 export const COMANDOS = Object.freeze([
+    // por grupo
     comando('atualizar', 'conta', 'Instala a versão mais recente do teu canal e abre-a no fim'),
     comando('entrar', 'conta', 'Liga este computador à tua conta, com um código que confirmas no site'),
     comando('enviar-diagnostico', 'conta', 'Mostra o diagnóstico (sem segredos) e pergunta antes de o enviar'),
@@ -62,7 +64,7 @@ export const COMANDOS = Object.freeze([
     comando('supabase-auth', 'desenvolvimento', 'Confere a configuração das contas no Supabase (com --aplicar, muda-a)'),
     comando('avisar-versao', 'desenvolvimento', 'Envia por email as notas de uma versão (--canal, --versao)', 'Envia emails a sério aos testers.'),
     comando('lancar', 'desenvolvimento', 'Publica uma release no R2 e envia as notas', 'Publica uma release a sério e envia as notas aos testers.')
-]);
+].sort(porNome));
 
 /** Scripts do package.json que a paleta não corre, porque não se podem correr de dentro do sniper. */
 export const EXCLUIDOS = Object.freeze([
@@ -76,7 +78,7 @@ export function normalizarPesquisa(texto) {
 }
 
 /**
- * Os comandos que batem com o texto, pela ordem dos grupos. Os de desenvolvimento só com `comDesenvolvimento` (a cópia do git).
+ * Os comandos que batem com o texto, por ordem alfabética: primeiro os que começam por ele, depois os que o têm no nome, e no fim os que só o têm na descrição ou no grupo. Os de desenvolvimento só com `comDesenvolvimento` (a cópia do git).
  * @param {string} texto @param {{ comDesenvolvimento?: boolean }} [opcoes]
  */
 /**
@@ -94,8 +96,9 @@ export function filtrarComandos(texto, { comDesenvolvimento = false } = {}) {
     const { filtro, nome } = lerPesquisa(texto);
     if (nome) return COMANDOS.filter(c => c.nome === nome);
     const procura = normalizarPesquisa(filtro);
+    const lugar = c => { const onde = c.nome.indexOf(procura); return onde === 0 ? 0 : onde > 0 ? 1 : 2; };
     return COMANDOS.filter(c => (comDesenvolvimento || c.grupo !== 'desenvolvimento')
-        && (!procura || normalizarPesquisa(`${c.nome} ${c.descricao} ${GRUPOS[c.grupo]}`).includes(procura)));
+        && (!procura || normalizarPesquisa(`${c.nome} ${c.descricao} ${GRUPOS[c.grupo]}`).includes(procura))).sort((a, b) => lugar(a) - lugar(b)); // a ordem alfabética mantém-se em cada lugar
 }
 
 /** Mantém o índice dentro da lista filtrada. */

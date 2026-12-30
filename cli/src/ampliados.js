@@ -89,7 +89,7 @@ export function medidaDoConteudo(conteudo, largura, altura) {
  */
 export function desenharConteudo(conteudo, largura, altura, desloca = 0) {
     const { topo, colunas, doTopo, precisa, rolo, porVer } = medidaDoConteudo(conteudo, largura, altura), total = Math.max(altura, precisa), andou = Math.max(0, Math.min(rolo, desloca)), noRolo = Math.max(0, Math.min(porVer, desloca) - rolo);
-    const aMais = Math.max(0, total - precisa), daCabeca = topo ? doMinimo(topo) + (topo.desenhar ? Math.min(Math.max(0, (topo.ideal ?? Infinity) - (topo.minimo ?? 1)), aMais) : 0) : 0, resto = total - (topo ? daCabeca + 1 : 0);
+    const aMais = Math.max(0, total - precisa), cabe = topo ? doMinimo(topo) + (topo.desenhar ? Math.min(Math.max(0, (topo.ideal ?? Infinity) - (topo.minimo ?? 1)), aMais) : 0) : 0, daCabeca = Math.max(...(topo?.alturas ?? []).filter(x => x <= cabe), topo?.alturas ? doMinimo(topo) : cabe), resto = total - (topo ? daCabeca + 1 : 0);
     const iguais = conteudo.iguais ? espacosIguais(colunas, resto) : [], cheias = colunas.map((c, k) => encher(c, resto, noRolo, iguais[k]));
     const linhas = [
         ...(topo ? [...encher({ largura, seccoes: [topo] }, daCabeca, 0), linha('depois', ' ')] : []),

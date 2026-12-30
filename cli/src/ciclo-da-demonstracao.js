@@ -238,7 +238,7 @@ function acontecimentosDoCiclo() {
     const achados = /** @type {(import('./animacoes.js').Vivo)[]} */ ([]);
     let antes = null, deAntes = /** @type {Quadro | null} */ (null);
     for (const inicio of [...instantes].sort((a, b) => a - b)) {
-        const { quadro } = momentoDoCiclo(inicio), agora = retratoDe(semAnimacao(quadro, { ms: inicio }), quadro.zoom ? quadro.foco : 0);
+        const { quadro } = momentoDoCiclo(inicio), agora = retratoDe(semAnimacao(quadro, { ms: inicio }));
         const tecla = deAntes && quadro.foco && (quadro.foco !== deAntes.foco || quadro.zoom !== deAntes.zoom) ? String(quadro.foco) : null;
         achados.push(...[...acontecimentos(antes, agora), ...(tecla ? [{ tipo: 'tecla', chave: tecla }] : [])].map(a => ({ ...a, inicio })));
         antes = agora; deAntes = quadro;

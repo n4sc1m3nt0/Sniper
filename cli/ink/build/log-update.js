@@ -1,6 +1,7 @@
 import ansiEscapes from 'ansi-escapes';
 import cliCursor from 'cli-cursor';
-import lineUpdate from './line-update.js';
+// SNIPER (R595): este ficheiro foi alterado; ver `../ALTERACOES.md`.
+import lineUpdate, { linhaInteira } from './line-update.js';
 import { cursorPositionChanged, buildCursorSuffix, buildCursorOnlySequence, buildReturnToBottomPrefix, buildReturnToBottom, buildEraseFrame, hideCursorEscape, } from './cursor-helpers.js';
 // Count visible lines in a string, ignoring the trailing empty element
 // that `split('\n')` produces when the string ends with '\n'.
@@ -190,7 +191,7 @@ const createIncremental = (stream, { showCursor = false } = {}) => {
             const nextLine = nextLines[i];
             const changedLine = areColumnsUnchanged && nextLines.length === previousLines.length
                 ? lineUpdate(previousLines[i], nextLine, stream.columns)
-                : ansiEscapes.cursorTo(0) + ansiEscapes.eraseEndLine + nextLine;
+                : linhaInteira(nextLine, stream.columns); // SNIPER (R595): sem apagar antes
             buffer.push(changedLine +
                 // Don't append newline after the last line when the input
                 // has no trailing newline (fullscreen mode).

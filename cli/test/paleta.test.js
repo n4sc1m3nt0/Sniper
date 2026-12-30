@@ -21,3 +21,12 @@ test('D251 e D281, revistas na R532: o ler-plataforma (só leitura do site real)
     assert.equal(COMANDOS.find(c => c.nome === 'medir-espaco')?.grupo, 'desenvolvimento');
     assert.ok(!EXCLUIDOS.includes('ler-plataforma'));
 });
+
+test('595: os comandos estão por ordem alfabética; ao escrever, vêm primeiro os que começam assim', () => {
+    const nomes = l => l.map(c => c.nome), ordenados = l => [...l].sort((a, b) => (a < b ? -1 : 1));
+    assert.deepEqual(nomes(COMANDOS), ordenados(nomes(COMANDOS)));
+    assert.deepEqual(nomes(filtrarComandos('', { comDesenvolvimento: true })), ordenados(nomes(COMANDOS)));
+    assert.deepEqual(nomes(filtrarComandos('diagnostico')).slice(0, 3), ['diagnostico', 'diagnostico-host', 'enviar-diagnostico']);
+    assert.equal(filtrarComandos('estado')[0].nome, 'estado');
+    assert.equal(filtrarComandos('limpar')[0].nome, 'limpar');
+});

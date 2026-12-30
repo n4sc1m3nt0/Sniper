@@ -68,12 +68,12 @@ export function criarAnimacao() {
     const animador = criarAnimador();
     let fase = null, desde = null;
     return {
-        em(e, ms, tamanho) {
+        em(e, ms) {
             const noPrincipal = e.fase === 'estado', estado = noPrincipal ? estadoDe(e) : SEM_CADEIRAS;
             if (noPrincipal && fase !== null && fase !== 'estado') desde = ms;
             fase = e.fase;
             if (!noPrincipal || (desde !== null && ms - desde >= ARRANQUE_MS)) desde = null;
-            const a = animador.em(estado, ms, tamanho && noPrincipal ? painelAmpliado({ estado, ...tamanho, foco: e.foco, zoom: e.zoom }) : 0);
+            const a = animador.em(estado, ms);
             return { ...a, arranque: desde === null ? undefined : ms - desde, fotograma: Math.floor(ms / 100), espera: desde !== null ? 0 : a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) };
         },
         premir(tecla, ms) { desde = null; animador.premir(NOMES_DAS_TECLAS[tecla] ?? tecla, ms); }

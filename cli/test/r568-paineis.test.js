@@ -183,7 +183,7 @@ test('568: um clique num painel escolhe-o, o segundo amplia-o; numa cadeira esco
         assert.match(m.quadro(), /Enter ampliar/);
         m.carregar(...centro('painel:3')); await esperar();
         assert.doesNotMatch(m.quadro(), /4 Semana/);
-        assert.match(m.quadro(), /Mediana +\d+ ms/);
+        assert.match(m.quadro(), /Tempo de cada resposta/);
         m.a.stdin.write('\u001B'); await esperar(150);
         m.carregar(...centro('alvo:3')); await esperar();
         assert.match(m.quadro(), /▌○ CD /);

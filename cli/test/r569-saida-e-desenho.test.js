@@ -214,9 +214,9 @@ test('com largura, os algarismos são os largos; a ligação sem respostas ainda
     const ver = mais => { const a = render(h(EcraEstado, { estado: { ...estado, ...mais }, colunas: 140, linhas: 45, vivas: TECLAS_VIVAS, foco: 3, zoom: true })); const q = semCor(a.lastFrame()); a.unmount(); return q; };
     const conta = /([\d:]+)$/.exec(estado.contador)[1];
     assert.ok(algarismos(conta, [3, 1]).every(l => blocos().includes(l.trimEnd())), 'pontos de três colunas');
-    assert.match(ver(), /Entre +\d+ e \d+ ms/);
-    const painel = structuredClone(estado.painel); delete painel.aoVivo.ligacao.minimaMs; delete painel.aoVivo.ligacao.maximaMs;
-    assert.match(ver({ painel }), /Entre +sem dados/);
+    assert.match(ver(), /Mais rápida +\d+ ms[\s\S]*Mais lenta +\d+ ms/);
+    const painel = structuredClone(estado.painel); delete painel.aoVivo.ligacao.minimaMs; delete painel.aoVivo.ligacao.maximaMs; painel.aoVivo.ligacao.amostras = [];
+    assert.doesNotMatch(ver({ painel }), /Mais rápida|Mais lenta/); assert.match(ver({ painel }), /Resumo ─[^\n]*\n[^\n]*sem dados/);
     assert.doesNotMatch(ver({ painel }), /NaN|undefined/);
 });
 

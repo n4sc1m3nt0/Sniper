@@ -21,6 +21,14 @@ function duracoes(passos, medianaMs) {
     return etapa => { const m = passos?.etapas?.[etapa]; return m ? m.ms - m.respostas + m.respostas * fator : null; };
 }
 
+/** R595: em quanto tempo ficam prontas `n` cadeiras com o site a responder em `medianaMs`. `null` quando a medida não chega para o dizer. */
+function totalCom(passos, medianaMs, etapas, n) {
+    const fator = medianaMs / (passos?.medianaMs || NaN);
+    if (!etapas.includes('abrir') || !n || !(fator >= FATOR_MINIMO && fator <= FATOR_MAXIMO)) return null;
+    const d = duracoes(passos, medianaMs);
+    return (d('inicio') ?? 0) + n * etapas.reduce((s, e) => s + (d(e) ?? 0), 0) + (n - 1) * (d('entre') ?? 0);
+}
+
 /** As cadeiras desta corrida, pela ordem em que são tentadas: as que já começaram, pela hora a que começaram, e depois as outras. As que já estavam inscritas e as que abrem noutro dia não entram. */
 function naOrdem(estado, tempos, horaH) {
     const ordem = estado.painel?.ordem ?? [], lugar = a => { const i = ordem.indexOf(a.nome); return i < 0 ? ordem.length : i; };
@@ -32,7 +40,7 @@ function naOrdem(estado, tempos, horaH) {
 
 /**
  * @param {any} estado o estado do ecrã, já com o `painel` @param {number} [instante] em ms desde 1970
- * @returns {{ fase: 'antes' | 'durante' | 'depois', medidas: any, etapas: string[], completa: boolean, linhas: Linha[], fim: number | null, fimPrevisto: number | null, agora: number | null, escala: number, duracao: (etapa: string) => number | null, medianaMs: number | undefined }}
+ * @returns {{ fase: 'antes' | 'durante' | 'depois', medidas: any, etapas: string[], completa: boolean, linhas: Linha[], fim: number | null, fimPrevisto: number | null, agora: number | null, escala: number, duracao: (etapa: string) => number | null, medianaMs: number | undefined, totalCom: (ms: number) => number | null }}
  */
 export function previsaoDe(estado, instante = instanteDe(estado)) {
     const vivo = estado.painel?.aoVivo, tempos = temposDaCorrida(estado.painel), horaH = Date.parse(estado.painel?.agendador?.horaH ?? vivo?.alvoEm ?? '');
@@ -65,5 +73,5 @@ export function previsaoDe(estado, instante = instanteDe(estado)) {
         return { alvo, previsto, partes, de: marcos[0].em, ate: pronta ?? (emCurso ? ate : null), situacao: pronta !== null ? /** @type {const} */ ('feita') : emCurso ? /** @type {const} */ ('curso') : /** @type {const} */ ('parada') };
     });
     const fimPrevisto = linhas.findLast(l => l.previsto)?.previsto?.ate ?? null, fins = linhas.map(l => l.ate).filter(x => x !== null), fim = fins.length ? Math.max(...fins) : null;
-    return { fase, medidas, etapas, completa: etapas.length === pedidas.length, linhas, fim, fimPrevisto, agora, duracao, medianaMs, escala: Math.max(1, ...linhas.flatMap(l => [l.previsto?.ate ?? 0, ...l.partes.map(p => p.ate)])) };
+    return { fase, medidas, etapas, completa: etapas.length === pedidas.length, linhas, fim, fimPrevisto, agora, duracao, medianaMs, totalCom: ms => totalCom(medidas, ms, etapas, linhas.length), escala: Math.max(1, ...linhas.flatMap(l => [l.previsto?.ate ?? 0, ...l.partes.map(p => p.ate)])) };
 }
