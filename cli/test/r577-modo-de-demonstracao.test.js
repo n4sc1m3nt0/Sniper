@@ -22,9 +22,9 @@ const ENTER = '\r', ESC = '\u001B';
 const CICLO = cicloDaDemonstracao();
 const desenhar = (q, colunas, linhas) => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q), colunas, linhas, foco: q.foco, zoom: q.zoom, apagados: q.apagados }), { columns: colunas }));
 
-test('577: o ciclo dura cerca de um minuto e passa por todas as cenas, por ordem', () => {
+test('577: o ciclo dura cerca de dois minutos e passa por todas as cenas, por ordem', () => {
     const total = CICLO.reduce((n, q) => n + q.dura, 0);
-    assert.ok(total >= 55_000 && total <= 90_000, `${total} ms`);
+    assert.ok(total >= 95_000 && total <= 125_000, `${total} ms`);
     assert.deepEqual([...new Set(CICLO.map(q => q.cena))], ['teste', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado']);
     for (const q of CICLO) assert.ok(q.dura >= 34, 'nunca mais de trinta desenhos por segundo');
 });
@@ -165,7 +165,7 @@ test('577: com o movimento reduzido nada se mexe sozinho; o `/demo` mostra uma i
         assert.doesNotMatch(m.q(), /Teste dos painéis/);
     } finally { m.a.unmount(); }
     const calmo = cicloDaDemonstracao({ semMovimento: true });
-    assert.ok(calmo.length <= 8 && calmo.every(q => q.dura >= 4000 && !q.zoom && !q.apagados.size));
+    assert.ok(calmo.length <= 14 && calmo.every(q => q.dura >= 4000 && !q.apagados.size));
 });
 
 test('577: a demonstração parada mostra os mesmos dados do ciclo, em simulação', () => {
@@ -205,7 +205,7 @@ test('577: o site mostra este mesmo ciclo, com o mesmo desenho', async () => {
 });
 
 test('577: ao longo do ciclo os painéis não mudam de lugar', () => {
-    const quadros = CICLO.filter(q => !q.zoom && q.dura > 34); // sem os que só mudam a hora; o sniper e o site veem-nos à vez, porque o GitHub leva quatro vezes mais tempo a desenhar
+    const quadros = CICLO.filter(q => !q.zoom && q.dura >= 200); // sem os que só mudam a hora; o sniper e o site veem-nos à vez, porque o GitHub leva quatro vezes mais tempo a desenhar
     for (const [c, l] of [[216, 62], [150, 40], [120, 36], [100, 30], [90, 28], [80, 24], [70, 24], [60, 24], [50, 24], [44, 20]]) for (const noSite of [false, true]) {
         const lugares = new Set(quadros.filter((q, i) => i % 4 === (noSite ? 2 : 0) || q === quadros[0]).map(q => semCor(renderToString(h(EcraEstado, { estado: estadoDoQuadro(q, { noSite }), colunas: c, linhas: l, apagados: q.apagados }), { columns: c })).split('\n').flatMap((x, y) => [...x.matchAll(/╭─ (\d)/g)].map(m => `${m[1]}@${m.index},${y}`)).join(' ')));
         assert.equal(lugares.size, 1, `${c}×${l}: ${[...lugares].slice(0, 2).join(' | ')}`);
@@ -230,7 +230,7 @@ test('577: com o movimento reduzido não arranca sozinha: o primeiro Enter já a
 });
 
 test('577: com um painel ampliado no ciclo, o rodapé continua a responder ao rato', async () => {
-    const q = CICLO.find(x => x.zoom), medir = async extra => {
+    const q = CICLO.find(x => x.zoom && x.foco === 4), medir = async extra => {
         let regioes = [];
         const a = render(h(EcraEstado, { estado: { ...estadoDoQuadro(q), ...extra }, colunas: 100, linhas: 36, foco: q.foco, zoom: true, vivas: new Set(['c', '/', '?', 'd']), aoMedirRegioes: r => { regioes = r; } }));
         for (let i = 0; i < 40 && !regioes.length; i++) await esperar(50);

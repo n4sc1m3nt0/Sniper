@@ -5,7 +5,7 @@ import { renderToString } from '../../../cli/node_modules/ink/build/index.js';
 import { EcraArranque, EcraBoasVindas } from '../../../cli/src/ecra-arranque.js';
 import { EcraAutopiloto, fundoDosDetalhes } from '../../../cli/src/ecra-autopiloto.js';
 import { EcraCredenciais } from '../../../cli/src/ecra-credenciais.js';
-import { EcraEstado, TECLAS_VIVAS, painelSeguinte, paineisAVista } from '../../../cli/src/ecra-estado.js';
+import { EcraEstado, TECLAS_VIVAS, painelAmpliado, painelSeguinte, paineisAVista } from '../../../cli/src/ecra-estado.js';
 import { resumoDaProposta, resumoDoAplicar } from '../../../cli/src/autopiloto.js';
 import { criarAnimador } from '../../../cli/src/animacoes.js';
 import { TeclaAcesaContext } from '../../../cli/src/tecla-acesa.js';
@@ -66,7 +66,7 @@ const NOMES_DAS_TECLAS = { cima: '↑', baixo: '↓', esquerda: '←', direita: 
 export function criarAnimacao() {
     const animador = criarAnimador();
     return {
-        em(e, ms) { const a = animador.em(e.fase === 'estado' ? estadoDe(e) : SEM_CADEIRAS, ms); return { ...a, fotograma: Math.floor(ms / 100), espera: a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) }; },
+        em(e, ms, tamanho) { const estado = e.fase === 'estado' ? estadoDe(e) : SEM_CADEIRAS, a = animador.em(estado, ms, tamanho && e.fase === 'estado' ? painelAmpliado({ estado, ...tamanho, comConsola: false, foco: e.foco, zoom: e.zoom }) : 0); return { ...a, fotograma: Math.floor(ms / 100), espera: a.espera ?? (A_TRABALHAR.has(e.fase) ? 100 : null) }; },
         premir(tecla, ms) { animador.premir(NOMES_DAS_TECLAS[tecla] ?? tecla, ms); }
     };
 }

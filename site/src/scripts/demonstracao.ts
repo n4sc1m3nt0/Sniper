@@ -62,7 +62,7 @@ async function comecar(raiz: HTMLElement) {
         ecra.style.fontSize = `${celula / 0.6}px`; ecra.style.lineHeight = `${alto}px`;
         ecra.style.setProperty('--celula', `${celula}px`); ecra.style.setProperty('--alto', `${alto}px`); ecra.style.setProperty('--largura', `${tamanho.colunas * celula}px`);
         clearTimeout(animar);
-        const animacao = ciclo === null && !calmo.matches ? animador.em(estado, performance.now()) : undefined;
+        const animacao = ciclo === null && !calmo.matches ? animador.em(estado, performance.now(), tamanho) : undefined;
         if (animacao && animacao.espera !== null && aVista) animar = window.setTimeout(pintar, Math.max(IMAGEM_MS, animacao.espera));
         const linhas = (ciclo === null ? quadroDe(estado, tamanho, undefined, animacao) : quadroDoCiclo(momentoDoCiclo(ciclo).quadro, tamanho, ciclo)).split('\n');
         while (linhas.length < tamanho.linhas) linhas.push('');
@@ -91,10 +91,10 @@ async function comecar(raiz: HTMLElement) {
             peca('guia-texto').textContent = 'O sniper em demonstração automática. Qualquer tecla volta ao ponto anterior.';
             botoes.replaceChildren(botao('botao', 'voltar', 'Voltar'));
         }
-        const { cena } = momentoDoCiclo(ms).quadro;
-        if (comecou || cena !== cenaVista) {
-            cenaVista = cena;
-            aviso.hidden = cena !== 'resultado';
+        const { cena, foco } = momentoDoCiclo(ms).quadro, vista = `${cena} ${foco}`;
+        if (comecou || vista !== cenaVista) {
+            cenaVista = vista;
+            aviso.hidden = cena !== 'resultado' || foco > 0; // com um painel ampliado, a notificação tapava-o
             peca('aviso-texto').textContent = '5 de 5 turmas inscritas e confirmadas';
         }
         relogio = window.setTimeout(() => mostrarCiclo(ms + Math.min(200, performance.now() - antesDoCiclo)), Math.max(4, Math.max(IMAGEM_MS, 2 * (performance.now() - inicio)) - (performance.now() - inicio)));

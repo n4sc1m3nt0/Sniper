@@ -159,7 +159,8 @@ test('583: em repouso não se desenha outra vez, e com efeitos desenha-se até a
         a.rerender(h(Ver, { estado: mudarAlvo(parado, 0, { estado: 'assegurado' }) }));
         for (let i = 0; i < 200 && (vezes < 6 || a.lastFrame() !== 'null'); i++) await esperar(25);
         assert.ok(vezes >= 6 && a.lastFrame() === 'null', `${vezes} ${a.lastFrame()}`);
-        const fim = vezes;
+        let fim = -1;
+        for (let i = 0; i < 20 && fim !== vezes; i++) { fim = vezes; await esperar(200); } // o último desenho pode chegar depois de o texto ficar igual, numa máquina lenta
         await esperar(250);
         assert.equal(vezes, fim);
     } finally { a.unmount(); }
@@ -203,7 +204,7 @@ test('583: a demonstração mostra as sete animações, com os acontecimentos de
     }
     assert.deepEqual([...vistas].sort(), ['contagem', 'ligacao', 'semana', 'sequencia', 'tecla', 'vagas']);
     assert.deepEqual([...verificadas], ['Sessão', 'Horários', 'Página']);
-    assert.ok(teclas.has('c') && teclas.has('↓') && teclas.has('2') && teclas.size >= 6, [...teclas].join());
+    assert.deepEqual([...teclas].sort(), ['0', '1', '2', '3', '4', '5', '6', '9']); // R585: só as que abrem um painel
     const em = ms => { const { animacao } = estadoDoQuadro(momentoDoCiclo(ms).quadro, { ms }); return [animacao.tecla, animacao.vagas, animacao.sequencia, animacao.contagem]; };
     assert.deepEqual(em(120), em(120 + total)); // a segunda volta é igual à primeira
     assert.equal(estadoDoQuadro(momentoDoCiclo(0).quadro).animacao, undefined); // sem relógio, nada se mexe

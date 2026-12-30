@@ -2,7 +2,9 @@
 
 A memória do projeto entre sessões: a versão, as últimas rondas, a próxima tarefa, as decisões e os gates. As regras estão no `CLAUDE.md`; o que cada ronda fez, em detalhe, no `CHANGELOG.md`; as decisões numeradas (Dnnn), no `ROADMAP.md`. Nada se apaga: as entradas «Last updated» antigas vão para `docs/archive/status/` com `node scripts/arquivar-estado.js` (o `test/c54l-estado-arquivado.test.js` falha acima de 200 KB ou de 30 entradas). Até à ronda 482 este ficheiro chamava-se `SNIPER_PROJECT_STATUS-N.md` e era gerido pelo chicla (abandonado na R483, D404).
 
-**Current version:** v2.1.0-beta.584 (round 584)
+**Current version:** v2.1.0-beta.585 (round 585)
+
+**Last updated (round 585):** **A demonstração conta uma corrida armada**, a pedido do dono (D520): o guião está em `montar`, de `cli/src/ciclo-da-demonstracao.js`, e os textos em `CLOSEUPS`. A transição ao ampliar um painel é um acontecimento novo de `cli/src/animacoes.js` (`painel`), desenhado por `Moldura` em `cli/src/ecra-estado.js`, também no uso real. Corrigido o teste da R583 que reprovou o CI da R584. **Open decisions (R585): 1.** A da R582 sobre `scripts/cobertura.js` continua em aberto. **Por confirmar:** o aspeto no Terminal.app. **Por publicar**, com a 577 a 584, e o site. **Próxima tarefa:** o que o dono pedir.
 
 **Last updated (round 584):** **Screensaver**, a pedido do dono (D519): `cli/src/screensaver.js`, puro, monta o estado de cada instante; as animações saem de `cli/src/animacoes.js`, como no uso real. Abre com `/screensaver` ou `sniper --screensaver`; `motivoParaNaoAbrir` diz quando não pode. Quem fecha é o `ComSaida` (`fecharPausa`), o único sítio que ouve o Ctrl+C. **Open decisions (R584): 1.** A da R582 sobre `scripts/cobertura.js` continua em aberto. **Por confirmar:** o aspeto no Terminal.app. **Por publicar**, com a 577 a 583. **Próxima tarefa:** o último pedido do dono para o site, ainda por dizer.
 

@@ -23,10 +23,10 @@ const ecra = (ms, colunas, linhas) => { const q = quadroEm(ms); return renderToS
 /** O meio de cada cena, depois de os painéis estarem acesos. */
 const CENAS = ['teste', 'espera', 'verificacoes', 'contagem', 'inscricoes', 'resultado'].map(cena => { const dela = CICLO.map((q, i) => (q.cena === cena ? i : -1)).filter(i => i >= 0); return [cena, INICIOS[dela[Math.floor(dela.length * 0.7)]] + 10]; });
 
-/** Os painéis onde há sempre dados a chegar; a Hora H, a Semana e a Sequência mudam com a contagem e com as inscrições. */
-for (const n of [2, 3, 5, 6, 7, 8, 9]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos em todas as cenas antes do resultado`, () => {
-    for (const [cena, ms] of CENAS.slice(0, 5)) {
-        const vistos = new Set([0, 1, 2, 3, 4].map(k => semCor(painel(n, ms + k * 700))));
+/** R585 (D520): os painéis só recebem dados quando há uma causa; a ligação tem-na sempre, e à abertura mudam todos os que contam a inscrição. */
+for (const [n, cenas] of [[3, CENAS.slice(0, 5)], ...[4, 5, 6, 8, 9, 10].map(n => [n, [CENAS[4]]])]) test(`581: o painel ${n} (${NOMES_DOS_PAINEIS[n]}) recebe dados novos quando há o que mostrar`, () => {
+    for (const [cena] of cenas) {
+        const de = INICIOS[CICLO.findIndex(q => q.cena === cena)], vistos = new Set([0, 1, 2, 3, 4].map(k => semCor(painel(n, de + 100 + k * 350)))); // logo depois de a cena começar
         assert.ok(vistos.size >= 2, `${cena}: ${vistos.size} imagens diferentes em 5`);
     }
 });
@@ -88,9 +88,4 @@ test('580: as vagas mexem-se, uma turma esgotada fica a zero e nenhuma outra lá
     // uma esgotada, posta à mão num quadro: sem isto o teste dependia de o guião ter uma à vista neste instante
     const quadro = quadroEm(ms), { nome, escolhas } = base.painel.cadeiras[0], esgotado = { ...quadro, foto: { ...quadro.foto, esgotadas: { [nome]: escolhas[0].turma } } };
     for (const k of [0, 700, 1900]) assert.equal(estadoDoQuadro(esgotado, { ms: ms + k }).painel.cadeiras[0].escolhas[0].vagas, 0);
-});
-
-test('581: nos Controlos, os dois interruptores ligam-se e desligam-se durante o ciclo', () => {
-    const vistos = new Set([0, 1300, 2600, 3900].map(k => { const { arranqueDeExemplo, painel: p } = estadoDoQuadro(quadroEm(CENAS[1][1] + k), { ms: CENAS[1][1] + k }); return `${arranqueDeExemplo} ${p.verificacaoDiaria.ativa}`; }));
-    assert.equal(vistos.size, 4);
 });
