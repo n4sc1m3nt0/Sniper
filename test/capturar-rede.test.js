@@ -18,6 +18,8 @@ test('só passam leituras, o login e o filtro da lista; uma gravação nunca, co
     assert.ok(passa('GET', `${BASE}/nonio/inscturmas/inscrever.do?args=1`));
     assert.ok(passa('GET', `${BASE}/nonio/inscturmas/inscrever.do?method=actualizaDados`));
     assert.ok(passa('POST', `${BASE}/nonio/security/login.do`));
+    assert.ok(passa('POST', `${BASE}/nonio/security/login.do?method=submeter`), 'é assim que o site real faz o login');
+    assert.equal(passa('POST', `${BASE}/nonio/inscturmas/login.do?method=submeter`), false);
     assert.ok(passa('POST', `${BASE}/nonio/inscturmas/listaInscricoes.do`));
     for (const [m, u] of [
         ['POST', `${BASE}/nonio/inscturmas/inscrever.do?method=submeter`], ['POST', `${BASE}/nonio/inscturmas/inscrever.do`],

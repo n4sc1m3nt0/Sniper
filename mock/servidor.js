@@ -203,7 +203,7 @@ function pagina(titulo, corpo) {
 function paginaLogin() {
     return pagina('Login', `
         <h1>InforEstudante (mock)</h1>
-        <form method="POST" action="/nonio/security/login.do">
+        <form method="POST" action="/nonio/security/login.do?method=submeter">
             <label>Utilizador <input type="text" name="utilizador" aria-label="Utilizador"></label><br><br>
             <label>Palavra-chave <input type="password" name="password" aria-label="Palavra-chave"></label><br><br>
             <button type="submit">Entrar</button>

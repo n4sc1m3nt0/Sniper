@@ -19,12 +19,13 @@ function pedidoPermitido({ metodo, url, base }) {
     let u;
     try { u = new URL(url); } catch { return false; }
     const m = metodo.toUpperCase();
+    const daCasa = u.origin === new URL(base).origin;
+    // O login do site também vai para `method=submeter`: conhece-se pelo endereço inteiro.
+    if (m === 'POST' && daCasa && u.pathname === '/nonio/security/login.do') return true;
     // Struts aceita a ação por GET: o endereço de uma gravação nunca passa, com que método for.
     if (/gravar\.do/i.test(u.pathname) || /submeter|gravar/i.test(u.searchParams.get('method') ?? '')) return false;
     if (m === 'GET' || m === 'HEAD') return true;
-    if (m !== 'POST' || u.origin !== new URL(base).origin) return false;
-    // O login, e o filtro «Período Letivo» da lista.
-    return /\/(?:login|listaInscricoes)\.do$/i.test(u.pathname);
+    return m === 'POST' && daCasa && /\/listaInscricoes\.do$/i.test(u.pathname); // o filtro «Período Letivo»
 }
 
 /** Um valor que não se mostra, mas que se pode comparar com outro. @param {string} valor */
