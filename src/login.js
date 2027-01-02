@@ -27,6 +27,27 @@ const LOGIN_RECUSADO = 'LOGIN_RECUSADO';
 /** @param {unknown} erro */
 const loginFoiRecusado = erro => /** @type {any} */ (erro)?.code === LOGIN_RECUSADO;
 
+/** O que o site escreve na página quando recusa o login. */
+const CAIXA_DO_ERRO = '#div_erros_preenchimento_formulario';
+
+/** @param {string | null} motivo o que o site escreveu, quando se sabe @param {boolean} captcha se ele o está a pedir */
+function loginRecusado(motivo, captcha) {
+    const disse = motivo ? `: «${motivo.replace(/[.\s]+$/, '')}»` : '';
+    const fazer = captcha
+        ? 'O site está a pedir um captcha: entra à mão no InforEstudante, resolve-o, e confirma o utilizador e a palavra-passe nas Configurações (credenciais).'
+        : 'Confirma o utilizador e a palavra-passe nas Configurações (credenciais). Se, ao entrares à mão no InforEstudante, o site te pedir um captcha, resolve-o e tenta outra vez.';
+    return Object.assign(new Error(`O site não aceitou o login${disse}. ${fazer}`), { code: LOGIN_RECUSADO });
+}
+
+/** @param {any} page @returns {Promise<Error | null>} */
+async function recusaNaPagina(page) {
+    const caixa = page.locator(CAIXA_DO_ERRO);
+    if (await caixa.count() === 0) return null;
+    const motivo = String(await caixa.first().innerText({ timeout: 1000 })).replace(/\s+/g, ' ').trim().slice(0, 200);
+    const captcha = await page.locator('input[name="tipoCaptcha"]:not([value=""])').count() > 0;
+    return loginRecusado(motivo || null, captcha);
+}
+
 /**
  * @param {any} page a página do Playwright (ou um duplo de teste)
  * @param {string | undefined} utilizador vem do ambiente e pode faltar
@@ -53,7 +74,11 @@ async function loginAutomatico(page, utilizador, password) {
     /** @type {NodeJS.Timeout | undefined} */ let olhar;
     // R546: um 5xx na resposta ao «Entrar» deixa-nos na mesma página; sem olhar para ele, esperavam-se os 30 s inteiros, com as inscrições já abertas.
     const caiu = new Promise((_resolve, rejeitar) => {
-        olhar = setInterval(() => { try { exigirServidorDisponivel(page, 'ao entrar na conta'); } catch (erro) { rejeitar(erro); } }, 200);
+        olhar = setInterval(() => {
+            try { exigirServidorDisponivel(page, 'ao entrar na conta'); } catch (erro) { rejeitar(erro); }
+            // A recusa chega em menos de um segundo, escrita na página: não se esperam os 30 s.
+            if (typeof page.locator === 'function') recusaNaPagina(page).then(erro => { if (erro) rejeitar(erro); }, () => { /* a página está a mudar */ });
+        }, 200);
     });
     try {
         await Promise.race([page.waitForURL((/** @type {URL} */ url) => !url.pathname.toLowerCase().includes('login'), { timeout: 30000 }), caiu]);
@@ -64,7 +89,7 @@ async function loginAutomatico(page, utilizador, password) {
         try { aindaNoLogin = new URL(page.url()).pathname.toLowerCase().includes('login'); } catch { /* sem URL, fica o erro original */ }
         exigirServidorDisponivel(page, 'ao entrar na conta'); // R545: o servidor em baixo não é uma recusa: tenta-se outra vez
         if (/** @type {any} */ (err)?.name === 'TimeoutError' && aindaNoLogin) {
-            throw Object.assign(new Error('O site não aceitou o login: ao fim de 30 s continuava na página de entrada. Confirma o utilizador e a palavra-passe nas Configurações (credenciais). Se, ao entrares à mão no InforEstudante, o site te pedir um captcha, resolve-o e tenta outra vez.'), { code: LOGIN_RECUSADO });
+            throw loginRecusado(null, false);
         }
         throw err;
     } finally { clearInterval(olhar); }
@@ -124,4 +149,4 @@ async function selecionarPeriodoTodos(page, log = (...a) => console.log(...a)) {
     }
 }
 
-module.exports = { CODIGO_LOGIN_RECUSADO, loginFoiRecusado, destinoDeConfianca, loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };
+module.exports = { CODIGO_LOGIN_RECUSADO, loginFoiRecusado, loginRecusado, destinoDeConfianca, loginAutomatico, irParaListaDeInscricoes, selecionarPeriodoTodos };

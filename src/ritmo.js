@@ -111,6 +111,8 @@ function criarRitmo({ baseUrl, monotono = () => performance.now(), dormir = ms =
             ultimaConsultaMs = monotono();
         },
         gravar: () => esperarNoPasso(pedidoAteMs - monotono()),
+        /** Uma resposta do motor em raw HTTP, que não tem página. @param {{ status: number, cabecalhos: Record<string, string>, caminho: string, demorouMs: number }} r */
+        respondeu: ({ status, cabecalhos, caminho, demorouMs }) => observar({ status, prazoMs: lerRetryAfter(cabecalhos), caminho, demorouMs, pagina: true }),
         /** Passa a ouvir as respostas desta página. A que se abra no lugar dela continua com o mesmo ritmo. @param {any} page */
         ligar(page) {
             RITMO_DA_PAGINA.set(page, ritmo);

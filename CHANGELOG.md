@@ -4,7 +4,8 @@ Archived rounds (nothing deleted): `docs/archive/changelog/CHANGELOG-archive-rou
 
 ## Por publicar
 
-- Nada ainda.
+- Quando o InforEstudante recusa o login, o sniper diz logo o motivo, e se o site pede um captcha, em vez de esperar 30 segundos.
+- As páginas guardadas para diagnóstico deixam de poder levar a palavra-passe que o site devolve quando recusa o login.
 
 ## Round 598 — explicação da demonstração num painel e a letra certa em todo o terminal do site (v2.1.0-beta.598)
 

@@ -19,10 +19,16 @@ test('o fluxo de inscrição não instala nenhum limite de pedidos nem lê a var
     }
 });
 
+/** Não são o bot: uma trabalha sem rede nenhuma, a outra trava de propósito qualquer gravação enquanto regista. */
+const FERRAMENTAS_DE_CAPTURA = ['gravarSemRede.js', 'capturarRede.js'];
+
 test('nenhuma interceção de rotas atrasa os pedidos do browser em src/', () => {
-    for (const nome of fs.readdirSync(path.join(raiz, 'src')).filter(n => n.endsWith('.js'))) {
+    for (const nome of fs.readdirSync(path.join(raiz, 'src')).filter(n => n.endsWith('.js') && !FERRAMENTAS_DE_CAPTURA.includes(n))) {
         const fonte = fs.readFileSync(path.join(raiz, 'src', nome), 'utf8');
-        assert.doesNotMatch(fonte, /page\.route\(\s*['"]\*\*\/\*['"]/, `${nome} intercepta todos os pedidos`);
+        assert.doesNotMatch(fonte, /(?:page|contexto|context)\.route\(\s*['"]\*\*\/\*['"]/, `${nome} intercepta todos os pedidos`);
+    }
+    for (const nome of fs.readdirSync(path.join(raiz, 'src')).filter(n => n.endsWith('.js') && !FERRAMENTAS_DE_CAPTURA.includes(n))) {
+        assert.doesNotMatch(fs.readFileSync(path.join(raiz, 'src', nome), 'utf8'), /require\('\.\/(?:gravarSemRede|capturarRede)'\)/, `${nome} usa uma ferramenta de captura`);
     }
 });
 

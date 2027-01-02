@@ -2,11 +2,11 @@
 
 **Versão:** v2.1.0-beta.598
 
-**Em curso:** a passagem do motor de Playwright para raw HTTP (v2), com o Playwright de reserva. Primeiro passo: `npm run capturar-rede`, que regista o que o site pede e responde, sem segredos e sem gravar.
+**Em curso:** a passagem do motor de Playwright para raw HTTP (v2), com o Playwright de reserva. Já existem o transporte, o login e a leitura da lista e das cadeiras (`src/http*.js`), iguais ao Playwright no simulador e nas páginas reais guardadas. Ainda não estão ligados ao `inscrever`, não gravam, e nunca falaram com o site real.
 
 **A seguir:**
-1. O transporte HTTP (uma ligação, cookies, ritmo, sessão perdida) e a leitura da lista e das cadeiras, comparados com o Playwright.
-2. Ver se, ao voltar a entrar, se pode saltar o menu (4,2 a 4,5 s) e a primeira lista (2,4 s).
+1. Correr `npm run capturar-rede`: a 2 de janeiro o site recusou o login («Utilizador ou palavra-chave inválidos»). Falta o dono atualizar a palavra-passe nas Configurações.
+2. Com a captura: confirmar o caminho até à lista, e ver se, ao voltar a entrar, se pode saltar o menu (4,2 a 4,5 s) e a primeira lista (2,4 s).
 3. A gravação pelo motor novo, primeiro só em simulação. Proposta: motor congelado a 1 de fevereiro; o `config.json` aponta para 15 de fevereiro, às 11:00.
 4. A v3, tudo em Rust, com os mesmos testes e binários nativos.
 

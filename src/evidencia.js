@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 const { comLimite } = require('./limite');
+const { semPalavraPasse } = require('./redeSemSegredos');
 const { ehPedidoDeGravacao } = require('./latencia');
 
 /** R546: uma captura que falha (uma letra que não chega, o disco cheio) não pode impedir o «Gravar»; fica o que se conseguiu, e o porquê no registo. */
@@ -65,7 +66,7 @@ function criarEvidenciaGravacao(page, { uc, turmas, diretorio = PASTA_EVIDENCIAS
         const tentar = async (oque, captar) => {
             try { await comLimite(captar(), LIMITE_DA_CAPTURA_MS + 500, oque); return true; } catch (err) { falhas.push(`${oque}: ${/** @type {Error} */ (err).message.split('\n')[0]}`); return false; }
         };
-        const temHtml = await tentar('o HTML', async () => { const html = await page.content(); fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 }); });
+        const temHtml = await tentar('o HTML', async () => { const html = semPalavraPasse(await page.content()); fs.writeFileSync(path.join(diretorio, htmlNome), html, { mode: 0o600 }); });
         const temPng = comImagem && await tentar('a imagem', async () => {
             const ficheiroPng = path.join(diretorio, screenshotNome);
             await page.screenshot({ path: ficheiroPng, fullPage: true, timeout: LIMITE_DA_CAPTURA_MS });

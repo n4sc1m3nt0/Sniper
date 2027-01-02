@@ -31,6 +31,10 @@ function pedidoPermitido({ metodo, url, base }) {
 /** Um valor que não se mostra, mas que se pode comparar com outro. @param {string} valor */
 const marca = valor => `sha256:${createHash('sha256').update(valor).digest('hex').slice(0, 12)}`;
 
+/** O site devolve a palavra-passe dentro da página quando recusa o login: antes de guardar uma página, tira-se. @param {string} html */
+const semPalavraPasse = html => html.replace(/<input\b(?:"[^"]*"|'[^']*'|[^>"'])*>/gi, campo => (/\stype\s*=\s*["']?password\b/i.test(campo)
+    ? campo.replace(/(\svalue\s*=\s*)(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '$1""') : campo));
+
 /** Só os nomes dos campos: nenhum valor de um formulário se escreve. @param {string | null} corpo */
 function camposDoCorpo(corpo) {
     return corpo ? [...new URLSearchParams(corpo).keys()] : [];
@@ -80,4 +84,4 @@ function criarLimpador(iniciais = []) {
     return { juntar, texto, endereco, cabecalhos };
 }
 
-module.exports = { pedidoPermitido, camposDoCorpo, criarLimpador, marca, TIRADO };
+module.exports = { pedidoPermitido, camposDoCorpo, criarLimpador, semPalavraPasse, marca, TIRADO };

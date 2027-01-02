@@ -11,6 +11,7 @@ const { escreverPrivado, garantirPastaPrivada } = require('./escritaPrivada');
 const { classificarErro } = require('./erros');
 const { calcularBackoff } = require('./resiliencia');
 const { comLimite } = require('./limite');
+const { semPalavraPasse } = require('./redeSemSegredos');
 const { observarEstadoHttp, registarEstadoHttp, estadoHttpDaPagina, servidorNaoAtende } = require('./estadoHttp');
 
 const { vezDeConsultar, foiPausaPedida } = require('./ritmo');
@@ -112,7 +113,7 @@ async function guardarHtml(page, nome) {
     try {
         garantirPastaPrivada(PASTA_DEBUG);
         const ficheiro = path.join(PASTA_DEBUG, `${Date.now()}-${nome.replace(/[^\w.-]+/g, '_')}.html`);
-        escreverPrivado(ficheiro, await page.content());
+        escreverPrivado(ficheiro, semPalavraPasse(await page.content()));
         return ficheiro;
     } catch (_) { return null; }
 }

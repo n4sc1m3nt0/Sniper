@@ -25,6 +25,7 @@ const { guardarSessao, escreverPrivado, garantirPastaPrivada } = require('./escr
 const { navegarComRetries, entrarNaPaginaDaUC, garantirNaListaDeInscricoes, classificarEstadoPagina } = require('./nucleo');
 const { obterFeedBruto } = require('./horarios');
 const { recusarSeAgendadorAtivo } = require('./lock');
+const { semPalavraPasse } = require('./redeSemSegredos');
 
 const BASE_URL = process.env.MOCK_BASE_URL || 'https://inforestudante.uc.pt';
 const PASTA_BASE = process.env.CAPTURAS_DIR || 'capturas';
@@ -113,7 +114,7 @@ async function main() {
         await irParaListaDeInscricoes(page);
 
         await page.waitForLoadState('networkidle').catch(() => {});
-        escreverPrivado(path.join(pasta, 'lista.html'), await page.content());
+        escreverPrivado(path.join(pasta, 'lista.html'), semPalavraPasse(await page.content()));
         escreverPrivado(path.join(pasta, 'lista.png'), await page.screenshot({ fullPage: true }));
         const todas = await lerNomesDasUCs(page);
         manifesto.lista = { html: 'lista.html', png: 'lista.png', ucs: todas.length };
@@ -135,7 +136,7 @@ async function main() {
                 await page.waitForLoadState('networkidle').catch(() => {});
                 await page.waitForTimeout(ESPERA_MS);
                 entrada.estado = await classificarEstadoPagina(page);
-                escreverPrivado(path.join(pasta, `${base}.html`), await page.content());
+                escreverPrivado(path.join(pasta, `${base}.html`), semPalavraPasse(await page.content()));
                 escreverPrivado(path.join(pasta, `${base}.png`), await page.screenshot({ fullPage: true }));
                 entrada.ficheiros = [`${base}.html`, `${base}.png`];
                 try {
