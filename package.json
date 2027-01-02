@@ -37,6 +37,7 @@
     "agendar": "node src/agendar.js",
     "exportar": "node src/exportarPagina.js",
     "capturar": "node src/capturar.js",
+    "capturar-rede": "node src/capturarRede.js",
     "ics": "node src/ics-cli.js",
     "diagnostico-host": "node src/diagnosticoHost.js",
     "anonimizar": "node src/anonimizar.js",
