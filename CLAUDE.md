@@ -1,50 +1,35 @@
 # CLAUDE.md — regras do agente neste projeto
 
-O Sniper inscreve o dono nas turmas do InforEstudante (Universidade de Coimbra). É Node 22 ou superior com Playwright: a CLI (`cli/`, Ink/React, ESM) é a porta de entrada e o núcleo (`src/`) é CommonJS. Lê estas regras no início de cada sessão. Reescritas na ronda 483, a pedido do dono, quando o chicla saiu do projeto (D404).
+O Sniper inscreve o dono nas turmas do InforEstudante (Universidade de Coimbra). É Node 22 ou superior com Playwright: a CLI (`cli/`, Ink/React, ESM) é a porta de entrada e o núcleo (`src/`) é CommonJS. A prioridade é a **performance**: raw HTTP na v2, Rust na v3 (D546, D547).
 
 ## 0. Onde se trabalha
 
-- **Na cópia do dono, no Mac:** `/Users/rodrigonascimento/Documents/Sniper`, diretamente no ramo `main`. Numa sessão na nuvem, os comandos e os ficheiros vão para essa máquina; a cópia da nuvem não se usa para trabalhar.
-- **Entregar é fazer push:** no fim de cada ronda, commit no `main` e `git push origin main`. Sem PRs, sem ramos de sessão, sem zips de entrega. O último commit no `main` é o ponto de restauro.
-- **O agendador corre desta pasta.** Antes de mudar código, vê se está a correr (`pgrep -fl agendar` e o fim do `agendador.log`). Perto da hora H não se mexe na pasta. Depois de uma ronda que mude o núcleo com o agendador ligado, diz ao dono para o voltar a arrancar. Uma CLI aberta pelo dono não se fecha.
-- **A versão** é `APP_VERSION` em `version.mjs`: `2.1.0-beta.N`, com N a ronda (D400). O `package.json` fica em `2.0.0`. Uma ronda que só mexe no site ou na documentação não muda a versão nem se publica como release (regra do dono, ronda 530): a secção dela no CHANGELOG acaba em `(só o site)`.
-- **Os hooks** em `.claude/settings.json` não se desligam nem se contornam. O SessionStart (`scripts/claude-inicio.js`) instala as dependências se faltarem e mostra o ramo, o `git status` e o essencial do `ESTADO.md`. O PreToolUse (`scripts/claude-guarda.js`) trava o modo real e as credenciais (§5, regras 1 e 2) e diz porquê. Quando te travar, muda o que estavas a fazer, nunca a guarda. Um comando de shell que só menciona essas palavras (um teste, uma mensagem de commit) também é travado: escreve esse texto com as ferramentas de edição de ficheiros.
+- **Na cópia do dono, no Mac:** `/Users/rodrigonascimento/Documents/Sniper`, diretamente no ramo `main`. Sem PRs nem ramos de sessão.
+- **Entregar** é commit e `git push origin main`, em commits pequenos, com uma mensagem que diz o que mudou. Não há rondas (D550).
+- **O agendador corre desta pasta.** Antes de mudar o núcleo, vê se está a correr (`pgrep -fl agendar`). Perto da hora H não se mexe na pasta. Se mudaste o núcleo com ele ligado, diz ao dono para o voltar a arrancar.
+- **Os hooks** em `.claude/settings.json` não se desligam nem se contornam. A guarda (`scripts/claude-guarda.js`) trava o modo real e as credenciais (§5, regras 1 e 2), mesmo num comando que só menciona essas palavras: escreve esse texto com as ferramentas de edição.
 
 ## 1. Início de cada sessão
 
-1. Lê o que o hook SessionStart escreveu. Se não correu, lê tu a linha «Current version», a entrada «Last updated» mais recente e o parágrafo «Open decisions» do `ESTADO.md`, e corre `git status`.
-2. Alterações no `git status` que não são tuas são do dono: não as mexes nem as juntas a um commit; pergunta.
-3. Lista na resposta as decisões em aberto, numeradas, cada uma com a tua sugestão e uma linha de razão, e espera pela resposta. «Está no ESTADO.md» não conta. Uma tarefa sem decisões em aberto começa logo. Faz o mesmo na resposta que fecha uma ronda, se surgirem decisões novas.
+O hook mostra o `git status` e o `ESTADO.md`. Alterações por gravar que não são tuas são do dono: não as mexas nem as juntes a um commit. Sem decisões em aberto, começa logo.
 
-## 2. Como o dono responde
+## 2. Decisões
 
-O dono responde às decisões numeradas numa linha:
-- `ok` (ou `confirmo tudo`, `avança`): aceita todas as sugestões; regista-as e faz a tarefa.
-- `ok, 2 não`: aceita todas menos a 2, que fica em aberto.
-- `ok, 2: <texto>`: aceita todas, mas a 2 fica como o dono escreveu.
-- Sem decisões em aberto, `ok` é a «Próxima tarefa» do `ESTADO.md`.
-
-Isto nunca cobre o que só o dono pode fazer: um gate, publicar uma release, apagar o que o projeto lista, mudar uma regra. Isso pergunta-se à parte e responde-se à parte.
+Pergunta só o que é mesmo do dono, numerado e com a tua sugestão. `ok` aceita tudo; `ok, 2 não` ou `ok, 2: <texto>` muda só essa. Uma decisão que dure regista-se no `ROADMAP.md` (Dnnn). Publicar uma release, juntar uma dependência, apagar o que o projeto lista ou mudar uma regra pergunta-se sempre.
 
 ## 3. Como trabalhar
 
-- **Uma ronda é uma tarefa do dono**, de qualquer tamanho. Uma tarefa grande parte-se em commits que deixam os testes verdes; a entrada do `ESTADO.md` diz o que está feito e o que falta. O que notares fora da tarefa, diz; não o corrijas em silêncio.
-- **Testes primeiro, e vê-los falhar.** Um teste que passa antes do código não protege nada.
-- **Parte de propósito a garantia que acabaste de construir** (mutantes) e vê o teste ficar vermelho. O que é perigoso (escrever, apagar, extrair) verifica-se com algo que não é o código que o fez.
-- **Diz o que não correste.** Uma verificação que não correu diz-se «não corrida», nunca «passou». Um gate (uma revisão, uma release, uma corrida noutra máquina) é do dono: nunca o dás por feito.
-- **Pergunta antes** de juntar uma dependência, apagar o que o projeto lista ou mudar uma regra.
-- Os testes correm na pasta de trabalho do dono, que tem os ficheiros dele fora do git. Um teste sobre o que vai para o repositório ou para a release olha para o que o git segue (`test/ajudas/git.js`), não para o disco.
+- **Testes:** escreve o teste da garantia que interessa e corre **só os ficheiros de teste do que mudaste**. A suite completa, a cobertura, a suite da `cli/` e o CI são para as releases. Não acompanhes o CI.
+- **Poupa contexto:** lê só o que precisas, com saídas curtas.
+- **O que é perigoso** (gravar, apagar, segredos) merece um teste que se vê falhar quando a garantia se parte.
+- **Diz o que não correste.** O que notares fora da tarefa, diz; não o corrijas em silêncio.
+- **`ESTADO.md`** é uma página curta: o que está em curso, o que vem a seguir e o que está em aberto. Atualiza-a quando isso mudar, não em cada commit.
+- **`CHANGELOG.md`:** uma linha em «Por publicar» só para o que muda o sniper para quem o usa.
+- Comandos para o dono: a caixa de código só tem comandos, sem comentários.
 
-## 4. Fechar uma ronda
+## 4. Releases
 
-1. Corre `DRY_RUN=true npm run check` e `DRY_RUN=true npm --prefix cli test`, sempre, porque a suite da `cli/` também lê a raiz (o `package.json`, por exemplo; R485). Se `cli/` mudou, também `node scripts/cobertura.js --cli`. Diz os números e o que não correu.
-2. `CHANGELOG.md`: uma secção nova no topo, `## Round N — <tarefa> (v2.1.0-beta.N)`, ou `## Round N — <tarefa> (só o site)` numa ronda que só mexe no site ou na documentação.
-3. `ESTADO.md`: a linha `**Current version:** v2.1.0-beta.N (round N)` (numa ronda só do site fica a da última versão), uma entrada `**Last updated (round N):**` (um só parágrafo) acima das outras, e o parágrafo «Open decisions» com a próxima tarefa. Com mais de 30 entradas, corre `node scripts/arquivar-estado.js`. As decisões novas (Dnnn) vão para o `ROADMAP.md`.
-4. `version.mjs`: `APP_VERSION = "2.1.0-beta.N"` (numa ronda só do site não muda). O `test/r479-versao-beta.test.js` confere que a versão, o CHANGELOG e o ESTADO.md dizem a mesma ronda.
-5. Vê o `git status`: um ficheiro que não reconheces não entra. Um ficheiro que sai do projeto sai com `git rm` no mesmo commit. Commit com a mensagem `round N: <tarefa> (v2.1.0-beta.N)` e `git push origin main`.
-6. Comandos para o dono: a caixa de código só tem comandos, nunca um comentário (nem numa linha própria, nem no fim de uma). A explicação vai fora da caixa.
-
-**Releases** (publicar é do dono: só quando ele pede). Depois do commit e do push da ronda, `npm run lancar -- --canal stable` (ou `beta`; `scripts/lancar-r2.js`, D410, D419) faz tudo: cria a tag `v2.1.0-beta.N`, clona-a para uma pasta temporária e corre lá `npm ci`, `DRY_RUN=true npm run check` e `npm --prefix cli test`, constrói e assina o zip (`git archive`, só o que o git segue), envia-o para o bucket R2 com o `latest.json` por último e confere tudo pelo URL público (`https://rodrigonascimento.dev`). Se parar, nada fica a meio no R2. Se o `wrangler` não tiver sessão, corre-se `npx wrangler login` e o dono aprova no browser. O `instalar.sh` instala sempre a release do `latest.json`. Os pormenores estão em `docs/DISTRIBUICAO-R2.md`.
+Só quando o dono pede. Sobe a `APP_VERSION` em `version.mjs` (`2.1.0-beta.N`, N mais um), troca «Por publicar» no `CHANGELOG.md` por `## <título> (v2.1.0-beta.N)`, atualiza a versão no `ESTADO.md`, escreve as notas em `docs/notas/`, faz commit e push e corre `npm run lancar -- --canal beta` (ou `stable`). É aí que correm todas as suites, numa cópia limpa; se parar, nada fica a meio no R2. Se o `wrangler` não tiver sessão, corre-se `npx wrangler login` e o dono aprova. Os pormenores estão em `docs/DISTRIBUICAO-R2.md`. Uma mudança só no site não muda a versão.
 
 ## 5. Regras do Sniper
 

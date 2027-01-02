@@ -14,9 +14,9 @@ test('o workflow de CI existe', () => {
     assert.ok(existe, '.github/workflows/ci.yml em falta');
 });
 
-test('corre em push e pull request, em Ubuntu, com Node 22 (o do package.json)', () => {
-    assert.match(semComentarios, /^on:\s*\n\s+push:/m);
-    assert.match(semComentarios, /^\s+pull_request:/m);
+test('só corre à mão, nunca em cada push (D550), em Ubuntu, com Node 22 (o do package.json)', () => {
+    assert.match(semComentarios, /^on:\s*\n\s+workflow_dispatch:/m);
+    assert.doesNotMatch(semComentarios, /^\s+(?:push|pull_request):/m);
     assert.match(semComentarios, /runs-on:\s*ubuntu-latest/);
     assert.match(semComentarios, /node-version:\s*['"]?22['"]?/);
     assert.doesNotMatch(semComentarios, /macos|windows/i, 'macOS e Windows só quando os gates G-7 a G-9 saírem da suspensão (D201)');

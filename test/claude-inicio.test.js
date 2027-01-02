@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-// O arranque de uma sessão do Claude Code (CLAUDE.md §2): o hook mostra o ramo, o `git status` e o essencial do ESTADO.md.
+// O arranque de uma sessão do Claude Code (CLAUDE.md §1): o hook mostra o ramo, o `git status` e o ESTADO.md.
 // R483 (D404): já não procura `SNIPER_PROJECT_STATUS-N.md`; o ficheiro é o ESTADO.md (`test/r483-sem-chicla.test.js` vê o resto).
-const { resumoDoEstado, precisaDeInstalar, ESTADO } = require('../scripts/claude-inicio');
+const { precisaDeInstalar, ESTADO } = require('../scripts/claude-inicio');
 
 const RAIZ = path.join(__dirname, '..');
 
@@ -28,26 +28,10 @@ test('o ficheiro de estado é o ESTADO.md', () => {
     assert.ok(fs.existsSync(path.join(RAIZ, ESTADO)));
 });
 
-test('resumoDoEstado dá a versão, só a entrada «Last updated» mais recente e as decisões em aberto com a próxima tarefa', () => {
-    const texto = [
-        '# Estado do projeto', '', 'Texto de abertura.', '', '**Current version:** v1 (round 3)', '',
-        '**Last updated (round 3):** a nova.', '', '**Last updated (round 2):** a velha.', '', '## Snapshot', '', '- Done: x', '',
-        '## Next up', '', '**Open decisions (R3): nenhuma.** **Próxima tarefa:** a seguinte.', '', '## Gates', '', '| G |'
-    ].join('\n');
-    const resumo = resumoDoEstado(texto);
-    assert.match(resumo, /\*\*Current version:\*\* v1 \(round 3\)/);
-    assert.match(resumo, /a nova\./);
-    assert.match(resumo, /Próxima tarefa:\*\* a seguinte\./);
-    assert.doesNotMatch(resumo, /a velha/);
-    assert.doesNotMatch(resumo, /## Snapshot|Done: x|\| G \|/);
-});
-
-test('resumoDoEstado do ficheiro verdadeiro é curto e tem a versão, a última ronda e a próxima tarefa', () => {
-    const resumo = resumoDoEstado(fs.readFileSync(path.join(RAIZ, ESTADO), 'utf8'));
-    assert.match(resumo, /^\*\*Current version:\*\*/m);
-    assert.match(resumo, /Last updated \(round \d+\)/);
-    assert.match(resumo, /Open decisions/);
-    assert.ok(resumo.length < 20000, `${resumo.length} caracteres`);
+test('o ESTADO.md é uma página curta, com o que está em curso e o que vem a seguir (D550)', () => {
+    const texto = fs.readFileSync(path.join(RAIZ, ESTADO), 'utf8');
+    for (const parte of ['**Versão:**', '**Em curso:**', '**A seguir:**', '**Decisões em aberto:**']) assert.ok(texto.includes(parte), parte);
+    assert.ok(texto.length < 6000, `${texto.length} caracteres: o hook mostra-o inteiro em cada sessão`);
 });
 
 test('precisaDeInstalar só quando faltam as dependências de desenvolvimento (o typescript) em node_modules', () => {

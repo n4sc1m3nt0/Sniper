@@ -4,8 +4,7 @@
 name: CI
 
 on:
-  push:
-  pull_request:
+  workflow_dispatch: # D550: só à mão; numa release correm o `npm run lancar` e o release.yml
 
 permissions:
   contents: read
